@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>web3d-studio — demo</title>
+<style>
+  :root{--ink:#0a0a0a;--bone:#f6f4ef;--ochre:#c98a2b;--line:#d8d4c9;--muted:#6f6a5e;--r:3px;
+        --mono:ui-monospace,'Cascadia Mono','Consolas',monospace;--sans:'Segoe UI',system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bone);color:var(--ink);font-family:var(--sans);line-height:1.5}
+  header{padding:20px clamp(16px,4vw,40px);border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+  h1{font-size:19px;letter-spacing:.14em;text-transform:uppercase}
+  h1 span{color:var(--ochre)}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  main{max-width:1000px;margin:0 auto;padding:clamp(16px,4vw,36px);display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(20px,4vw,44px);align-items:start}
+  @media(max-width:760px){main{grid-template-columns:1fr}}
+  .stage{position:relative;border:1px solid var(--line);border-radius:var(--r);background:#ece8de;aspect-ratio:1;overflow:hidden}
+  model-viewer{width:100%;height:100%;--poster-color:#ece8de}
+  h2{font-size:14px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:2px 0 10px;color:var(--muted)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink);
+         border-radius:var(--r);padding:9px 13px;font-size:12px;letter-spacing:.06em;transition:.15s}
+  button:hover{background:var(--ink);color:var(--bone)}
+  button[aria-pressed="true"]{background:var(--ink);color:var(--bone)}
+  .sw{display:flex;align-items:center;gap:7px}
+  .dot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+  .desc{font-size:14px;color:var(--muted);margin-bottom:20px}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ochre);border:1px solid var(--ochre);border-radius:var(--r);padding:2px 7px;margin-bottom:12px}
+  code{font-family:var(--mono);font-size:12px;background:#e7e3d8;padding:1px 5px;border-radius:2px}
+  /* hotspot (from viewer3d.js) */
+  .v3d-hotspot{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);background:var(--ochre);cursor:pointer;padding:0}
+  .v3d-hotspot[data-visibility-attribute="visible"]:not([data-visible]){opacity:0}
+  .v3d-hotspot-label{position:absolute;left:26px;top:-6px;white-space:nowrap;background:var(--ink);color:var(--bone);font:600 11px var(--mono);letter-spacing:.06em;padding:5px 9px;border-radius:var(--r)}
+  /* fallback (from viewer3d.js) */
+  .v3d-fallback{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;background:#ece8de}
+  .v3d-fallback img{width:100%;height:100%;object-fit:cover}
+  .v3d-fallback-note{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;font-family:var(--mono);font-size:11px;background:rgba(10,10,10,.72);color:var(--bone);padding:6px 8px;border-radius:var(--r)}
+  footer{max-width:1000px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 48px;font-size:12px;color:var(--muted)}
+  a{color:var(--ochre)}
+</style>
+</head>
+<body>
+<!-- crash-catcher: turns any error into a copyable box -->
+<script>
+(function(){function show(m){var b=document.getElementById('af-crash');if(!b){b=document.createElement('div');b.id='af-crash';b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;background:#FFF4F4;border:2px solid #E05A5A;border-radius:14px;padding:12px 14px;font:13px/1.5 system-ui;color:#7A2E2E;z-index:99999';b.innerHTML='<b>Something broke.</b> Copy this to Claude:<code id="af-err" style="user-select:all;display:block;margin-top:6px;white-space:pre-wrap"></code>';(document.body||document.documentElement).appendChild(b);}document.getElementById('af-err').textContent=m;}
+window.addEventListener('error',function(e){show((e.message||'Error')+' — line '+(e.lineno||'?'))});
+window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.reason&&e.reason.message)||e.reason||'?'))});})();
+</script>
+
+<header>
+  <h1>WEB3D<span>·</span>STUDIO</h1>
+  <span class="eyebrow">model-viewer demo · offline</span>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <model-viewer id="v"
+      src="shoe.glb"
+      alt="Sample shoe — interactive 3D"
+      poster="shoe-poster.jpg"
+      data-fallback="shoe-poster.jpg"
+      data-preset="studio-soft"
+      ar ar-modes="webxr scene-viewer quick-look"
+      loading="eager" reveal="auto">
+    </model-viewer>
+  </div>
+
+  <div>
+    <span class="pill">live &amp; interactive — drag it</span>
+    <p class="desc">One <code>&lt;model-viewer&gt;</code> tag, no build step, runs offline. Everything below is the <code>web3d-studio</code> skill working.</p>
+
+    <h2>Look (preset)</h2>
+    <div class="row" id="presets">
+      <button data-preset="studio-soft" aria-pressed="true">Studio soft</button>
+      <button data-preset="hero-turntable">Hero turntable</button>
+      <button data-preset="flat-catalog">Flat catalog</button>
+    </div>
+
+    <h2>Colourway (material variants)</h2>
+    <div class="row" id="sw">
+      <button class="sw" data-variant="Midnight" aria-pressed="true"><span class="dot" style="background:#14161c"></span>Black</button>
+      <button class="sw" data-variant="Beach"><span class="dot" style="background:#d9c7a3"></span>Sand</button>
+      <button class="sw" data-variant="Street"><span class="dot" style="background:#8a8f98"></span>Street</button>
+    </div>
+
+    <h2>Try it</h2>
+    <div class="row">
+      <button id="btnHotspot">Add a hotspot</button>
+      <button id="btnFallback">Show photo fallback</button>
+    </div>
+    <p class="desc" id="status">Loading the 3D model…</p>
+  </div>
+</main>
+
+<footer>
+  “View in your room” (AR) needs the site hosted on https and opened on a phone — locally you get full spin &amp; zoom.
+  Demo model: MaterialsVariantsShoe © Shopify, <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>. Engine: Google model-viewer (Apache-2.0).
+</footer>
+
+<script type="module" src="model-viewer.min.js"></script>
+<script src="viewer3d.js?v=3"></script>
+<script>
+  var v = document.getElementById('v');
+  var statusEl = document.getElementById("status");
+
+  // preset + fallback auto-wired from data-* attributes
+  Viewer3D.auto();
+
+  // colourway swatches → material variants
+  Viewer3D.variants(v, {
+    swatches: '#sw',
+    onready: function (list) {
+      statusEl.textContent = list.length
+        ? 'Ready. This model has ' + list.length + ' colourway variants: ' + list.join(', ') + '.'
+        : 'Ready. (This model has no material variants.)';
+    },
+    onchange: function (name) { statusEl.textContent = 'Switched colourway to “' + name + '” — no reload, same model.'; }
+  });
+
+  // preset switcher
+  document.querySelectorAll('#presets button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      Viewer3D.preset(v, b.getAttribute('data-preset'));
+      document.querySelectorAll('#presets button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  // demo: add a hotspot on click
+  var hotspotAdded = false;
+  document.getElementById('btnHotspot').addEventListener('click', function () {
+    if (hotspotAdded) { return; }
+    Viewer3D.hotspot(v, {id: 'demo', position: '0 0.06 0.06', normal: '0 1 0', text: 'Breathable knit upper'});
+    hotspotAdded = true;
+    this.setAttribute('aria-pressed', 'true');
+    statusEl.textContent = 'Hotspot added — spin the shoe to find the ochre dot.';
+  });
+
+  // demo: show the photo fallback (what a visitor with no WebGL / a broken model sees)
+  document.getElementById('btnFallback').addEventListener('click', function () {
+    Viewer3D.showPhoto(v, 'This is the photo fallback — shown when 3D/WebGL is unavailable.');
+    this.setAttribute('aria-pressed', 'true');
+  });
+</script>
+</body>
+</html>

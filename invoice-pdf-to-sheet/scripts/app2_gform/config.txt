@@ -1,0 +1,24 @@
+# ==============================================================
+#  Xtract Form engine - settings  (App #2)
+# ==============================================================
+# Fill these in after you finish the Google-side setup (see SETUP.txt).
+
+# The /exec URL from your Apps Script web app deployment:
+WEBAPP_URL=
+
+# A long random secret. Must EXACTLY match TOKEN in webapp_Code.gs.
+TOKEN=
+
+# The local folder where Google Drive for Desktop syncs the Form's uploads
+# (its "File responses" folder). Example:
+# WATCH_FOLDER=C:\Users\MIS Lakshman\My Drive\Vendor Invoice Form (File responses)
+WATCH_FOLDER=
+
+# ---- optional ----
+# AI reader for handwritten/messy bills (paste an Anthropic key to enable).
+# Leave blank to stay offline (printed bills still work).
+ANTHROPIC_API_KEY=
+MODEL=claude-haiku-4-5-20251001
+
+# 0 = run once and stop.  Set e.g. 120 to keep watching every 120 seconds.
+POLL_SECONDS=0

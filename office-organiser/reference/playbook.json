@@ -1,0 +1,91 @@
+{
+  "version": 3,
+  "updated": "2026-07-25",
+  "owner_profile": "Tony Chamling, MIS/accounts at VK Shah Group. Windows 11 + PowerShell. Office files live in Google Drive folders shared by colleagues (often owned by mohitshah.in@gmail.com or @vkshahgroup.com accounts) and in local folders on D:. Indian financial-year conventions throughout.",
+  "lessons": [
+    {
+      "id": "bulk-upload-kills-file-dates",
+      "category": "pitfall",
+      "scope": "*",
+      "lesson": "Before sorting by date, check the spread of created dates. If most files share one or two dates, the tree was bulk-uploaded or migrated and every file date is the upload date, not the document date. Derive the year from the containing folder or a date in the filename instead, and say which you used.",
+      "confidence": 0.9,
+      "evidence": "The shared Audits folder (1YR9Mzdt...) had almost every file created 2025-10-04. A script sorting on modified date would have collapsed nine financial years into two folders while appearing to succeed.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "check-existing-structure-first",
+      "category": "rule",
+      "scope": "*",
+      "lesson": "Read the folder names at each depth before proposing any restructuring. If the tree is already organised on the axis the user asked for, say so and find what is actually messy instead of rebuilding it.",
+      "confidence": 0.9,
+      "evidence": "A request to 'sort by year, then by file' was made against a folder already structured as AUDIT FY 2018-2019 ... FY 2026-2027 / <company> / files. The requested structure already existed; the real problems were loose files, zip-beside-extracted-folder pairs and inconsistent company spellings.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "never-copy-tree-for-safety",
+      "category": "anti-pattern",
+      "scope": "drive",
+      "lesson": "Do not deep-copy a shared folder into your own Drive as a 'safe working copy'. makeCopy transfers ownership of the copy to whoever runs the script, creating an unmanaged personal duplicate of company records with different sharing. Reorganise in place with an undo log, or do not reorganise.",
+      "confidence": 0.9,
+      "evidence": "A generated script proposed copying an entire company audit archive (owned by the business owner, including a file named Password.xlsx) into the operator's own Drive before sorting it.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "same-name-different-size-is-a-version",
+      "category": "rule",
+      "scope": "*",
+      "lesson": "Same filename with different content is a version, not a duplicate. Never auto-resolve; surface both paths and both modified dates to a human. Name+size deduplication either misses these or quarantines both copies, losing the good one.",
+      "confidence": 0.9,
+      "evidence": "'Inter-Parties Balances Recon1.xlsx' existed at 17,320 bytes in one folder and 20,589 bytes in another - two drafts, which a name+size deduplicator would have thrown into Review together.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "vksg-uses-financial-years",
+      "category": "domain",
+      "scope": "*",
+      "lesson": "VK Shah Group statutory, audit, tax and GST files are filed by Indian financial year (April-March), written as 'FY 2024-25' or 'AUDIT FY 2024-2025'. HR, marketing and general documents use calendar years. Follow the convention already present in the tree.",
+      "confidence": 0.8,
+      "evidence": "The shared Audits folder uses AUDIT FY YYYY-YYYY at depth 1 across nine years.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "drive-list-not-per-file-calls",
+      "category": "strategy",
+      "scope": "drive",
+      "lesson": "Use one Drive.Files.list call per folder requesting size and md5Checksum in the fields mask, rather than looping DriveApp per-file getters. Per-file calls are one network round trip each and are the usual cause of Apps Script hitting the 6-minute execution limit on real archives.",
+      "confidence": 0.8,
+      "evidence": "Standard Apps Script organisers using file.getSize() per file time out on folders of a few hundred files; the list-based scan handles thousands.",
+      "source": "seed",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "cannot-move-others-files",
+      "category": "pitfall",
+      "scope": "drive",
+      "lesson": "Files owned by other people generally cannot be moved by you - moveTo throws. Check the owner column in the inventory before proposing moves; if the tree is mostly owned by colleagues, most of the plan is unexecutable and that is a conversation with the owner, not an error to catch and log.",
+      "confidence": 0.8,
+      "evidence": "The Audits tree is owned by mohitshah.in@gmail.com and vivekagarwal@vkshahgroup.com; the operator has access but not ownership.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    }
+  ]
+}

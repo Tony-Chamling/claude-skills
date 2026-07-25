@@ -1,0 +1,14 @@
+# ==============================================================
+#  Xtract - optional AI reader for messy / handwritten bills
+# ==============================================================
+# Leave this file exactly as-is to stay 100% OFFLINE (regex only, free).
+#
+# To switch ON the AI reader for the hard bills (handwritten / odd
+# layouts), paste your Anthropic API key after the = sign below.
+# Get a key at: https://console.anthropic.com  -> API Keys
+ANTHROPIC_API_KEY=
+#
+# Which Claude model reads the bills:
+#   claude-haiku-4-5-20251001   <- cheap & fast  (default)
+#   claude-sonnet-4-6           <- best for tough handwriting
+MODEL=claude-haiku-4-5-20251001

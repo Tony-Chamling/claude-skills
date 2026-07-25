@@ -1,0 +1,13 @@
+# known_buyers.txt  -  your OWN group entities (the "Billed To" on purchase bills)
+#
+# These are PURCHASE bills ("payments to be done"), so the buyer is almost
+# always one of your own companies. Vendors and OCR keep mangling the spelling
+# (e.g. "DEDELOPERS", "DEVLOPERS", odd casing). List the CORRECT name of each
+# group entity here, one per line; the extractor fuzzy-matches mangled spellings
+# and normalizes them to the name you write.
+#
+# "VKA Developers" is always recognized even without this file. Add the rest:
+
+VKA Developers
+# VKA Infra
+# (add more group entities below, one per line)

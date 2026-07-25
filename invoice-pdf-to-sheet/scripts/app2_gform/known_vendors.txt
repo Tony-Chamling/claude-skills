@@ -1,0 +1,9 @@
+# Known vendors: GSTIN = correct vendor name
+# ------------------------------------------------------------------
+# A bill's GSTIN reads reliably even when OCR or handwriting garbles
+# the printed name. Add a line here and that vendor's name will always
+# come out right, no matter how messy the bill.
+#
+# Format (one per line):   <15-char GSTIN> = <Vendor name>
+# Example:
+19AEQPH8249N1ZJ = V B N Enterprise

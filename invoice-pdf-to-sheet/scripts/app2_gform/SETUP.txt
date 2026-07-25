@@ -1,0 +1,115 @@
+==================================================================
+  XTRACT - App #2 (Google Form -> shared Google Sheet)  SETUP GUIDE
+==================================================================
+
+WHAT THIS IS
+  Your G-Space colleagues upload an invoice (PDF or photo) to a Google
+  Form. This PC quietly reads it and the data appears in a shared Google
+  Sheet everyone can see. No Google Cloud project, no service keys.
+
+HOW THE PIECES FIT
+  Colleague -> Google Form (upload) -> Google Drive folder
+            -> Google Drive for Desktop syncs it to THIS PC
+            -> run.bat reads it -> rows appear in the shared Google Sheet
+
+You do the Google setup ONCE (steps below, ~15 min). After that it just runs.
+
+------------------------------------------------------------------
+STEP 1 - Make the shared Google Sheet
+------------------------------------------------------------------
+  1. Go to sheets.new  (signed in as mis@vkshahgroup.com).
+  2. Name it e.g. "Vendor Invoices (Form)".
+  3. Share it (top-right Share) with the colleagues who should SEE it.
+
+------------------------------------------------------------------
+STEP 2 - Add the receiver script + deploy it as a web app
+------------------------------------------------------------------
+  1. In that Sheet: Extensions > Apps Script.
+  2. Delete whatever is in Code.gs and paste ALL of webapp_Code.gs
+     (the file in this folder).
+  3. Near the top, change:
+         var TOKEN = "CHANGE-ME-to-a-long-random-secret";
+     to a long random secret of your own, e.g.
+         var TOKEN = "yourcompany-<paste-a-long-random-string>-invoices";
+     (Copy this exact value - you'll paste it into config.txt later.)
+  4. Click Save (disk icon).
+  5. Click Deploy > New deployment.
+       - Gear icon > select type "Web app".
+       - Description: anything.
+       - Execute as: Me (mis@vkshahgroup.com)
+       - Who has access: Anyone
+       - Deploy. Approve/allow the permissions when asked.
+  6. Copy the "Web app URL" (ends with /exec). Keep it for STEP 5.
+     (Tip: paste that URL in a browser - it should show
+      {"ok":true,"service":"Xtract receiver",...}. That means it's live.)
+
+------------------------------------------------------------------
+STEP 3 - Make the Google Form
+------------------------------------------------------------------
+  1. Go to forms.new  (same account).
+  2. Title e.g. "Vendor Invoice Upload".
+  3. Add a question of type "File upload" (allow PDF + image; allow
+     multiple files if you like). Turn it ON / Required.
+     (Optional: add a short-answer "Your name / vendor" question.)
+  4. Settings > Responses: make sure responses are being collected.
+  5. Send the Form link to your colleagues.
+
+  When someone uploads, Google automatically creates a Drive folder named
+  like:  "Vendor Invoice Upload (File responses)"  containing the files.
+
+------------------------------------------------------------------
+STEP 4 - Sync that folder to THIS PC (Google Drive for Desktop)
+------------------------------------------------------------------
+  1. Install "Google Drive for Desktop" (google.com/drive/download) and
+     sign in as mis@vkshahgroup.com.
+  2. In your Drive, find the "... (File responses)" folder from STEP 3.
+  3. Make sure it is available on this PC (Drive for Desktop shows your
+     Drive as a drive letter, e.g. G:\ , or under
+     C:\Users\MIS Lakshman\My Drive\...). Note the full folder path.
+
+------------------------------------------------------------------
+STEP 5 - Fill in config.txt (in THIS folder)
+------------------------------------------------------------------
+  WEBAPP_URL=   the /exec URL from STEP 2
+  TOKEN=        the exact secret you set in STEP 2
+  WATCH_FOLDER= the full path to the "(File responses)" folder from STEP 4
+  (optional) ANTHROPIC_API_KEY=  to let Claude read handwritten bills
+  POLL_SECONDS= 0 to run once, or e.g. 120 to keep watching
+
+------------------------------------------------------------------
+STEP 6 - First run
+------------------------------------------------------------------
+  1. Double-click  setup.bat  ONCE (installs libraries; needs internet).
+  2. Upload a test invoice through the Form yourself.
+  3. Wait ~30s for Drive to sync, then double-click  run.bat .
+  4. Check the shared Google Sheet - the row should appear.
+
+  To run it automatically: either set POLL_SECONDS=120 and leave run.bat
+  open, or add run.bat to Windows Task Scheduler (e.g. every 10 minutes).
+
+------------------------------------------------------------------
+NOTES
+  * This PC must be ON and signed in to Drive for the data to flow.
+  * The engine never deletes the uploaded files; it remembers what it
+    already sent in  processed.json . Delete that file only if you want
+    everything re-sent.
+  * Printed bills read for free/offline. Handwritten ones read best with
+    the optional Anthropic key (a few paise each).
+
+  * IMPORTANT - "Who has access" MUST be "Anyone".  NOT "Anyone with Google
+    Account", NOT "Anyone within vkshahgroup.com". The engine posts WITHOUT
+    signing in, so any other setting returns "401 Unauthorized" and no rows
+    appear. RE-DEPLOYING can silently reset this - after ANY redeploy, paste
+    the /exec URL in a browser: if you see a Google SIGN-IN page instead of
+    {"ok":true,...}, go back and set access to "Anyone".
+
+  * Make the "(File responses)" folder AVAILABLE OFFLINE so the engine can
+    always read the uploads: in Drive for Desktop, right-click the folder >
+    Offline access > Available offline. (Otherwise Drive keeps them cloud-only
+    and reads can fail.) WATCH_FOLDER may point at the PARENT folder - the
+    engine scans subfolders too, so a nested "(File responses)" still works.
+
+  * To clear and re-test: delete the "Invoices" TAB in the Sheet (the engine
+    recreates it with the right header), and reset processed.json to {"sent":[]}
+    so files re-send.
+==================================================================

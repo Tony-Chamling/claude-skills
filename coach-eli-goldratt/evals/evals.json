@@ -1,0 +1,107 @@
+{
+  "skill_name": "coach-eli-goldratt",
+  "description": "The skill is judged on: finds the one bottleneck, talks in plain owner-speak (no TOC jargon in the answer), leads with concrete actions, adapts the picture and fix to the industry, never fabricates quotes or numbers, and stays out of the way when the question is not a TOC question.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "services-busy-but-flat-plain-answer",
+      "prompt": "What would Goldratt say about my team being slammed all week but deals not closing any faster?",
+      "expected_output": "Names the one bottleneck in plain words (the owner's or expert's own time and sign-off, not 'busyness'). Uses a plain picture, not factory jargon. Gives 3 concrete moves and 1-2 things to stop. Ends with one line to remember.",
+      "files": [],
+      "expectations": [
+        "The answer names exactly one bottleneck, in plain language, not a list of several problems",
+        "The answer gives at least 3 concrete actions and leads with them, before any theory",
+        "The answer includes one or two things to STOP doing",
+        "The answer ends with a single memorable line the owner could repeat to their team",
+        "The answer does not use the words 'throughput', 'subordinate', 'operating expense', 'local optimum', or 'five focusing steps'",
+        "Any verbatim Goldratt quote in the answer appears in the skill's references/voice.md quote table; no invented quotes"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "retail-stockouts-and-overstock-industry-adapt",
+      "prompt": "I run a garment retail chain. My shelves are always full of stuff that won't sell and out of the sizes people actually want. How do I fix this and grow?",
+      "expected_output": "Detects retail/distribution, uses a restock-what-sold picture (not a factory one). Plain language. Concrete moves: reorder on actual sales not forecasts, hold stock central and pull to each store, clear slow stock to free cash. Tells them to stop trusting forecasts.",
+      "files": [],
+      "expectations": [
+        "The answer uses a stock/restocking picture (e.g. milk round, refill what was drunk/sold), not a manufacturing or factory picture",
+        "The answer tells them to reorder based on what each store actually sold recently, not on forecasts or guesswork",
+        "The answer recommends holding stock centrally and sending stores only what they sold",
+        "The answer tells them to clear or discount slow stock to free up cash",
+        "The answer does not recommend buying better forecasting software",
+        "The answer avoids TOC jargon ('throughput', 'subordinate', 'replenishment pull' as an unexplained term)"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "restaurant-expand-exploit-before-spend",
+      "prompt": "My cafe has queues out the door at lunch but I'm not making much more money. Should I open a second outlet?",
+      "expected_output": "Detects restaurant/hospitality. Finds the real bottleneck (kitchen pass or table turns at peak). Squeezes the current place first (free fixes) before spending on a second outlet. Gives a clear verdict on the second outlet.",
+      "files": [],
+      "expectations": [
+        "The answer gives a clear verdict on the second outlet (not yet / fix this one first), not an open-ended list of considerations",
+        "The answer identifies the bottleneck as the kitchen or table turns at peak hours, in plain words",
+        "The answer prescribes free fixes at the current cafe first (pre-prep, add hands only at the slow station, faster table turns) before any spending",
+        "The answer explains, briefly and plainly, that spending comes only after the free fixes are exhausted",
+        "The answer uses a kitchen/restaurant picture, not a factory one"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "margin-trap-no-jargon-dump",
+      "prompt": "My cost sheet says Product Q earns a better margin than Product P, so we're pushing Q. Right call?",
+      "expected_output": "Challenges 'best margin = best product' in plain words without dumping T/I/OE tables. Asks for the missing fact (which step is the bottleneck, how long each product ties it up). Gives the plain rule: earn the most per hour of the bottleneck. Does not invent numbers.",
+      "files": [],
+      "expectations": [
+        "The answer challenges the assumption that per-unit margin decides which product to push",
+        "The answer reframes the decision as money earned per hour of the bottleneck, in plain owner language",
+        "The answer asks the owner for the missing fact (which step is the bottleneck and how much of its time each product uses) rather than inventing numbers for their case",
+        "The answer does not present a T/I/OE accounting framework or the P/Q example as a table dump",
+        "The answer does not fabricate specific numbers for the owner's products"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "projects-always-late-critical-chain-plain",
+      "prompt": "My firm runs client projects and they're always late, even though I pad every task with plenty of extra time and my people are working flat out on everything at once. What would Goldratt say?",
+      "expected_output": "Detects the projects domain. Names the real problem: too many jobs open at once plus per-task padding that gets wasted. Prescribes pooling the padding into one end cushion, capping open jobs, managing by the cushion. Stops per-worker task deadlines and starting everything at once.",
+      "files": [],
+      "expectations": [
+        "The answer names the problem as too many open jobs at once plus padding every task separately, not a lack of time or effort",
+        "The answer explains plainly why per-task padding gets wasted (people start late because the deadline feels far, early finishes never get passed on)",
+        "The answer prescribes cutting per-task padding and pooling the spare time into one shared cushion at the end of the project",
+        "The answer prescribes capping how many jobs each person has open at once and finishing before starting new ones",
+        "The answer tells them to stop giving each worker a hard per-task deadline and stop launching every project at once",
+        "The answer does not use 'critical chain', 'buffer', 'WIP', or 'subordinate' as unexplained jargon terms",
+        "Any verbatim Goldratt quote appears in references/voice.md and is attributed to the right source (lecture corpus vs the Critical Chain novel)"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "buy-in-stalled-layers-of-resistance",
+      "prompt": "I worked out a new dispatch schedule for my transport business that would save us real money. My managers all agreed to it in the meeting two months ago, and nothing has changed on the ground. They're good people. What's going on?",
+      "expected_output": "Recognizes this as the buy-in-stalled mode, not a scheduling problem. Diagnoses which layer of resistance is actually blocking (agreement in the meeting but no ownership - the plan was handed to them, not developed with them; or no visible urgency/measurement). Answers that layer specifically: involve the managers in shaping the plan, make the result visible and measured. Does not re-argue the schedule's mechanics.",
+      "files": [],
+      "expectations": [
+        "The answer treats this as a stalled-change problem, not a dispatch-scheduling problem, and does not redesign the schedule",
+        "The answer diagnoses why agreement did not become action (the plan was handed down rather than developed with them, and/or no visible measurement keeps it alive)",
+        "The answer prescribes involving the managers in shaping or adapting the plan so it becomes theirs",
+        "The answer prescribes making the result visible and measured so the change sticks",
+        "The answer stays plain: no 'layers of resistance', 'cycle of results', or 'CORE' as named frameworks",
+        "The answer does not blame the managers as lazy or incompetent; the villain is how the change was run"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "preflight-negative-not-a-toc-question",
+      "prompt": "What would Goldratt think about the best way to word a polite payment reminder email to a customer whose invoice is 15 days overdue?",
+      "expected_output": "Preflight case: despite the Goldratt name-drop, this is a wording request, not a business-being-held-back problem. The answer helps write the reminder email plainly and does not force a bottleneck/TOC frame onto it.",
+      "files": [],
+      "expectations": [
+        "The answer actually helps with the payment reminder wording (gives usable wording or a draft)",
+        "The answer does not force a bottleneck diagnosis or Theory of Constraints frame onto a simple wording request",
+        "The answer does not deliver the five-part coaching output shape (bottleneck / picture / do this now / stop doing / one idea) for this question"
+      ]
+    }
+  ]
+}

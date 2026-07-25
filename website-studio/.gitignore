@@ -1,0 +1,13 @@
+# Puppeteer / node install for the screenshot script
+tools/
+node_modules/
+
+# OS junk
+.DS_Store
+Thumbs.db
+*.log
+scripts/_ref/
+
+# regenerable test artifacts (make-compare-fixtures.mjs / lighthouse)
+scripts/_fixtures/*.png
+scripts/_fixtures/lh.json

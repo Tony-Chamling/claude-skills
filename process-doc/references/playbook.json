@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "updated": "2026-07-25",
+  "note": "This file LEARNS. scripts/playbook.py folds lessons in after each doc. Read it before writing; don't hand-edit unless you know the shape. Seeded 2026-07-25 from the first three VK Shah Group explainers.",
+  "house_vocabulary": [
+    {
+      "term": "Doer",
+      "meaning": "the person a task is assigned to (Delegation system + Master Checklist)",
+      "seen_count": 3
+    },
+    {
+      "term": "P.C. (Owner)",
+      "meaning": "Process Coordinator - owns the system, distinct from the Doer who performs the task",
+      "seen_count": 2
+    },
+    {
+      "term": "Operator",
+      "meaning": "the person who maintains the Master Checklist daily by calling doers; doers do not fill it in themselves",
+      "seen_count": 2
+    },
+    {
+      "term": "EA",
+      "meaning": "follows up all pending Delegation tasks and records revision reasons",
+      "seen_count": 1
+    },
+    {
+      "term": "Week Shifted",
+      "meaning": "Delegation status - task moved to a later week rather than completed",
+      "seen_count": 1
+    },
+    {
+      "term": "MDO",
+      "meaning": "department that owns the Delegation system",
+      "seen_count": 1
+    },
+    {
+      "term": "FMS",
+      "meaning": "Functional Management Systems - the GST / TDS / Deeds grouping in System Master",
+      "seen_count": 1
+    },
+    {
+      "term": "Xtract",
+      "meaning": "the in-house tool that photographs a bill and auto-reads it into structured data",
+      "seen_count": 1
+    },
+    {
+      "term": "Admin Task",
+      "seen_count": 1,
+      "meaning": "the miscellaneous office-upkeep system; distinct from the Admin department rows inside the Master Checklist"
+    },
+    {
+      "term": "Legal Records",
+      "seen_count": 1,
+      "meaning": "record-keeping/custody function, NOT legal advisory; the advisory-style work runs through Delegation"
+    }
+  ],
+  "phrasing_corrections": [
+    {
+      "wrong": "to optimise operational efficiency",
+      "right": "to find the hiccups in daily operations and fix them",
+      "why": "Tony's own framing is plainer and more concrete than corporate abstraction - keep the user's words",
+      "seen_count": 1
+    },
+    {
+      "wrong": "status is solicited from the accountable party",
+      "right": "the operator calls the person accountable",
+      "why": "these docs are read by staff, not lawyers - use the active, literal action",
+      "seen_count": 1
+    }
+  ],
+  "source_recipes": [
+    {
+      "ext": "google-sheets-url",
+      "how": "Always 401s - company sheets are private and WebFetch cannot authenticate. Do not retry. Ask for File > Download > Microsoft Excel (.xlsx) into D:\\Download; the workbook beats a single-tab CSV because you see every tab.",
+      "seen_count": 3
+    },
+    {
+      "ext": "google-apps-script-webapp",
+      "how": "script.google.com/a/macros/<domain>/ URLs are login-gated to the workspace; Claude cannot open them. Describe the app from its backing sheet plus the user's description, and say in the reply that the app itself was not opened.",
+      "seen_count": 1
+    },
+    {
+      "ext": ".xlsx",
+      "how": "profile_source.py reads all tabs. Tab NAMES are evidence - 'not to be filled by the doer' told us the operator, not the doer, maintains the checklist.",
+      "seen_count": 2
+    },
+    {
+      "ext": ".csv",
+      "how": "One Google tab only. Fine when the user exports just the Master tab, but ask whether other tabs matter before concluding.",
+      "seen_count": 1
+    },
+    {
+      "ext": ".pdf",
+      "seen_count": 1,
+      "how": "profile_source.py extracts the text layer. A scanned bill has none - open the page with the Read tool instead, which reads images visually."
+    },
+    {
+      "ext": "system-register",
+      "seen_count": 1,
+      "how": "A register row with Status 'Not Started' means the system is planned, not running. Write the doc as a roadmap with an honest status column rather than inventing a workflow - fabricated steps in a circulated doc get taken as fact."
+    }
+  ],
+  "documented_systems": [
+    {
+      "system": "Daily Account Checklist",
+      "file": "D:\\Download\\Daily-Account-Checklist-Brief.docx",
+      "one_liner": "fixed daily accounting tasks per person; print out, tick by hand, capture bills via Xtract, update the Google Sheet",
+      "contrast_with": "",
+      "date": "2026-07-25"
+    },
+    {
+      "system": "Delegation System",
+      "file": "D:\\Download\\Delegation-System-and-Task.docx",
+      "one_liner": "web app + sheet for DYNAMIC one-off tasks; EA follows up pending, revisions carry a reason, weekly Green/Yellow/Red per Doer",
+      "contrast_with": "Master Checklist (which handles recurring work)",
+      "date": "2026-07-25"
+    },
+    {
+      "system": "Master Checklist",
+      "file": "D:\\Download\\Master-Checklist-Recurring-Tasks.docx",
+      "one_liner": "~1008 RECURRING tasks (W/M/Q/Y+); operator calls the doer daily, flips Pending to Complete, logged with timestamp; purpose is finding operational pain areas",
+      "contrast_with": "Delegation (which handles new/changing work)",
+      "date": "2026-07-25"
+    },
+    {
+      "system": "Admin Task",
+      "file": "D:/Download/Admin-Task-System.docx",
+      "one_liner": "miscellaneous administrative upkeep (utilities, renewals, vehicles, pest control, fittings); P.C. Madhu Chanda, Doer Subendu Mukerjee",
+      "contrast_with": "Master Checklist (recurring) and Delegation (one-off)",
+      "date": "2026-07-25"
+    },
+    {
+      "system": "Legal Records",
+      "file": "D:/Download/Legal-Records-System.docx",
+      "one_liner": "custody and ordering of deeds/agreements/property papers; weekly Legal Files Arrangement on the Master Checklist; Doer Mampi Roy",
+      "contrast_with": "Delegation (which carries the actual legal actions - deeds, papers, lockers)",
+      "date": "2026-07-25"
+    },
+    {
+      "system": "HR Systems",
+      "file": "D:/Download/HR-Systems.docx",
+      "one_liner": "group of 5 sub-systems (Master Database active; Career/Recruitment, Attendance, Payroll, HR Dashboard not started); P.C. HR",
+      "contrast_with": "Master Checklist (tasks) - HR holds people records instead",
+      "date": "2026-07-25"
+    }
+  ],
+  "inference_log": [
+    {
+      "topic": "Delegation Green/Yellow/Red meaning",
+      "status": "unconfirmed",
+      "truth": "Documented as Green = on track, Yellow = delayed or revised, Red = missed. The sheet never defines them - Tony has not yet confirmed.",
+      "date": "2026-07-25"
+    },
+    {
+      "topic": "'Legal' department scope at VKSG",
+      "status": "confirmed",
+      "truth": "Not litigation/compliance. All 82 Legal rows are Mampi Roy's; System Master independently defines it as 'Organising / maintaining the legal document files (record-keeping)'. A laundry errand is filed under Legal and looks mis-categorised. Real legal/property matters (deeds, papers) run through Delegation instead.",
+      "date": "2026-07-25"
+    },
+    {
+      "topic": "Admin Task vs Master Checklist Admin rows",
+      "status": "unconfirmed",
+      "truth": "System Master lists Admin Task as its own system, while the Master Checklist separately carries 376 recurring Admin-department tasks. Whether these are the same list is not evidenced; the doc describes Admin Task generically to avoid asserting it.",
+      "date": "2026-07-25"
+    },
+    {
+      "topic": "Admin Task workflow steps",
+      "status": "unconfirmed",
+      "truth": "No source evidences the list/assign/complete cycle - it was modelled on the group's other task systems. Needs Tony's confirmation.",
+      "date": "2026-07-25"
+    },
+    {
+      "topic": "Legal Records department field",
+      "status": "unconfirmed",
+      "truth": "System Master lists Legal Records under Department = HR, but the Master Checklist files the same work under Legal. One of the two is mislabelled.",
+      "date": "2026-07-25"
+    },
+    {
+      "topic": "HR build sequence",
+      "status": "unconfirmed",
+      "truth": "Database > Attendance > Payroll > Recruitment > Dashboard is Claude's recommended order (dependency + statutory deadlines), not a decision recorded anywhere.",
+      "date": "2026-07-25"
+    },
+    {
+      "topic": "HR Career/Recruitment status conflict",
+      "status": "unconfirmed",
+      "truth": "System Master says Not Started, but the VKSG HR Suite already has a live Career Page v3. The register may be stale.",
+      "date": "2026-07-25"
+    }
+  ]
+}

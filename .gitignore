@@ -1,0 +1,28 @@
+# Dependencies - reinstallable, and 10MB+ of noise
+node_modules/
+package-lock.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Scratch / temp
+*.tmp
+*.bak
+*.log
+.DS_Store
+Thumbs.db
+
+# Never commit real credentials. Skills are TEMPLATES - keys belong in the
+# deployed script, not in the recipe. If you add a file that must hold a live
+# key, add it here first.
+*.key
+*.pem
+.env
+.env.*
+credentials.json
+service-account*.json
+client_secret*.json
+token.json

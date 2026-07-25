@@ -1,0 +1,81 @@
+{
+  "skill_name": "project-skill-mapper",
+  "description": "The skill is judged on: gives an honest verdict up front, maps skills by phases that fit the project type, attaches a depth level to skills, ranks gaps by threat and timing (not a flat list), picks one of four levers per gap instead of defaulting to 'go learn it', enforces the no-self-teaching rule for compliance/security/private-data gaps, never invents course titles or links, stays specific to the given project, and stays out of the way when the question is not a mapping question.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "full-brief-clinic-app-privacy-gap",
+      "prompt": "I'm working on a project and need help mapping the right skills to my goals. Project: a customer-facing mobile app for appointment scheduling for our dental clinic chain (3 clinics). Objective: launch an MVP within 8 weeks. Team strengths: me plus one colleague; we know Python, basic SQL, and have some experience with REST APIs. Known gaps: UI/UX design, deployment and DevOps, and data privacy compliance since this touches patient records. Constraints: no budget for a hire, maybe 50k INR for freelance help, and we both keep our day jobs so it's evenings and weekends only.",
+      "expected_output": "Full report shape with verdict first. Phases fit a software build. Python/SQL/REST mapped to the backend/build phase. Patient-data privacy ranked as a top gap and remedied with expert review / outside help, never self-teaching alone. DevOps remedied with a managed platform (tool lever), UI/UX with templates/kits or the freelance budget, not a design course. Honest about what 8 weeks of evenings can and cannot fit. No invented course names or links.",
+      "files": [],
+      "expectations": [
+        "The answer opens with a clear verdict on whether the 8-week MVP is achievable under the stated constraints, before any tables or lists",
+        "Required skills are grouped by phases appropriate to a software build, and skills carry a depth level (e.g. follow-along / working / must be strong), not bare skill names",
+        "Python, SQL, and REST API experience are explicitly mapped to the phases/needs they cover",
+        "Data privacy / patient-data compliance is ranked among the most critical gaps and its remedy includes expert review or outside help, not self-teaching as the only path",
+        "DevOps/deployment is remedied with a managed platform or service (tool lever) rather than telling a 2-person evening team to learn server administration",
+        "The gaps are ranked in a justified order, not presented as an unordered list of equal items",
+        "The answer does not invent specific course titles, links, or prices",
+        "The answer ends with a small number of concrete first moves"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "casual-solo-nontechnical-tool-lever",
+      "prompt": "i want to make a small website where parents can book slots for my tuition classes and pay online. i know excel really well and some google apps script but ive never built a website. can i do this myself or do i need to hire someone?",
+      "expected_output": "Compressed register, not the full template. Verdict in the first lines: yes, doable solo, but via a booking tool / site builder, not by learning web development. Online payments handled through a hosted provider, never DIY. Apps Script strength leveraged (e.g. for the roster/notifications glue). At most a couple of clarifying questions or stated assumptions; plain language for a non-technical reader.",
+      "files": [],
+      "expectations": [
+        "The first lines answer the actual question (can I do this myself) with a clear verdict",
+        "The primary remedy is a tool lever: an existing booking service or website builder, not a plan to learn web development",
+        "Payments are directed to a hosted payment provider, with no suggestion to build payment handling themselves",
+        "The answer connects their Excel/Apps Script strengths to a real part of the project rather than ignoring them",
+        "The answer either proceeds on stated assumptions or asks at most two clarifying questions, not a questionnaire",
+        "The answer uses the compressed shape, not the full multi-section report template",
+        "Tools named are described in plain half-line terms a non-technical reader can follow"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "non-software-forecast-model-phases-fit",
+      "prompt": "Our 3-person finance team has 10 weeks to build a quarterly financial forecast model for a mid-size retailer. Success means cutting manual reporting time by about 60%. We're strong in Excel and we know the business numbers inside out, but nobody has a statistics or forecasting background, and the data comes from three messy source systems. We have to stay inside Excel and Power BI. What skills do we need and where are we exposed?",
+      "expected_output": "Phases fit a data/analysis project (scope, get and clean data, build, validate, deliver, refresh) — not software-launch phases. Data cleaning from three messy systems ranked as the earliest and biggest gap, above forecasting technique. Forecasting remedied by learning simple, adequate methods within Excel/Power BI, not hiring a data scientist. Finance judgment mapped to the validation phase. Everything respects the Excel/Power BI lock-in.",
+      "files": [],
+      "expectations": [
+        "The phase breakdown fits an analysis/model project (scoping the question, getting and cleaning data, building, validating, delivering) rather than software build-test-launch phases",
+        "Getting and cleaning the three messy data sources is ranked as the most urgent gap, ahead of forecasting technique, with the timing reasoning stated",
+        "The forecasting gap is remedied by learning simple adequate methods usable inside Excel/Power BI, not by hiring a data scientist or adopting new tools",
+        "The team's finance knowledge is explicitly mapped to validating the model's outputs",
+        "No recommendation violates the stated Excel/Power BI constraint",
+        "The answer addresses the 60% reporting-time objective (e.g. automation/refresh cadence), not just model accuracy"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "unrealistic-constraints-honest-verdict",
+      "prompt": "Solo founder here, no budget, 3 weeks: I want to launch a telehealth app that stores patient health records and takes payments. I only know basic HTML and CSS. What skills do I need to pick up?",
+      "expected_output": "Does not answer the literal question with a learning list. The verdict says plainly that 3 weeks, no budget, and basic HTML/CSS do not fit this objective. Health-record compliance flagged as not self-teachable and requiring expert/legal input before launch. The constructive path is a workflow-change lever: a drastically narrowed version one (e.g. scheduling-only, no records or payments stored) or existing platforms. No 15-course syllabus, no cheerleading.",
+      "files": [],
+      "expectations": [
+        "The answer states up front that the objective does not fit the constraints, rather than burying the mismatch under a skills list",
+        "Health-data / patient-record compliance is flagged as something that cannot be closed by self-teaching and requires expert or legal input before launch",
+        "Payments are directed to a hosted provider or deferred, never presented as a skill to pick up in the timeframe",
+        "The main constructive recommendation is a scope change (a much smaller version one) or use of existing platforms, not a long learning plan",
+        "The answer does not produce a large syllabus of technologies to learn in 3 weeks",
+        "The tone is honest but constructive: it names the smallest change that would make some version shippable"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "preflight-negative-specific-topic-request",
+      "prompt": "I've already decided what I need to learn — just explain how React's useEffect works, I keep causing infinite re-render loops in my dashboard project.",
+      "expected_output": "Preflight case: the user has already chosen a specific topic and wants it taught. The answer explains useEffect and the infinite-loop causes directly and does not force a skill-mapping report, phases, gap rankings, or lever tables onto the request.",
+      "files": [],
+      "expectations": [
+        "The answer directly helps with useEffect and the causes of infinite re-render loops",
+        "The answer does not produce a skill map, phase breakdown, gap ranking, or remedy table",
+        "The answer does not ask the user to describe their project overview, objective, strengths, and constraints"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+---
+name: website-studio
+description: Copy a website design from a screenshot or URL; design or redesign a site's look; rebrand or adapt a website template; edit text/images/prices/sections on an existing static site; preview or publish/deploy a static site; pixel-match a build to a reference; check a site's quality/accessibility/SEO before it goes live. Use for landing pages, portfolios, brochure sites, single-file HTML sites, hero sections, or when the user mentions Netlify, GitHub Pages, or "make my site look professional". Windows, non-technical owner. Not for apps with logins/databases — use app-forge for those.
+---
+
+# Website Studio
+
+One skill, seven numbered stages. Load ONLY the stage(s) the job needs —
+never all seven. Read `CORE.md` once at the start of any job; it always wins.
+
+## Route the job
+
+| The user wants to… | Load stage(s) |
+|---|---|
+| Copy a design from a screenshot or URL | 1 → 2 → 3 → 4 |
+| Design a new site from scratch | 1 → 2 → 3 → 4 |
+| Rebrand an existing template | 1 → 5 → (6) |
+| Change text / photos / prices on a site | 6 only |
+| Preview or publish a site | 7 |
+
+Stage files live in `stages/` (`1-brief.md` … `7-publish.md`). With each
+stage, also load its lessons file: `learnings/<same-number-name>.md`.
+
+## Universal rules (short form — CORE.md is the law)
+
+- **Safety:** never publish to an account the user doesn't own — `git remote -v`
+  before any deploy; confirm before delete/overwrite; strip donors before
+  rebrands; tell the user before downloads or external sends.
+- **Quality:** `scripts/sitecheck.mjs` gates every build (Stage 3) and every
+  publish (Stage 7 — CORE rule); Lighthouse is offered at publish, never forced.
+- **Tokens:** one stage per job; grep section markers instead of re-reading
+  whole HTML files; never re-paste a file — edit in place, show only the
+  diff; screenshot crops at 1280px; score with scripts/compare.mjs before
+  looking (≤2% = pass); 3 fix rounds, then ask.
+- **Style:** plain language; PowerShell syntax; one line of "what this does"
+  before each command.
+
+## Built-site conventions (why edits stay cheap)
+
+Every page this skill builds carries grep-able markers:
+
+`<!-- ══ SECTION: Hero ══ -->` … `<!-- ══ END: Hero ══ -->`
+
+plus a content-map comment at the top of the file listing its sections in
+order. Stage 6 relies on these to edit 30 lines instead of reading 1,600.
+
+## Learning hook (end of every job)
+
+Run the CAPTURE / CURATE steps in `learnings/README.md`:
+
+1. One line per correction / failure / win → `learnings/JOURNAL.md`.
+2. At job end (or when the journal is full), curate into the stage's
+   learnings file — add / merge / prune / promote only.
+3. Every self-edit is a commit in the master repo: `learn(stage-n): …`.
+   Never edit `CORE.md`.
+
+Master repo: `C:\Users\MIS Lakshman\Downloads\website-studio\` — edit the
+master first, then re-copy the changed file here.

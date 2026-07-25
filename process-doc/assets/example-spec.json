@@ -1,0 +1,58 @@
+{
+  "output": "D:/Download/Master-Checklist-Recurring-Tasks.docx",
+  "title": "Master Checklist — Recurring Tasks",
+  "subtitle": "Weekly · Monthly · Quarterly · Annual recurring tasks, across departments  |  VK Shah Group",
+  "creator": "VK Shah Group",
+  "sections": [
+    { "type": "heading", "text": "Overview" },
+    {
+      "type": "body",
+      "text": "The Master Checklist is the single master list of every recurring task in the group — Weekly, Monthly, Quarterly and Annual (plus a few other cycles such as fortnightly, half-yearly and specific-day tasks). It is the one source that feeds each department's own view — Accounts, Admin and Legal, as well as Project and IT. Where the Delegation System handles dynamic, one-off work, the Master Checklist handles everything that repeats. It is reviewed every day by an operator — and the people who do the tasks (the doers) do not fill it in themselves; the operator keeps it updated, so every entry is confirmed independently."
+    },
+
+    { "type": "heading", "text": "Why it is maintained" },
+    {
+      "type": "bullets",
+      "items": [
+        { "lead": "Find the hiccups", "rest": "the daily check surfaces exactly where operations stall, making the pain areas visible." },
+        { "lead": "Drive improvement", "rest": "those recurring problem spots become the areas the team works on and resolves." },
+        { "lead": "Nothing recurring is missed", "rest": "every routine obligation (GST, reconciliations, audits, admin upkeep, legal filings) has a fixed owner and due date." },
+        { "lead": "Clear ownership + backup", "rest": "each task names a person accountable and a buddy, so cover is never lost." },
+        { "lead": "Delays are visible", "rest": "planned vs actual dates and a timestamped log show what ran late and when it was closed." },
+        { "lead": "One source, many views", "rest": "the single master feeds the department-wise checklists (Accounts, Admin, Legal, …)." }
+      ]
+    },
+
+    { "type": "heading", "text": "How it works — the daily routine" },
+    { "type": "body", "text": "Each day the operator works through the tasks that are due:", "after": 140 },
+    {
+      "type": "table",
+      "columns": ["Step", "What happens", "Owner"],
+      "widths": [1800, 5026, 2200],
+      "rows": [
+        ["1.  Daily review", "The operator reviews the recurring tasks that are due.", "Operator"],
+        ["2.  Call for update", "The operator calls the person accountable and takes the task's current status.", "Operator"],
+        ["3.  Mark complete", "When a task is finished, the operator changes its Status from Pending to Complete.", "Operator"],
+        ["4.  Auto-logged", "The status change is captured in the log with a date-and-time stamp.", "System (log)"],
+        ["5.  Spot pain areas", "Pending and late tasks highlight where operations are slipping — the areas to fix.", "Operator / Mgmt"]
+      ]
+    },
+    {
+      "type": "flow",
+      "text": "Task due  →  Operator calls the doer  →  Update taken  →  Pending → Complete  →  Logged with timestamp"
+    },
+
+    { "type": "heading", "text": "What each task records" },
+    {
+      "type": "body",
+      "text": "Person accountable · Buddy (backup) · Department · Task ID · Frequency (W / M / Q / Y …) · Task · Planned date · Actual date · Status.",
+      "after": 120
+    },
+
+    {
+      "type": "note",
+      "text": "Together they cover all the work: the Master Checklist for what repeats, Delegation for what is new. The checklist's daily discipline is exactly how the group finds its operational hiccups — and turns them into improvements.",
+      "after": 0
+    }
+  ]
+}

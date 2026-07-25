@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+<title>Broken fixture page for sitecheck</title>
+<!-- defects: no meta description, no viewport, no lang, no favicon, no OG -->
+<style>
+  body { font-family: sans-serif; color: #777; background: #fff } /* 4.47:1 contrast — fails 4.5:1 */
+  button { outline: none } /* focus removed, no :focus-visible replacement */
+  .card { transition: all .3s } /* motion without prefers-reduced-motion */
+</style>
+</head>
+<body>
+<h1>Broken page</h1>
+<h4>Skipped heading level</h4> <!-- h1 -> h4 skip -->
+<img src="hero.png"> <!-- no alt, no width/height, target file missing -->
+<p>Low contrast body text sample for the gate to catch.</p>
+<a href="#nowhere">bad anchor</a>
+<a href="missing-page.html">missing internal link</a>
+<button><svg width="10" height="10"></svg></button> <!-- icon-only, no aria-label -->
+</body>
+</html>

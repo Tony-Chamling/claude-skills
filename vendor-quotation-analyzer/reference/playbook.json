@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "updated": "2026-07-17",
+  "note": "This file LEARNS. It ships seeded but empty. scripts/playbook.py record/outcome append to it after each real analysis. Do not hand-edit unless you know the shape.",
+  "hidden_cost_patterns": [
+    {
+      "pattern": "Battery backup not itemized though mandatory (IS 2189) - silent on 3 of 4 quotes",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Power supply (SMPS) omitted from headline system price",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Panel bundled as lump sum hiding whether PSU/battery are included",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Installation/commissioning quoted 'extra as actual' by all vendors",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Rates may modify without notice - price not firm after PO",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Extra relay modules quoted by one vendor inflating like-for-like comparison",
+      "seen_count": 1
+    }
+  ],
+  "red_flag_patterns": [
+    {
+      "pattern": "Printed website redirects to a GoDaddy domain-for-sale parking page",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Least-known equipment brand needing UL/EN-54 listing verification",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Estimate (not proforma) with 'rates may modify without notice'",
+      "seen_count": 1
+    }
+  ],
+  "winning_asks": [
+    {
+      "ask": "Confirm bundled panel includes integral SMPS power supply + 24V battery backup at no extra cost",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Provide UL/EN-54 listing certificates for the equipment brand",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "3-year warranty in writing as parts+labour on-site with one free PM visit per year",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Include installation and commissioning supervision (local vendor, minimal travel)",
+      "category": "bundled",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "40% advance, balance against delivery and commissioning",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Firm the price and hold it for 90 days from PO",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Confirm freight to Siliguri site included with a committed delivery date",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    }
+  ],
+  "vendor_notes": {
+    "19ACTFS5678K2ZW": {
+      "assessment": "green - local Siliguri partnership firm, 3yr warranty, ASES brand unverified, panel PSU/battery not itemized",
+      "last_seen": "2026-07-17",
+      "name": "Saria Hardware Stores"
+    },
+    "19AAIFR4432P1ZL": {
+      "assessment": "green - cheapest complete BOM, only vendor to itemize PSU+battery, RAVEL devices, Kolkata remote, website dead",
+      "last_seen": "2026-07-17",
+      "name": "Rajpati Enterprise"
+    },
+    "19CQCPG8951J1ZE": {
+      "assessment": "yellow - most robust spec + fastest delivery but ~15-20% costlier, no warranty edge",
+      "last_seen": "2026-07-17",
+      "name": "Fire Oramaa"
+    },
+    "19BAZPJ7614R1ZG": {
+      "assessment": "red - cheapest headline but omits PSU+battery, rates-may-modify, 100% advance",
+      "last_seen": "2026-07-17",
+      "name": "Fyrax India"
+    }
+  }
+}
