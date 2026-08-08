@@ -8,6 +8,14 @@ __pycache__/
 .venv/
 venv/
 
+# Generated, machine-specific state. trend-radar rebuilds these on every run
+# and they are meaningless on another machine - but state/watch.txt IS
+# curated by hand, so it stays tracked.
+trend-radar/state/inventory.json
+trend-radar/state/seen.json
+trend-radar/state/last_scan.json
+trend-radar/state/digests/
+
 # Scratch / temp
 *.tmp
 *.bak

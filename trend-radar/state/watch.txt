@@ -1,0 +1,33 @@
+# Repos watched by `--mode releases`: one owner/repo per line.
+# These are the tools already in use, where a new version matters more than
+# any new repo. Add to this list as new dependencies show up; that is what
+# keeps the "Update what you have" section of the digest worth reading.
+# Lines starting with # are ignored.
+
+# --- the harness itself ---
+anthropics/claude-code
+anthropics/skills
+anthropics/claude-plugins-official
+anthropics/claude-agent-sdk-python
+
+# --- MCP ---
+modelcontextprotocol/servers
+modelcontextprotocol/registry
+
+# --- installed plugins ---
+obra/superpowers
+
+# --- behind invoice-pdf-to-sheet / Xtract ---
+jsvine/pdfplumber
+RapidAI/RapidOCR
+python-openxml/python-docx
+openpyxl/openpyxl
+
+# --- behind web3d-studio ---
+google/model-viewer
+pmndrs/react-three-fiber
+mrdoob/three.js
+
+# --- behind montage-motion / video-tools / photo-editor ---
+FFmpeg/FFmpeg
+python-pillow/Pillow
