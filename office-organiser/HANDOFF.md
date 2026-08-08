@@ -135,9 +135,23 @@ still carried the second one. Both engines now have both fixes.
   Review folder, **which silently breaks undo.** That is the real cost, not the
   spurious failure message.
 
-`D:\office-organiser.skill` (a zip of the skill folder) predates these fixes and
-still ships the buggy `.gs`. Rebuild it before handing the package to anyone:
+`D:\office-organiser.skill` **was** stale — it shipped the 604-line `.gs` without
+either fix, for two weeks. Rebuilt 2026-08-08; both engines in the package are now
+byte-identical to the installed ones, verified by comparison, and the package keeps
+`office-organiser/` as its top-level folder.
+
+It stayed stale because **the rebuild command recorded here could never run.**
+`Compress-Archive` rejects any extension but `.zip` ("`.skill` is not a supported
+archive file format"), and `-Path ...\office-organiser\*` would also have flattened
+`SKILL.md` to the zip root, which is the wrong shape for a `.skill`. Use this
+instead — it preserves the folder and skips `__pycache__`:
 
 ```
-Compress-Archive -Path "C:\Users\MIS Lakshman\.claude\skills\office-organiser\*" -DestinationPath "D:\office-organiser.skill" -Force
+python -c "import zipfile,pathlib; src=pathlib.Path(r'C:\Users\MIS Lakshman\.claude\skills\office-organiser'); out=pathlib.Path(r'D:\office-organiser.skill'); z=zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED); [z.write(f, f.relative_to(src.parent)) for f in sorted(src.rglob('*')) if f.is_file() and '__pycache__' not in f.parts]; z.close(); print(out.stat().st_size,'bytes')"
 ```
+
+The skill is also in git now — `github.com/Tony-Chamling/claude-skills`. The engines
+were **not** in the 2026-07-25 initial commit (only `SKILL.md` and `reference/`
+were), so until 2026-08-08 a restore from GitHub would have produced a skill with
+no engines. Git is the real backup; the `.skill` zip is a convenience copy that
+drifts unless deliberately rebuilt.
