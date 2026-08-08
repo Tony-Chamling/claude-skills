@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-07-17",
+  "updated": "2026-07-30",
   "note": "This file LEARNS. It ships seeded but empty. scripts/playbook.py record/outcome append to it after each real analysis. Do not hand-edit unless you know the shape.",
   "hidden_cost_patterns": [
     {
@@ -26,6 +26,90 @@
     {
       "pattern": "Extra relay modules quoted by one vendor inflating like-for-like comparison",
       "seen_count": 1
+    },
+    {
+      "pattern": "Control panel / auto-changeover panel excluded by 4 of 6 vendors - only the vendor who itemised it set the market rate",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Cheapest quote used a light-duty domestic pump series whose published head-flow curve misses the specified duty point",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Warranty worded 'X months from supply OR Y from commissioning, whichever is EARLIER' - clock starts at despatch so site delay eats the cover",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Offer already expired on arrival (30-day validity, quote 3 months old) - price not live",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quote validity of only 7 days used to force a decision",
+      "seen_count": 1
+    },
+    {
+      "pattern": "'Ex-stock & subject to prior sale' - no allocation guarantee despite the ex-stock claim",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Cancellation charges escalating to 100% plus forfeiture of advance",
+      "seen_count": 1
+    },
+    {
+      "pattern": "12% p.a. interest on overdues written into a supply quote",
+      "seen_count": 1
+    },
+    {
+      "pattern": "'Prices as per quantity considered, may be revised if quantity changes' - price not firm if scope is trimmed",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Installation and commissioning omitted by ALL vendors in the set",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Unloading at site pushed into customer scope while quoting 'FOR site'",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Packing & forwarding extra with quantum unstated",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Proforma invoice submitted in place of a quotation - carries no terms at all",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendors read the same enquiry line as different scope (one sump vs two), a full 1W+1S set apart",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Two vendors quoting the SAME brand and model numbers priced 38-43% apart - benchmarking against the manufacturer's own online store exposed which one was padded",
+      "seen_count": 1
+    },
+    {
+      "pattern": "An authorised channel partner quoting near list price while an unauthorised local dealer sits just below the manufacturer's own web price - authorisation is worth paying for, but not a 40% premium",
+      "seen_count": 1
+    },
+    {
+      "pattern": "A vendor resubmitting a byte-identical file (same MD5) as a 'revised' quote while competitors actually re-scoped",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendor switched brand entirely within two days of a duty-point challenge - proof that an unspecified enquiry gets whatever wins, not what works",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Control panels still excluded by 2 of 4 vendors even after re-quoting; panel count rose from 4 to 6 with the scope, so the gap grew to Rs 1,73,460",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Scope ambiguity in the enquiry resolved only because three vendors independently converged on 6 sets - the buyer never issued a written spec",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Transfer pump quoted at a lower duty (45m/16 m3/hr) than competitors' 48m/21.24 m3/hr on the same line - like-for-like hidden in the datasheet, not the price",
+      "seen_count": 1
     }
   ],
   "red_flag_patterns": [
@@ -39,6 +123,54 @@
     },
     {
       "pattern": "Estimate (not proforma) with 'rates may modify without notice'",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Equipment brand with no traceable manufacturer, catalogue or pump curve anywhere online, priced ABOVE a known national brand",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quotation with no warranty clause anywhere in the document",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendor quoting a brand that is not among its listed principal lines",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quote covering a fraction of the required quantity (2 of 8 units)",
+      "seen_count": 1
+    },
+    {
+      "pattern": "100% advance payment demanded",
+      "seen_count": 1
+    },
+    {
+      "pattern": "GSTIN absent from the quotation of an otherwise well-established Pvt Ltd",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quotation valid for a single day, forcing a decision",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendor selling a premium brand with no warranty clause at all and no proof of authorised-channel purchase - grey-stock risk on Rs 6 lakh of equipment",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Authorised distributor pricing 38-43% above the manufacturer's own public online price",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Identical-file resubmission passed off as a response to a revised enquiry",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Cancellation charges escalating to 100% plus forfeiture of advance, retained across a re-quote",
+      "seen_count": 1
+    },
+    {
+      "pattern": "'Ex-stock subject to prior sale' - no allocation guarantee, retained across a re-quote",
       "seen_count": 1
     }
   ],
@@ -84,6 +216,72 @@
       "category": "risk",
       "conceded_count": 0,
       "refused_count": 0
+    },
+    {
+      "ask": "Warranty 24 months from date of commissioning, replacing the 'whichever is earlier' wording",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Written confirmation of duty point (>=18 m3/hr @ 10m, >=14 m3/hr @ 7m) with stamped manufacturer pump curves attached",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Commissioning supervision for all 4 sets incl panel/float wiring check plus one PM visit at month 6",
+      "category": "bundled",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Transit insurance + unloading at site included, committed despatch date, firm 90-day price hold from PO",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "One spares kit per pump model (mechanical seals + spare ball float) held against the order",
+      "category": "spares",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Price the six auto-changeover panels, and confirm the standby starts on duty-pump FAILURE (not merely cyclic alternation) with an alarm",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Kirloskar warranty in writing, 24 months from commissioning, plus proof of authorised-channel purchase",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Put the manufacturer's own e-shop price to the padded vendor and demand a revised basic within 5-10% of it, panels included",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Confirm all panels are fed from the DG-backed emergency supply - flooding happens during storms and storms cut power",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Extend quotation validity to 31 August, plus a 90-day price hold from PO, transit insurance, unloading at site and a committed despatch date",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Stamped manufacturer pump curves at the exact duty points: 18 m3/hr @ 10m, 14 m3/hr @ 8m, 21.24 m3/hr @ 48m",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
     }
   ],
   "vendor_notes": {
@@ -106,6 +304,31 @@
       "assessment": "red - cheapest headline but omits PSU+battery, rates-may-modify, 100% advance",
       "last_seen": "2026-07-17",
       "name": "Fyrax India"
+    },
+    "not-printed-on-quote": {
+      "assessment": "withdrawn - best-structured offer in the set (30% advance, 18mo warranty, FOR site, ex-stock, only vendor to itemise panels at Rs 24,500) but its 28-Jul quote covers 4 of 6 sets and no transfer pump, so it is stale and must re-quote",
+      "last_seen": "2026-07-30",
+      "name": "Supertech Engineering & Trade Pvt Ltd"
+    },
+    "19AAYFS3756K1Z5": {
+      "assessment": "yellow, slipping - resubmitted a byte-identical file (same MD5) and did not respond to the revised scope; bundles all 6 panels and Aquatex is genuine Texmo, but still no warranty clause anywhere, 4-5 week delivery, expired validity, and its AMH 23 transfer pump is 45m/16 m3/hr against the 48m/21.24 m3/hr both Kirloskar offers quote",
+      "last_seen": "2026-07-30",
+      "name": "SENBRO Power"
+    },
+    "19BBAPS1729J1ZE": {
+      "assessment": "green on price/spec, red on terms - revised 30-Jul dropping Crompton for Kirloskar after the duty-point objection; rates verified 7-12% BELOW Kirloskar's own e-shop selling price; but no panels quoted, no warranty clause, 1-day validity, authorised-channel status unconfirmed",
+      "last_seen": "2026-07-30",
+      "name": "Jindal Watertech Trades"
+    },
+    "19AACFN2344J1Z8": {
+      "assessment": "red - proforma invoice with zero commercial terms, GBC brand has no traceable manufacturer or pump curve, priced above Crompton",
+      "last_seen": "2026-07-29",
+      "name": "National Industrial Corporation"
+    },
+    "19ACHPA6204B1Z9": {
+      "assessment": "red - non-responsive, quoted 2 pumps against a requirement of 8, 100% advance",
+      "last_seen": "2026-07-29",
+      "name": "Rakesh Enterprises"
     }
   }
 }

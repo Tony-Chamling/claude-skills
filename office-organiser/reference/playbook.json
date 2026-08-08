@@ -86,6 +86,78 @@
       "added": "2026-07-25",
       "last_confirmed": "2026-07-25",
       "retired": false
+    },
+    {
+      "id": "on-windows-use-get-item-literalpath",
+      "category": "pitfall",
+      "scope": "local",
+      "lesson": "On Windows use (Get-Item -LiteralPath X).FullName to canonicalise a root path, never Resolve-Path. Resolve-Path keeps an 8.3 short name if the caller passed one, while Get-ChildItem always returns the long form, so substring-based relative paths are silently corrupted by the length difference.",
+      "confidence": 0.7,
+      "evidence": "Building this skill: paths came out as 'est2\\payroll.zip' instead of 'payroll.zip' and the report folder scanned itself, because MISLAK~1 is 4 chars shorter than 'MIS Lakshman'.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "when-checking-for-same-name-different",
+      "category": "rule",
+      "scope": "*",
+      "lesson": "When checking for same-name-different-content versions, treat differing file SIZE as proof of difference, not just differing hash. A size-first dedupe funnel never hashes files whose size is unique, so filtering the version check on hash alone misses every version pair that differs in size - which is most of them.",
+      "confidence": 0.9,
+      "evidence": "Test folder had recon.txt at 16 and 26 bytes; the first version of the check required a hash and reported nothing.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "a-plan-can-legitimately-list-the",
+      "category": "pitfall",
+      "scope": "local",
+      "lesson": "A plan can legitimately list the same file twice - once as a duplicate or archive-beside-folder finding, once as a loose-file filing row. The apply step must track which paths it has already acted on and skip the later rows, otherwise the second row chases a file that has already moved and reports a false failure.",
+      "confidence": 0.7,
+      "evidence": "First real run on D:\\Download: donna-setup-wizard.zip matched both the zip-beside-extracted-folder check and the Archives filing rule. It moved to Review correctly, then the Archives row reported 'Gone already'.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "exclude-node-modules-git-build-output",
+      "category": "rule",
+      "scope": "local",
+      "lesson": "Exclude node_modules, .git, build output and dated backup folders from any local scan by default. Redundancy inside a dependency tree or a deliberate backup is correct, not mess, and moving anything there breaks the project that owns it.",
+      "confidence": 0.9,
+      "evidence": "First scan of D:\\Download produced 727 plan rows of which 677 were node_modules or .backup-2026-* - 93 percent noise. With exclusions: 50 rows.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "when-verifying-a-windows-file-operation",
+      "category": "pitfall",
+      "scope": "local",
+      "lesson": "When verifying a Windows file operation, always pass -Force to Get-ChildItem. Without it hidden and system files are invisible, so a verification count silently undercounts and looks like files went missing.",
+      "confidence": 0.7,
+      "evidence": "Post-apply check showed Review holding 2 files when it actually held 9 - the seven Quick Heal log files carry the hidden attribute.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "when-a-skill-ships-two-engines",
+      "category": "pitfall",
+      "scope": "*",
+      "lesson": "When a skill ships two engines for the same job (a local one and a cloud one), a defect fixed in one is almost never fixed in the other. Before reusing either, diff the fix across both - and date-check the files, because the engine with the older timestamp is the one still carrying the bug.",
+      "confidence": 0.7,
+      "evidence": "office-organiser: the 'apply must track already-acted paths' fix went into local-organise.ps1 at 17:50 on 2026-07-25 but drive-organiser.gs was last written at 14:57 and still moved a file twice, appending a second undo row whose 'from parent' was the Review folder - which silently breaks undoLastRun. The handoff had recorded the defect as 'already fixed'.",
+      "source": "run-experience",
+      "added": "2026-07-25",
+      "last_confirmed": "2026-07-25",
+      "retired": false
     }
   ]
 }
