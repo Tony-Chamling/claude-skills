@@ -21,7 +21,7 @@ obra/superpowers
 jsvine/pdfplumber
 RapidAI/RapidOCR
 python-openxml/python-docx
-openpyxl/openpyxl
+# openpyxl lives on foss.heptapod.net, not GitHub - no releases API here
 
 # --- behind web3d-studio ---
 google/model-viewer
