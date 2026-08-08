@@ -11,8 +11,13 @@ venv/
 # Generated, machine-specific state. trend-radar rebuilds these on every run
 # and they are meaningless on another machine - but state/watch.txt IS
 # curated by hand, so it stays tracked.
+#
+# state/seen.json is ALSO tracked, as of 2026-08-08. It is not machine-specific:
+# it is the digest's memory of what has already been reported. The weekly cloud
+# routine runs with no access to this machine, so if seen.json does not travel
+# in the repo the digest re-reports the same repos every week - the exact
+# failure the skill exists to prevent. The routine commits it back each run.
 trend-radar/state/inventory.json
-trend-radar/state/seen.json
 trend-radar/state/last_scan.json
 trend-radar/state/digests/
 

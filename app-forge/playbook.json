@@ -1,9 +1,57 @@
 {
   "_comment": "App Forge memory (schema v3). Read before building (Phase 2), append after (Phase 6). Lessons self-heal: contradicted -> confidence x0.6, confirmed -> bump last_confirmed, <0.3 -> retired. See references/self-improving-playbook.md. Never store secrets here.",
   "version": 3,
-  "updated": "2026-07-23",
+  "updated": "2026-08-08",
   "owner_profile": "Non-coder (MIS/accounts, VK Shah Group). Windows 11, PowerShell. Plain language, safe option first. Most folders are not git repos.",
   "lessons": [
+    {
+      "id": "classlist-add-empty-string-throws",
+      "category": "pitfall",
+      "stack": "html",
+      "lesson": "The idiom `el.classList.add(v>0?'up':v<0?'down':'')` throws SyntaxError ('The token provided must not be empty') the instant a value is EXACTLY 0 - and in a table render loop that kills the whole table, not one cell. Any red/green number formatter must branch instead: `if(v>0) add('up'); else if(v<0) add('down');`. Real market data always contains zero-change rows, so this fires on the first real dataset, never on hand-made test rows.",
+      "confidence": 0.85,
+      "evidence": "NSE Screener 2026-08-08: 759 rows parsed and VIEW.length was correct, but tbody had 0 rows. Stack trace pointed at cellHTML; the NSE file had 6 cells with change exactly 0.00. One branch fix -> all 759 rows rendered.",
+      "source": "build-experience",
+      "added": "2026-08-08",
+      "last_confirmed": "2026-08-08",
+      "retired": false
+    },
+    {
+      "id": "never-try-catch-the-render",
+      "category": "rule",
+      "stack": "*",
+      "lesson": "Wrap PARSING in try/catch (a bad file is the user's problem to see), never the RENDER. A try/catch spanning both turns any render bug into a silently blank screen with healthy-looking internal state - the same silent-failure class as a bare `except Exception: continue`. Split them: parse errors go to the visible empty-state message, render errors go uncaught to the crash catcher.",
+      "confidence": 0.85,
+      "evidence": "NSE Screener 2026-08-08: activate() wrapped buildDataset AND renderTabs/recompute in one try/catch, so a classList crash left DATA=759, VIEW=759, tbody=0 and NO console error - the failure was only findable by reading the hidden #loadErr element. Splitting the two made the next bug loud.",
+      "source": "build-experience",
+      "added": "2026-08-08",
+      "last_confirmed": "2026-08-08",
+      "retired": false
+    },
+    {
+      "id": "nse-screener-list-csv-shape",
+      "category": "domain",
+      "stack": "*",
+      "lesson": "The owner's NSE list (market-tracker/screener-list.csv, auto-copied from Downloads by refresh_screener_list.py) is NOT 1889 stocks despite 1890 lines: it is 760 real rows + 1129 fully blank ',,,,,,,,,,,,,,' padding rows, and it hides ONE stray index row (NIFTY SMALLCAP 250, at position 489) among the equities. Real screenable stocks = 759. Headers: SYMBOL, OPEN, HIGH, LOW, PREV. CLOSE, LTP, INDICATIVE CLOSE, CHANGE, % CHANGE, VOLUME (shares), VALUE (Crores), 52W H, 52W L, 30 D %CHNG, 365 D %CHNG. Numbers over 999 are QUOTED with comma separators (\"35,925.00\") so a naive split(',') parser corrupts them; INDICATIVE CLOSE is '-' on almost every row. Always skip blank symbols, skip /^(NIFTY|INDIA VIX|BANKNIFTY|SENSEX)/, and count before quoting a dataset size to the owner.",
+      "confidence": 0.9,
+      "evidence": "NSE Screener 2026-08-08: Import-Csv gave 1889 rows but only 760 had a SYMBOL; 'unparseable LTP' was 1129 blank rows, not bad data. Verified independently in PowerShell before building, then matched exactly by the app (759 after dropping the index row).",
+      "source": "build-experience",
+      "added": "2026-08-08",
+      "last_confirmed": "2026-08-08",
+      "retired": false
+    },
+    {
+      "id": "screener-column-registry-architecture",
+      "category": "strategy",
+      "stack": "html",
+      "lesson": "For any screener/table-filter tool, drive EVERYTHING from one declarative column registry: COLS = [{key,label,group,type,dec,color,suffix,bar}]. Table headers, cell formatting, the filter field menu, preset column tabs, sorting and CSV export all read from it, so adding a metric is a one-line change that shows up in all five places. Presets are just arrays of column keys. This is TradingView's screener shape and it keeps a 20-column tool as simple as a 5-column one. Pair it with: nulls sink to the bottom in BOTH sort directions, and a filtered field shows a visible 'N no data' badge so exclusions are never silent.",
+      "confidence": 0.8,
+      "evidence": "NSE Screener 2026-08-08: 20 metrics x 5 presets built from one 20-line registry; adding derived metrics (gap %, 52W range position, intraday position) required no changes to render, filter, sort or export code. 10/10 oracle + 9/9 branch checks at L3.",
+      "source": "build-experience",
+      "added": "2026-08-08",
+      "last_confirmed": "2026-08-08",
+      "retired": false
+    },
     {
       "id": "default-single-file-html",
       "category": "rule",
@@ -313,7 +361,7 @@
       "evidence": "Weather-app session: repeated screenshot timeouts while DOM reads proved the page fine; one server restart cleared it. Discount-calculator session (2026-07-12): file:// navigation was denied and computer/screenshot timed out every time, but a local http.server + javascript_tool input-dispatch + textContent reads verified all 6 oracle checks and the crash-catcher in a real browser with zero flakiness. FEEL shop engine (2026-07-12): delivery screenshot timed out once on a page with 6 autoplaying videos while every DOM read was healthy - skipped the screenshot per this rule instead of looping. Xtract v2 (2026-07-14): delivery screenshot timed out after 8/8 DOM-read checks passed - skipped, no loop. Xtract v2.2 (2026-07-17): tool-driven file:// navigation silently kept showing the old page (navigate 'succeeded' but location.href never changed, even in a fresh tab); the recorded fallback (serve via launch.json localhost entry) worked immediately and screenshots were healthy.",
       "source": "build-experience",
       "added": "2026-07-08",
-      "last_confirmed": "2026-07-18",
+      "last_confirmed": "2026-08-08",
       "retired": false
     },
     {
@@ -361,7 +409,7 @@
       "evidence": "STOCK Mining forms pass 2026-07-23: 5 edits grep-confirmed on disk, yet the reloaded page returned #add outerHTML with no aria-describedby and typeof SYM_OK 'undefined'; ?v=ux1 served the new file immediately and the same suite went 14/14 at L3.",
       "source": "build-experience",
       "added": "2026-07-23",
-      "last_confirmed": "2026-07-23",
+      "last_confirmed": "2026-08-08",
       "retired": false
     },
     {

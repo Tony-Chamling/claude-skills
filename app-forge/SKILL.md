@@ -72,6 +72,9 @@ fact; it is a level. Claiming a level you didn't reach breaks the Iron Rule.
    **Also mandatory — the feel floor (`references/ux-functionality.md`):** back
    restores state, switches apply instantly, no silently-disabled buttons, every
    action acknowledged in <100 ms, separate empty/loading/error screens.
+   **And the look floor (`references/visual-design.md`):** one token block for
+   colour/space/type, one font family, one accent, 4-point spacing, contrast ≥ 4.5:1.
+   A raw hex or off-scale pixel inside a component is a decision made twice.
 
 4. **SELF-CORRECT** — Run it at the **highest verification level this environment
    reaches** (L1 parse / L2 logic / L3 real browser — the environment map in the
@@ -170,13 +173,15 @@ script → just write it.
 - `references/self-improving-playbook.md` — canonical path, exact JSON schema +
   template, precedence, self-healing (decay/confirm), growth cap and dedupe,
   correction grading.
-- `references/stacks.md` — stack picker, run/verify moves per stack, security floor,
-  cost flags.
+- `references/stacks.md` — stack picker, run/verify moves per stack, the React standard
+  (shadcn/Base UI, state placement, folder shape, motion), security floor, cost flags.
 - `references/orchestration.md` — size gate details, Superpowers mapping,
   missing-skill fallback.
 - `references/ux-functionality.md` — the feel floor: navigation + state restore,
   toggle contracts, optimistic UI, button hierarchy + destructive friction,
   skeletons/undo/offline, phone ergonomics, 8-point verify list.
+- `references/visual-design.md` — the look floor: token block, colour/type/space scales,
+  shape + depth, avoiding the default-AI look, per-stack application, 9-point verify list.
 - `references/forms.md` — anything with typed input: one-schema field rules + a
   ~25-line validator, blur-then-live timing, error wording/placement + ARIA,
   submit/double-submit, draft autosave, GAS two-side validation, keyboard floor
