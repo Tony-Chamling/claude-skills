@@ -173,6 +173,12 @@ Twelve rules from the 2 new books + Dalio, slotted into the stack above:
 
 - **Market gate:** If Nifty 50 is below its 200-day MA and falling, default to "no new
   longs." Indices the app tracks: ^NSEI, ^BSESN, ^NSEBANK, ^CNXIT.
+- **India veto (run BEFORE the chart — any NO kills the trade):** not in ASM/GSM/ESM/T2T ·
+  20% price band (not 2/5/10%) · delivery % >50–60% on the trigger day · no board meeting
+  or results within 5 sessions · promoter pledge <20% of capital · turnover >₹10 cr/day.
+  These are the India-only ways a good setup still loses money — a stop-loss cannot fill
+  at a lower circuit, and surveillance rules can change mid-trade.
+  → **`reference/india-edge.md`** for the full framework, costs and evidence.
 - **Stop-loss:** O'Neil's hard rule — **cut any loss at ~7–8% below entry, no exceptions.**
   For swings, often tighter (below the trigger candle). Never hold without a stop (Weinstein).
 - **Trailing stop:** Once in profit, raise the stop behind the rising price (Darvas).
@@ -249,3 +255,6 @@ above is buildable from data the app already has.
 4. Add the one-line risk reminder. Keep it short and plain.
 
 See `reference/book-playbooks.md` for the full per-book breakdown and exact rules.
+See `reference/india-edge.md` for NSE/BSE market structure — circuit filters, ASM/GSM,
+delivery %, the real cost stack, the results calendar, and what the Indian evidence does
+and doesn't support. The books are US-written; that file is what changes here.
