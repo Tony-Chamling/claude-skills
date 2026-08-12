@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated": "2026-07-25",
+  "updated": "2026-08-12",
   "owner_profile": "Tony Chamling, MIS/accounts at VK Shah Group. Windows 11 + PowerShell. Office files live in Google Drive folders shared by colleagues (often owned by mohitshah.in@gmail.com or @vkshahgroup.com accounts) and in local folders on D:. Indian financial-year conventions throughout.",
   "lessons": [
     {
@@ -157,6 +157,30 @@
       "source": "run-experience",
       "added": "2026-07-25",
       "last_confirmed": "2026-07-25",
+      "retired": false
+    },
+    {
+      "id": "a-folder-named-name-old-do",
+      "category": "pitfall",
+      "scope": "*",
+      "lesson": "A folder named '<name>-OLD-do-not-use' sitting beside its replacement is mostly STALE VERSIONS, not unique content. Compare by relative path AND basename, not by hash alone: a hash-only check counts every edited note as 'unique to OLD' and makes a safe delete look destructive.",
+      "confidence": 0.7,
+      "evidence": "Knowledge-Vault-OLD-do-not-use: hash-only comparison said 43 of 64 files were unique. Name-based comparison showed 40 were older versions of notes that exist in D:\\Knowledge-Vault (CLAUDE.md 2.6KB Jul-9 vs 5.9KB Aug-3), and the 11 genuinely unique files were all 0 bytes.",
+      "source": "run-experience",
+      "added": "2026-08-12",
+      "last_confirmed": "2026-08-12",
+      "retired": false
+    },
+    {
+      "id": "the-dependency-tree-exclusion-is-not",
+      "category": "rule",
+      "scope": "*",
+      "lesson": "The dependency-tree exclusion is not just node_modules. Vendored Python 'libs\\' folders inside bundled tools are the same thing and dominate any cross-tree dupe scan. Exclude any path matching \\libs\\ that contains cv2/numpy/onnxruntime/PIL before reporting duplicate totals.",
+      "confidence": 0.9,
+      "evidence": "Cross-tree scan of VendorInvoices vs VendorInvoices_GForm returned 3882 duplicate sets / 266 MB - 78 percent of all findings - every one inside libs\\. Both copies are deliberately kept in sync; deleting either breaks the Xtract extractor. Real reclaimable duplicates were only 76 MB.",
+      "source": "run-experience",
+      "added": "2026-08-12",
+      "last_confirmed": "2026-08-12",
       "retired": false
     }
   ]
