@@ -56,6 +56,22 @@ Append what was genuinely learned (not a diary): what worked → strategy, what 
 why → pitfall, what must never be retried that way → anti-pattern, owner corrections →
 rule. Every new entry carries `evidence`. Confirm what was saved in one line.
 
+### How to write the file — append, never re-emit
+
+**Edit `playbook.json` in place with targeted edits. Never rewrite the whole file.**
+Adding one lesson must change ~15 lines, not ~860.
+
+- Insert the new lesson object at the **end of the `lessons` array**; touch nothing else
+  except the top-level `updated` date.
+- **Preserve existing key order, indentation and spacing exactly** as found. Do not
+  reorder keys, do not re-pretty-print, do not normalise the file "while you're in there".
+- Editing an existing lesson (`confidence`, `last_confirmed`, `retired`, `evidence`)
+  means changing those specific lines only.
+- Reserialising the file — reading it into an object and writing the object back out —
+  reorders keys and produces a diff that hides the real change. This repo is version
+  controlled: a whole-file diff makes `git log -p` useless for auditing what the skill
+  has actually learned, which is the entire point of keeping the playbook in git.
+
 ## Self-healing — memory that can be wrong
 
 A lesson is a hypothesis with a track record, not scripture.
