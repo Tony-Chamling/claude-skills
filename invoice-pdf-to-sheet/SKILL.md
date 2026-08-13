@@ -40,6 +40,20 @@ normalization for your own group entities (`known_buyers.txt`), letterhead OCR
 to recover a vendor name printed as a logo, Indian-lakh total parsing, and a
 `Review` column that flags incomplete/partial rows with `⚠ CHECK: ...`.
 
+**The total is read by COLUMN, not by label.** `total_from_items()` finds the
+right-most Amount column and takes the largest money value in it, and `main()`
+lets that OVERRIDE the text-based `parse_total()`. This is load-bearing: on a
+Tally bill whose grand total sits on the `Round off (+/-)` row, the text parser
+returns a line-item value instead. Keep the geometry path winning.
+
+## Before you change anything
+Run `scripts\bench_fields.py` — it scores extracted FIELDS against the rows
+already verified in `Vendor_Invoices.xlsx`. Baseline: **35 correct / 5 wrong,
+totals 5/5**. Never judge a change on raw OCR text: a PP-OCRv6 swap read 14–35%
+MORE characters and scored WORSE on fields (31/40), because more text means more
+chances to fill a slot with a wrong value. Counting *filled* fields rates the
+worse engine higher — only field-vs-truth counts.
+
 ## Running it (each time)
 1. Put bills into the `inbox\` folder (or use the "Drop bills here" desktop icon).
 2. Double-click `run.bat` (or the "Xtract - Vendor Invoices" desktop icon).

@@ -100,9 +100,15 @@ def _ocr_pil(pil_img):
     (e.g. 'Total Amount After Tax  1,31,422') stay together for the parsers.
     Rows are ordered top-to-bottom."""
     import numpy as np
-    from collections import defaultdict
     engine = _get_ocr_engine()
     res, _ = engine(np.array(pil_img.convert("RGB")))
+    return _text_from_res(res)
+
+
+def _text_from_res(res):
+    """Join OCR fragments into top-to-bottom lines (same-row fragments merged
+    left-to-right). This is the flat text the regex parsers read."""
+    from collections import defaultdict
     items = []
     for row in (res or []):
         box, txt = row[0], row[1]
@@ -122,6 +128,28 @@ def _ocr_pil(pil_img):
     for b in sorted(bands):
         lines.append(" ".join(t for _, t in sorted(bands[b])))
     return "\n".join(lines)
+
+
+def _items_from_res(res):
+    """Turn raw OCR output into positioned fragments: {text, cx, x0, x1}.
+    Keeps WHERE each word sits, so fields can be read by COLUMN, not just text."""
+    items = []
+    for row in (res or []):
+        box, txt = row[0], row[1]
+        xs = [p[0] for p in box]
+        items.append({"text": (txt or "").strip(),
+                      "x0": min(xs), "x1": max(xs), "cx": sum(xs) / 4.0})
+    return items
+
+
+def ocr_image_and_items(path):
+    """OCR a photo ONCE and return (line_text, positioned_items). The text feeds
+    the regex parsers; the items let total_from_items read the total by column."""
+    import numpy as np
+    pil = preprocess_photo(path)
+    engine = _get_ocr_engine()
+    res, _ = engine(np.array(pil.convert("RGB")))
+    return _text_from_res(res), _items_from_res(res)
 
 
 def preprocess_photo(img_path):
@@ -246,8 +274,9 @@ def parse_vendor_name(text):
         t = line.strip()
         if len(t) < 8:
             continue
-        if re.match(r"^(Tax\s+Invoice|e-Invoice|IRN|Ack|GSTIN|State\s+Name|"
-                    r"E-Mail|MOB|ISE|AD\s+CODE)", t, re.I):
+        if re.match(r"^(Tax\s*Invoice|e-?Invoice|IRN|Ack|GSTIN|State\s+Name|"
+                    r"E-?Mail|MOB|ISE|AD\s+CODE|Original\b|Original\s*For|"
+                    r"Duplicate|Triplicate|Recip|Receip)", t, re.I):
             continue
         if re.match(r"^[A-Z][A-Z0-9&.\-, ]{6,}$", t):
             return t
@@ -425,8 +454,20 @@ def parse_invoice_no_and_date(text):
     # fallback (printed/scanned bills): "Invoice No 18", "Bill No: 123",
     # "Inv No. 45" - take the token (must contain a digit) after the label.
     if not inv_no:
-        m = re.search(r"(?:Invoice|Bill|Inv|Vch|Voucher)\s*No\.?\s*[:\-]?\s*"
-                      r"([A-Za-z0-9/\-]*\d[A-Za-z0-9/\-]*)", text, re.I)
+        m = re.search(r"(?:Invoice|Bill|Inv|Vch|Voucher)\s*No\.?\s*[:\-,]?\s*"
+                      r"([A-Za-z0-9][A-Za-z0-9/\-]*\d[A-Za-z0-9/\-]*)", text, re.I)
+        cand = m.group(1).rstrip(",;") if m else ""
+        # An "E-Way Bill No." / "Ack No." is a long pure-digit code, never an
+        # invoice number - reject it so it can't be mistaken for one.
+        if re.fullmatch(r"\d{11,}", cand):
+            cand = ""
+        inv_no = cand
+    # OCR on two-column bills often splits "Invoice No." from its value, so the
+    # label-based search above misses it (and may land on the E-Way number).
+    # As a last resort grab an invoice-number-shaped token: letters + slash +
+    # digits (e.g. NS/1253/26-27), a shape no E-Way / Ack number ever takes.
+    if not inv_no:
+        m = re.search(r"\b([A-Za-z]{1,5}/\d{2,}(?:/[A-Za-z0-9\-]+)*)\b", text)
         if m:
             inv_no = m.group(1).rstrip(",;")
     return inv_no, inv_date
@@ -484,15 +525,38 @@ def parse_bank_name(text):
 
 
 def parse_account_no(text):
-    # handles "A/c No.", "Account No.", "Account Number", "Bank Account Number"
-    m = re.search(r"(?:A\/c|Account|Bank\s*Account)\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d{6,})",
-                  text, re.I)
-    return m.group(1) if m else ""
+    # Handles: A/c No., A/c. No-, Account No., Acc No., Bank A/c, etc.
+    m = re.search(
+        r"(?:A[/\.]c|Acc(?:ount)?|Bank\s+A[/\.]c|Bank\s+Account)"
+        r"[.\s]*(?:No\.?|Number|Num|#)?\s*[:\-\./]?\s*(\d{9,18})",
+        text, re.I)
+    if m:
+        return m.group(1)
+    # Fallback: long numeric string (9-18 digits) on a line with bank/account keyword
+    for ln in text.split("\n"):
+        if re.search(r"\b(?:A[/\.]c|Account|Acc\.?|Bank)\b", ln, re.I):
+            nums = re.findall(r"\b(\d{9,18})\b", ln)
+            if nums:
+                return nums[0]
+    return ""
 
 
 def parse_ifsc(text):
     m = re.search(r"\b(" + IFSC_RE + r")\b", text)
-    return m.group(1) if m else ""
+    if m:
+        return m.group(1)
+    # Fallback: alphanumeric code explicitly labeled as IFSC (non-standard format)
+    m = re.search(r"IFSC\s*[:\-]?\s*([A-Z][A-Z0-9]{6,14})", text, re.I)
+    if m:
+        cand = m.group(1).strip()
+        if re.search(r"[A-Z]", cand) and re.search(r"\d", cand):
+            return cand
+    return ""
+
+
+_UNIT_RE = re.compile(
+    r"\b(bags?|kgs?|nos?|pcs|mts?|tons?|ltrs?|metres?|mtrs?|units?|rft|sqft|"
+    r"quintal|qtl|rolls?|sheets?)\b", re.I)
 
 
 def parse_total(text):
@@ -501,6 +565,8 @@ def parse_total(text):
     1) Prefer the largest amount on a line explicitly labelled as the
        (grand) total - 'Total Bill Amount', 'Total Amount', 'Grand Total',
        'Amount Payable / After Tax / Chargeable', 'Net Payable', 'Total'.
+       Lines that show a quantity total (e.g. 'Grand Total 240.00 BAGS')
+       are skipped - the unit word signals it is a count, not a rupee amount.
     2) Otherwise the largest money value anywhere in the bill."""
     def fnum(s):
         try:
@@ -515,6 +581,8 @@ def parse_total(text):
         if re.search(r"(grand\s*total|total\s*bill\s*amount|total\s*amount|"
                      r"amount\s*(?:payable|after\s*tax|chargeable)|net\s*payable|"
                      r"total\b)", ln, re.I):
+            if _UNIT_RE.search(ln):   # skip "Grand Total 240.00 BAGS" type lines
+                continue
             labeled += [fnum(m.group(0)) for m in re.finditer(AMT, ln)]
     labeled = [v for v in labeled if v >= 1]
     if labeled:
@@ -525,6 +593,54 @@ def parse_total(text):
     if decs:
         return f"{max(decs):,.2f}"
     return ""
+
+
+def _money_value(t):
+    """Rupee value of a token, or None if it is not a money amount. Rejects
+    percentages and long codes (Ack / E-Way / phone / HSN have >8 digits)."""
+    t = (t or "").strip()
+    t = re.sub(r"(?<=\d)[A-Za-z]$", "", t)   # drop a stray trailing letter (OCR: '131422m')
+    if "%" in t:
+        return None
+    m = re.match(r"^\(?\s*₹?\s*([\d,]+(?:\.\d{1,2})?)\s*\)?$", t)
+    if not m:
+        return None
+    int_digits = re.sub(r"\D", "", m.group(1).split(".")[0])
+    if not int_digits or len(int_digits) > 8:
+        return None
+    try:
+        v = float(m.group(1).replace(",", ""))
+    except ValueError:
+        return None
+    if "." not in m.group(1) and v < 1000:   # ignore bare small ints (S.N., qty, page)
+        return None
+    return v
+
+
+def total_from_items(items):
+    """Grand total read by COLUMN POSITION (for photos / scans, where OCR knows
+    where each word sits). Find the Amount column - the right-most 'Amount'
+    header, else the right-most money column - and take the largest money value
+    in it. Ignores quantities, tax parts, HSN codes and pincodes because they
+    live in other columns. Returns '' if unsure, so the caller can fall back to
+    the text-based parse_total."""
+    if not items:
+        return ""
+    page_w = max((it["x1"] for it in items), default=1.0)
+    headers = [it for it in items if re.search(r"amount", it["text"], re.I)]
+    if headers:
+        col_x = max(headers, key=lambda it: it["cx"])["cx"]
+    else:
+        moneys = [it["cx"] for it in items if _money_value(it["text"]) is not None]
+        if not moneys:
+            return ""
+        col_x = max(moneys)
+    tol = max(40.0, 0.12 * page_w)
+    vals = [_money_value(it["text"]) for it in items if it["cx"] >= col_x - tol]
+    vals = [v for v in vals if v is not None]
+    if not vals:
+        return ""
+    return f"{max(vals):,.2f}"
 
 
 _KNOWN_VENDORS = None
@@ -712,9 +828,11 @@ def main():
         path = os.path.join(INBOX, name)
         ext = os.path.splitext(name)[1].lower()
         try:
+            ocr_items = None
             if ext in IMAGE_EXTS:
-                # Photo / scan image -> clean + OCR (one bill).
-                text = ocr_image(path)
+                # Photo / scan image -> clean + OCR (one bill). Keep the word
+                # positions too, so the total can be read by column.
+                text, ocr_items = ocr_image_and_items(path)
                 invoices = [text] if text.strip() else [""]
                 tag = "  [photo -> OCR]"
             else:
@@ -732,6 +850,17 @@ def main():
                 src = f"{name} (#{n})" if multi else name
                 rec = parse_invoice(segment, src)
 
+                # Photo bills: trust the Amount-column total (read by position)
+                # over the text-based one - it can't be fooled by a quantity,
+                # tax part, HSN code or pincode. Falls back to the text total.
+                if ocr_items and not multi:
+                    try:
+                        lt = total_from_items(ocr_items)
+                        if lt:
+                            rec["Total Invoice Amount"] = lt
+                    except Exception:
+                        pass
+
                 # Vendor name in a letterhead LOGO (digital PDF, no text name):
                 # OCR the letterhead band to recover it (e.g. "Manna Dey").
                 if (not multi) and ext == ".pdf" and not rec["Vendor Name"].strip():
@@ -740,10 +869,10 @@ def main():
                         rec["Vendor Name"] = v
                         print("     ... read vendor from letterhead:", v)
 
-                # AI fallback: only for single-bill PDFs (e.g. photo->PDF) when
-                # the regex parser left key fields blank, and only if a key is
-                # set. Claude reads the bill image and overrides what it can.
-                if (not multi) and ext == ".pdf" and ai_extract is not None and ai_extract.available() \
+                # AI fallback: for a single bill (PDF or photo) when the regex
+                # parser left key fields blank, and only if a key is set. Claude
+                # reads the bill image directly and overrides what it can.
+                if (not multi) and (ext == ".pdf" or ext in IMAGE_EXTS) and ai_extract is not None and ai_extract.available() \
                         and any(not rec[f].strip() for f in
                                 ("Date", "Total Invoice Amount", "Vendor Name", "Billed To")):
                     print("     ... regex incomplete - asking Claude to read the bill ...")
