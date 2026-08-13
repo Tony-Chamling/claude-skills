@@ -46,6 +46,13 @@ lets that OVERRIDE the text-based `parse_total()`. This is load-bearing: on a
 Tally bill whose grand total sits on the `Round off (+/-)` row, the text parser
 returns a line-item value instead. Keep the geometry path winning.
 
+**The AI fallback fills BLANKS ONLY.** `merge_ai_fields()` never lets the model
+overwrite a value the deterministic path produced — it records the disagreement
+in `Review` instead — and flags any AI value that appears nowhere in the bill's
+OCR text. Before this existed the model was asked to read the whole bill because
+one field was blank, and its misread total silently replaced a correct one with
+no flag. Do not "simplify" this back into a plain overwrite.
+
 ## Before you change anything
 Run `scripts\bench_fields.py` — it scores extracted FIELDS against the rows
 already verified in `Vendor_Invoices.xlsx`. Baseline: **35 correct / 5 wrong,

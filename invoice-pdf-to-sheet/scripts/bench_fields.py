@@ -10,8 +10,15 @@ Read-only. Never writes the xlsx, never moves anything out of inbox/.
     python bench_fields.py                 # score the current code
     python bench_fields.py --detail        # list every mismatch
 
-Baseline recorded 2026-08-13: 35 correct / 5 wrong on 5 photo invoices,
-totals 5/5. Anything below that is a regression - find out why before shipping.
+Baseline 2026-08-13: 38 correct / 2 wrong on 5 photo invoices, totals 5/5.
+Anything below that is a regression - find out why before shipping.
+
+The 2 remaining are both understood, not open bugs:
+  - Invoice No. '18' (K.B.N.) - the digit does not survive OCR at all (0 tokens
+    containing '18' in 35 lines). Unrecoverable offline; the AI fallback covers
+    it. Do not add a parser rule for this.
+  - Billed To 'VKA DEDELOPERS' - known_buyers() canonicalises it to
+    'VKA Developers'. The code is right and the sheet row is stale.
 """
 import argparse
 import re
@@ -100,7 +107,7 @@ def main():
 
     print(f"\nfiles scored: {seen}")
     print(f"fields correct: {hits}   wrong: {miss}   totals: {tot_ok}/{seen}")
-    print("baseline 2026-08-13: correct=35 wrong=5 totals=5/5")
+    print("baseline 2026-08-13: correct=38 wrong=2 totals=5/5")
     if args.detail and rows:
         print("\nmismatches:")
         for r in rows:

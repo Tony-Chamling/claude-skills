@@ -259,7 +259,12 @@ def split_into_invoices(pages):
 # Field parsers
 # ----------------------------------------------------------------------------
 DATE_RE = r"\d{1,2}-[A-Za-z]{3}-\d{2,4}"
-DATE_SLASH_RE = r"\d{1,2}[/.\-]{1,2}\d{1,2}[/.\-]{1,2}\d{2,4}"   # 11/06/2026, 12.06.26, 12..06.26 (OCR'd hand-bills)
+# Separators OCR confuses with "/": square brackets, pipe, lower-L, capital-I.
+# ':' is deliberately EXCLUDED - it would match the '11:30:22' timestamp on a
+# Tally e-invoice and return a time as the date.
+DATE_SEP = r"[/.\-\[\]|lI]"
+# 11/06/2026, 12.06.26, 12..06.26 and 12...06.26 (hand-bills), 14/06[2026 (OCR slip)
+DATE_SLASH_RE = r"\d{1,2}" + DATE_SEP + r"{1,3}\d{1,2}" + DATE_SEP + r"{1,3}\d{2,4}"
 GSTIN_RE = r"\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]"   # 15-char GSTIN
 PAN_RE = r"[A-Z]{5}\d{4}[A-Z]"
 IFSC_RE = r"[A-Z]{4}0[A-Z0-9]{6}"
@@ -405,7 +410,14 @@ def _match_known_buyer(text):
                 return canon
             windows = [tok] if len(tok) <= n else \
                       [tok[i:i + n] for i in range(len(tok) - n + 1)]
-            if any(difflib.SequenceMatcher(None, w, key).ratio() >= 0.84
+            # Threshold measured, not guessed (2026-08-13, 5 photos + 2 PDFs):
+            #   true positives  0.769 ('RSVKADEV2OPER'), 0.923, 0.923, 1.000
+            #   false positives 0.462 max (SNOWDROP bills, buyer is NOT VKA)
+            # 0.84 was tight enough to drop the 0.769 case. Set inside the empty
+            # band, biased HIGH: a miss leaves Billed To blank and review_note()
+            # flags it, but a false hit silently writes our own entity onto a
+            # bill addressed to someone else.
+            if any(difflib.SequenceMatcher(None, w, key).ratio() >= 0.72
                    for w in windows):
                 return canon
     return ""
@@ -450,7 +462,11 @@ def parse_invoice_no_and_date(text):
         if not m:
             m = re.search(r"(" + DATE_SLASH_RE + r")", text)
         if m:
-            inv_date = re.sub(r"([/.\-]){2,}", r"\1", m.group(1))   # 12..06.26 -> 12.06.26
+            # Repair the OCR slips first (14/06[2026 -> 14/06/2026), then collapse
+            # separator runs (12...06.26 -> 12.06.26). Real separators are left
+            # as the bill wrote them - a dashed date stays dashed.
+            inv_date = re.sub(r"[\[\]|lI]", "/", m.group(1))
+            inv_date = re.sub(r"([/.\-]){2,}", r"\1", inv_date)
     # fallback (printed/scanned bills): "Invoice No 18", "Bill No: 123",
     # "Inv No. 45" - take the token (must contain a digit) after the label.
     if not inv_no:
@@ -692,6 +708,54 @@ def parse_invoice(text, source_file):
     return rec
 
 
+def _norm_ground(s):
+    """Comparable form: drop decimals and punctuation. '1,31,422.00' -> '131422',
+    so an AI value can be matched against noisy OCR text."""
+    s = re.sub(r"(?<=\d)\.\d{1,2}\b", "", str(s or ""))
+    return re.sub(r"[^A-Za-z0-9]", "", s).upper()
+
+
+def _grounded(value, ocr_text):
+    """True if the AI's value actually appears in the bill's own OCR text.
+    A value grounded in no OCR token anywhere is the classic hallucination
+    signature. Short values are not testable, so they pass."""
+    v, t = _norm_ground(value), _norm_ground(ocr_text)
+    return True if len(v) < 3 else v in t
+
+
+def merge_ai_fields(rec, ai, ocr_text):
+    """Merge the AI reader's fields into rec SAFELY. Two rules:
+
+    1. FILL BLANKS ONLY. The AI is asked to read the WHOLE bill because ONE
+       field was missing, and it returns every field. Letting it overwrite a
+       value the deterministic path already produced can silently replace a
+       correct column-read total with a misread line item - on a payments
+       sheet, with no flag. Demonstrated 2026-08-13 on the K.B.N. bill:
+       131,422.00 was overwritten by 10,023.00 and the row looked clean.
+    2. GROUND EVERY VALUE. Keep an ungrounded value - handwriting OCR is
+       unreadable often enough that the model is right and the OCR wrong -
+       but flag it, never accept it silently.
+
+    Returns (filled, disputed, ungrounded): lists for the console + Review.
+    """
+    filled, disputed, ungrounded = [], [], []
+    for h in HEADERS:
+        if h in ("Source File", "Review"):
+            continue
+        val = str(ai.get(h, "") or "").strip()
+        if not val:
+            continue
+        if rec[h].strip():
+            if _norm_ground(val) != _norm_ground(rec[h]):
+                disputed.append(f"{h} kept '{rec[h].strip()}' (AI read '{val}')")
+            continue
+        rec[h] = val
+        filled.append(h)
+        if not _grounded(val, ocr_text):
+            ungrounded.append(h)
+    return filled, disputed, ungrounded
+
+
 def review_note(rec):
     """A short 'glance before paying' note, or '' if the row looks complete.
     Flags rows that are genuinely incomplete or internally inconsistent - NOT
@@ -849,6 +913,7 @@ def main():
             for n, segment in enumerate(invoices, start=1):
                 src = f"{name} (#{n})" if multi else name
                 rec = parse_invoice(segment, src)
+                ai_notes = []   # AI disagreements / ungrounded values -> Review
 
                 # Photo bills: trust the Amount-column total (read by position)
                 # over the text-based one - it can't be fooled by a quantity,
@@ -875,13 +940,21 @@ def main():
                 if (not multi) and (ext == ".pdf" or ext in IMAGE_EXTS) and ai_extract is not None and ai_extract.available() \
                         and any(not rec[f].strip() for f in
                                 ("Date", "Total Invoice Amount", "Vendor Name", "Billed To")):
-                    print("     ... regex incomplete - asking Claude to read the bill ...")
+                    print("     ... regex incomplete - asking the AI reader ...")
                     ai = ai_extract.extract_fields(path)
                     if ai:
-                        filled = [h for h in HEADERS if h != "Source File" and ai.get(h, "").strip()]
-                        for h in filled:
-                            rec[h] = ai[h].strip()
-                        print("     ... Claude filled:", ", ".join(filled))
+                        filled, disputed, ungrounded = merge_ai_fields(rec, ai, segment)
+                        if filled:
+                            print("     ... AI filled:", ", ".join(filled))
+                        if disputed:
+                            print("     ... AI DISAGREED, kept the deterministic value:")
+                            for d in disputed:
+                                print("         -", d)
+                            ai_notes.append("AI disagreed - " + "; ".join(disputed))
+                        if ungrounded:
+                            print("     ... AI value not found in the bill's OCR text:",
+                                  ", ".join(ungrounded))
+                            ai_notes.append("AI value not in bill text: " + ", ".join(ungrounded))
 
                 key = (rec["Invoice No."].strip(), rec["Vendor GSTIN"].strip())
 
@@ -891,6 +964,9 @@ def main():
                     continue
 
                 rec["Review"] = review_note(rec)   # flag incomplete rows for a human glance
+                if ai_notes:                       # never let an AI edit land unflagged
+                    rec["Review"] = ((rec["Review"] + "; ") if rec["Review"]
+                                     else "⚠ CHECK: ") + "; ".join(ai_notes)
                 ws.append([rec[h] for h in HEADERS])
                 seen.add(key)
                 added += 1
