@@ -54,6 +54,15 @@ except ImportError:
 # RSS Feed Sources
 # ──────────────────────────────────────────────
 
+# ADDED 2026-08-14. Several Indian publishers bot-block feedparser's default
+# user-agent and answer 403 - which reads as "dead feed" rather than "blocked".
+# Business Standard is the known case: 403 to the default UA, 200 with 35 items
+# to this one. Verify any "dead" feed with a browser UA before disabling it.
+BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+)
+
 RSS_FEEDS = {
     "moneycontrol_markets": {
         "url": "https://www.moneycontrol.com/rss/marketreports.xml",
@@ -97,15 +106,15 @@ RSS_FEEDS = {
         "category": "Companies",
         "tier": 2,
     },
-    # DISABLED 2026-08-14: this feed returns HTTP 403 (bot-blocked), verified by
-    # direct curl. Left in place rather than deleted so it is not re-added blindly.
-    # Re-enable only if a plain GET returns 200 with <item> entries.
-    # "business_standard": {
-    #     "url": "https://www.business-standard.com/rss/markets-106.rss",
-    #     "source": "Business Standard",
-    #     "category": "Markets",
-    #     "tier": 2,
-    # },
+    # RE-ENABLED 2026-08-14: this 403s to feedparser's default user-agent, which
+    # looks like a dead feed. It returns 200 with 35 items to a browser UA - see
+    # BROWSER_UA, passed to feedparser.parse below. Do not disable it again.
+    "business_standard": {
+        "url": "https://www.business-standard.com/rss/markets-106.rss",
+        "source": "Business Standard",
+        "category": "Markets",
+        "tier": 2,
+    },
     "ndtv_business": {
         "url": "https://feeds.feedburner.com/ndtvprofit-latest",
         "source": "NDTV Profit",
@@ -367,7 +376,9 @@ def fetch_rss_feeds(
 
     for feed_name, feed_info in RSS_FEEDS.items():
         try:
-            feed = feedparser.parse(feed_info["url"])
+            # feedparser's default UA is bot-blocked by some Indian publishers -
+            # Business Standard returns 403 to it but 200 to a browser UA.
+            feed = feedparser.parse(feed_info["url"], agent=BROWSER_UA)
             for entry in feed.entries[:20]:  # limit per feed
                 # Parse published date
                 published = ""
