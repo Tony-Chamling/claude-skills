@@ -30,6 +30,38 @@ to handle 20,000 — by then the business has changed and so should the system.
 
 ---
 
+## Step 0 — For an existing app, read its own guards first
+
+Before producing a single finding about an app that already runs, read, in this
+order: **its `HANDOFF.md` "settled decisions", its own health-check script, and
+what the UI already displays.**
+
+This is not diligence for its own sake — it is the difference between advice and
+noise. A generic system-design pass produces generic findings, and a mature app
+has usually already solved them, often better than you would have. Reporting them
+anyway costs the user their trust in everything else you say, because they now
+have to check each of your claims against work they already did.
+
+The concrete failure this rule exists to prevent is recorded in `issues-log.md`
+(2026-08-14): three findings delivered on STOCK Mining, two and a half of which
+were already handled — one was a *settled decision explicitly marked "do not
+re-litigate"*, one was already implemented in the app's own health check in a
+better form, and one was already visible in the UI. The single finding that
+survived was the one no existing guard covered.
+
+Signals that an app has already thought about this, and that your generic
+findings will be wrong:
+
+- a `HANDOFF.md` with a "settled decisions" section — read it, and treat entries
+  there as closed unless new evidence contradicts them
+- a health-check or audit script — read what it checks; that list *is* the list of
+  problems already taken seriously
+- comments in the code explaining why something counter-intuitive is that way —
+  those are usually scar tissue from a real incident
+
+**Then look for what none of those cover.** That gap is where the genuine finding
+lives, and it's the only part worth the user's attention.
+
 ## Step 1 — Establish the tier
 
 Never answer an architecture question without knowing which of these you are in.

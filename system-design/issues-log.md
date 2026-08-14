@@ -25,6 +25,45 @@ same pass. A stale ceiling is worse than no ceiling, because it gets trusted.
 
 ---
 
+## 2026-08-14 — First real use (STOCK Mining): 2 of 3 findings were already solved
+
+**What the skill said:** assessing `market-tracker`, it produced three findings —
+(1) `fundamentals.json` is empty, a silent pipeline failure; (2) data freshness is
+fragmented across seven days with nothing on screen showing it; (3) 1.59 MB
+re-downloaded uncached on every page load.
+
+**What actually happened:**
+- (1) **Wrong.** `HANDOFF.md:70` and `:421` — the deep fundamentals tier is
+  **empty by design**, listed under "settled decisions — do not re-litigate."
+  `build_fundamentals.py` already guards against an empty scan overwriting a good
+  file (incident 2026-07-23).
+- (2) **Mostly wrong.** The app already renders "as of" stamps
+  (`js/picks.js:72`, `js/views.js:168,255`) and computes day-age
+  (`js/views.js:260`). And `health_check.py` already flags `analysis.json` past a
+  2-day threshold — the fix proposed was one the app had, in a better form that
+  also separates "staged on this PC" from "what the phone actually received."
+- (3) **Correct and unaddressed.** Data fetches use `?t=Date.now()` **and**
+  `{cache:"no-store"}` together, so nothing is ever cached. No `_headers` file
+  exists. Directly relevant because `HANDOFF.md:19,467` records Netlify free-tier
+  credits exhausted **twice in one week**.
+
+**Root cause:** the skill went straight to Step 1 (establish the tier) and
+produced the textbook findings for that tier without first reading what the app
+already did about them. SKILL.md's own closing warning — "recommending an upgrade
+nobody needs is the most expensive failure mode of this entire subject" — names
+exactly this, but nothing in the workflow forced the check.
+
+**Fixed in:** SKILL.md — added **Step 0: for an existing app, read its own guards
+first** (HANDOFF settled decisions → health-check script → what the UI already
+shows), before any finding is produced.
+
+**Second-order lesson worth keeping:** the app's own health check was the single
+most informative file in the repo. A mature project's health check is a written
+list of every failure its owner has already taken seriously — read it early, and
+the remaining gap is the finding.
+
+---
+
 ## 2026-08-14 — Skill created
 
 Built from a deep dive of five sources: `system-design-primer`,
