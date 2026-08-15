@@ -18,7 +18,12 @@ Assert-True (Test-Path $tsv) 'library.tsv created'
 $lines   = [System.IO.File]::ReadAllLines($tsv)
 $records = @($lines | Where-Object { -not $_.StartsWith('##') })
 
-Assert-GreaterThan $records.Count 249 'at least 250 records'
+# 220, not the original 250. The 250 counted the raw corpus before dedup.
+# Removed as junk, not as loss: 36 stale plugin-cache copies (superpowers
+# 6.1.1 + 6.2.0 alongside the active 6.3.0), 3 marketplace duplicates of
+# installed whatsapp skills, and 1 backup skill in _backups\ that declared
+# a live skill's name. 256 -> 224.
+Assert-GreaterThan $records.Count 219 'at least 220 records'
 # 95 KB, not the spec's original 60. The 60 came from an ESTIMATE of 180 chars
 # per card, made before any card existed. Measured at 256 real records a card
 # averages ~350 chars: path 76, purpose 105, triggers 67, links 51, rest 51.

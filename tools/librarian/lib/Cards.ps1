@@ -18,6 +18,14 @@ function Get-Sha8 {
     }
 }
 
+# Filenames that name a TYPE of file rather than a specific target. Skills
+# mention these constantly in prose ("update CLAUDE.md", "write a HANDOFF.md"),
+# and treating them as links produced most of a 135-orphan false positive run.
+$script:GenericFilenames = @(
+    'CLAUDE.md', 'AGENTS.md', 'HANDOFF.md', 'README.md', 'SKILL.md',
+    'GEMINI.md', 'MEMORY.md', 'CHANGELOG.md', 'LICENSE.md', 'CONTRIBUTING.md'
+)
+
 function Get-BodyLinks {
     param([string]$Text, [int]$Max = 10)
 
@@ -32,7 +40,9 @@ function Get-BodyLinks {
     foreach ($m in [regex]::Matches($Text, '(?<![\w/\\])([\w\-\.]+(?:[/\\][\w\-\.]+)*\.md)')) {
         if ($out.Count -ge $Max) { break }
         $v = $m.Groups[1].Value.Trim()
-        if ($v -and -not $out.Contains($v)) { $out.Add($v) }
+        if (-not $v) { continue }
+        if ($script:GenericFilenames -contains (Split-Path $v -Leaf)) { continue }
+        if (-not $out.Contains($v)) { $out.Add($v) }
     }
     return $out.ToArray()
 }

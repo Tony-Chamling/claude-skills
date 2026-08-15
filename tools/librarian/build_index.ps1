@@ -15,6 +15,7 @@ $here = $PSScriptRoot
 . "$here\lib\Frontmatter.ps1"
 . "$here\lib\Sanitize.ps1"
 . "$here\lib\Cards.ps1"
+. "$here\lib\Derive.ps1"
 
 if (-not (Test-Path $IndexDir)) { New-Item -ItemType Directory -Path $IndexDir -Force | Out-Null }
 $tsv = Join-Path $IndexDir 'library.tsv'
@@ -49,16 +50,52 @@ function Add-FileRecord {
 }
 
 # --- personal skills (tools\ and docs\ are not skills) ---
+# _backups\ holds dated copies that keep their original `name:` in frontmatter.
+# Indexing them produced a phantom second 'token-saver' whose reference files
+# do not exist in the backup folder -- 4 false ORPHAN facts.
 foreach ($f in (Get-ChildItem "$homeDir\.claude\skills" -Recurse -Filter 'SKILL.md' -File -ErrorAction SilentlyContinue |
-                Where-Object { $_.FullName -notmatch '\\\.git\\|\\docs\\|\\tools\\' })) {
+                Where-Object { $_.FullName -notmatch '\\\.git\\|\\docs\\|\\tools\\|\\_backups\\|\\skills-backup\\' })) {
     Add-FileRecord 'skill' $f
 }
 
-# --- plugin skills ---
-foreach ($f in (Get-ChildItem "$homeDir\.claude\plugins" -Recurse -Filter 'SKILL.md' -File -ErrorAction SilentlyContinue |
-                Where-Object { $_.FullName -notmatch '\\\.git\\|\\node_modules\\' })) {
-    Add-FileRecord 'plugskill' $f
+# --- plugin skills, newest cached version only ---
+# Plugin caches keep every installed version side by side (6.1.1, 6.2.0 and
+# 6.3.0 all present for superpowers on 2026-08-15). Only the newest is active.
+# Indexing all three added 36 junk records and manufactured 46 of 50 false
+# COLLIDE facts -- a skill "conflicting" with its own older copy.
+$pluginFiles = @(Get-ChildItem "$homeDir\.claude\plugins" -Recurse -Filter 'SKILL.md' -File -ErrorAction SilentlyContinue |
+                 Where-Object { $_.FullName -notmatch '\\\.git\\|\\node_modules\\' })
+
+# Key on marketplace + skill name so the same skill is recognised across both
+# layouts:
+#   plugins\cache\<marketplace>\<plugin>\<version>\skills\<name>\SKILL.md
+#   plugins\marketplaces\<marketplace>\skills\<name>\SKILL.md
+# Prefer cache (the installed copy) over marketplaces (the source listing),
+# then prefer the highest version.
+$newest = @{}
+foreach ($f in $pluginFiles) {
+    $marketplace = 'unknown'
+    if ($f.FullName -match '\\plugins\\(?:cache|marketplaces)\\([^\\]+)\\') { $marketplace = $Matches[1] }
+    $key = "$marketplace|$($f.Directory.Name)"
+
+    $rank = 0
+    if ($f.FullName -match '\\plugins\\cache\\') { $rank = 1 }
+
+    $ver = [version]'0.0.0'
+    if ($f.FullName -match '\\cache\\[^\\]+\\[^\\]+\\(\d+(?:\.\d+)+)\\') {
+        try { $ver = [version]$Matches[1] } catch { }
+    }
+
+    if (-not $newest.ContainsKey($key)) {
+        $newest[$key] = @{ File = $f; Ver = $ver; Rank = $rank }
+        continue
+    }
+    $cur = $newest[$key]
+    if ($rank -gt $cur.Rank -or ($rank -eq $cur.Rank -and $ver -gt $cur.Ver)) {
+        $newest[$key] = @{ File = $f; Ver = $ver; Rank = $rank }
+    }
 }
+foreach ($e in $newest.Values) { Add-FileRecord 'plugskill' $e.File }
 
 # --- muapi skills ---
 if (Test-Path "$homeDir\.agents\skills") {
@@ -116,8 +153,8 @@ foreach ($d in $repoDirs) {
     if ($card) { $records.Add($card) }
 }
 
-# --- derived facts: added in Task 6 ---
-$derived = @()
+# --- derived facts ---
+$derived = Get-DerivedFacts $records
 
 # --- atomic write, no BOM ---
 $all = New-Object System.Collections.Generic.List[string]

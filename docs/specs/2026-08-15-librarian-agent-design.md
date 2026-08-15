@@ -314,7 +314,16 @@ no librarian.
 
 Measurable, checked after first cold build:
 
-1. `library.tsv` ≤ 95 KB with ≥250 records.
+1. `library.tsv` ≤ 95 KB with ≥220 records.
+
+   > **Record floor revised 2026-08-15 from measurement.** The original 250
+   > counted the raw corpus. The build found 32 records that should never be
+   > indexed: 36 stale plugin-cache copies (superpowers **6.1.1 and 6.2.0** sit
+   > on disk beside the active **6.3.0**), 3 `marketplaces\` duplicates of
+   > already-installed whatsapp skills, and 1 copy in `skills\_backups\` that
+   > declares a live skill's `name:` in its frontmatter. Measured actual:
+   > **224 records / 80 KB**. Deduplication also cut false `##COLLIDE` facts
+   > from 50 to 1 — a skill "conflicting" with its own older copy is noise.
 
    > **Revised 2026-08-15 from measurement.** The original figure was 60 KB,
    > derived from an estimate of 180 chars per card made before any card
