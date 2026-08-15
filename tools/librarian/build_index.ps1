@@ -34,7 +34,21 @@ $log = Join-Path $IndexDir 'build.log'
 #   6 -> tokenizer: 'plan'/'today'/'tomorrow'/'yesterday' added to stopwords.
 #        MUST bump -- reuse is keyed on source mtime and no source file changes
 #        when the stopword list does, so reused cards would keep stale triggers.
-$SchemaVersion = 6
+#   7 -> repo purpose falls back README -> HANDOFF.md -> CLAUDE.md. Repo cards
+#        are reused on an unchanged HEAD sha, so without this bump the 10
+#        blank-purpose repos would stay blank until each one next committed.
+#   8 -> Get-FirstProse skips navigational boilerplate ("Pick-up file for a
+#        fresh Claude session"), which 5 of 9 handoffs shared byte-for-byte.
+#        No source file changes when the pattern list does -- must bump.
+#   9 -> Get-FirstProse works on PARAGRAPHS, not physical lines. Rejecting line
+#        1 of a hard-wrapped boilerplate paragraph returned line 2, producing
+#        purposes that were sentence fragments ("chat history, because another
+#        account will not have either"). Bumped after being caught by 7 above:
+#        editing Cards.ps1 alone reuses every card and shows no change at all.
+#  10 -> reject "**Label:**" metadata blocks as purposes. Fixing the sentence
+#        fragments exposed the layer underneath: 5 handoffs then all reported
+#        "**Owner:** Tony Chamling (non-coder...)".
+$SchemaVersion = 10
 
 # --- load previous index, keyed by path ---
 $prev = @{}

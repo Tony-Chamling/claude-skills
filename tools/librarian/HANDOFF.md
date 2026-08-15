@@ -29,6 +29,8 @@ turn when idle and only the answer when used.
 | NODESC observation | `tools\librarian\data\nodesc.txt` | **yes** — hand-maintained, dated |
 | Generated index | `~\.claude\index\library.tsv` | no — regenerable |
 | Build log | `~\.claude\index\build.log` | no |
+| Router log | `~\.claude\index\router_log.tsv` | no — append-only, rotates at 2 MB |
+| Learned threshold | `~\.claude\index\router_threshold.txt` | no — absent = built-in 5 |
 | Agent definition | `~\.claude\agents\librarian.md` | no — **copy kept** at `tools\librarian\agent-librarian.md` |
 | Hooks | `~\.claude\settings.json` | no — backup at `settings.json.bak-before-librarian` |
 | Spec | `~\.claude\skills\docs\specs\2026-08-15-librarian-agent-design.md` | yes |
@@ -52,6 +54,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\MIS Lakshman\.clau
 powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\MIS Lakshman\.claude\skills\tools\librarian\tests\acceptance.ps1"
 ```
 
+```bash
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\MIS Lakshman\.claude\skills\tools\librarian\score.ps1"
+```
+
 Ask the agent in any session: `@"librarian (agent)" do I already have X?`
 
 **No Pester.** The installed Pester is 3.4.0, whose `Should Be` syntax is
@@ -70,10 +76,10 @@ PowerShell 5.1 only — `pwsh` is not installed on this machine.
 | Cold build | ~7.4s |
 | Warm build | **894ms** |
 | Router emission | ≤600 chars, hard cap |
-| Router precision | **9/10** on 10 real prompts, 0 false fires |
-| Tests | 9 files, 117 assertions, all green |
+| Router precision | **9/10** hand-scored on 10 prompts — being replaced by `score.ps1` |
+| Tests | 11 files, 163 assertions, all green |
 | Acceptance | 15/15 |
-| Schema version | **6** |
+| Schema version | **10** |
 | Derived facts | 34 (was 105 before the orphan fix) |
 
 Live facts: STALE 4 · COLLIDE 0 · ORPHAN 4 · NODESC 19 · SEEDAGE 1 · TODOLINK 5.
@@ -83,7 +89,8 @@ Composition: 73 memory · 62 vault · 31 skill · 15 repo · 9 handoff · 8 clau
 
 **Two hooks are live in `settings.json`:**
 - `SessionStart` → `build_index.ps1` (rebuilds incrementally, ~0.9s)
-- `UserPromptSubmit` → `route.ps1` (injects ≤600 chars of pointers, or nothing)
+- `UserPromptSubmit` → `route.ps1` (injects ≤600 chars of pointers, or nothing,
+  and appends one line to `router_log.tsv` either way — see Phase 3)
 
 The token-saver `SessionStart` hook was preserved alongside, not replaced.
 
@@ -150,6 +157,46 @@ matters. On failure it stays read-only — no partial unlock.
     **depth 3**; deepening either requires a fresh cold measurement.
 
 ## Scope: Tony's own work only (schema 5, 2026-08-15)
+
+11. **One path has four spellings; compare normalized or not at all.**
+    PowerShell writes `C:\lib\a\SKILL.md`, Git Bash writes `/c/lib/a/SKILL.md`,
+    and the transcript stores either one JSON-escaped, so every separator
+    arrives **doubled**. `score.ps1` lowercases and collapses `\\+` to `/` on
+    both sides before comparing. The first version compared raw strings, matched
+    no full path at all, and only appeared to work because it fell back to the
+    filename — see 12.
+
+12. **A filename is not an identifier in this library.** Every skill on disk is
+    `SKILL.md` and every app has a `HANDOFF.md`, so basename matching scored two
+    unrelated skills as "used" off a single `Read`. `score.ps1` keeps a
+    `$GenericLeaves` list and falls back to `parent/leaf` for those. The unit
+    test caught this only because its fixture used two different skills — a
+    one-record fixture would have passed and shipped the bug.
+
+13. **Never probe a scorer using the transcript it is currently writing.** The
+    first real-data check reported 100% because the very command that created
+    the fixture was itself a tool call in the live transcript, so the needles
+    matched their own creation. Probe against an *older* session's `.jsonl`,
+    and pick the controls out of that file first.
+
+14. **`Sort-Object When` and `Group-Object Transcript` CANNOT read a hashtable
+    key in PS 5.1.** Grouping collapses every item into one nameless group; the
+    sort silently **reverses** the list. Neither raises an error. This handed
+    every scored turn its neighbour's time window, including windows that closed
+    before the turn began. Always `Sort-Object { $_.When }` with a script block.
+    Verified: `@(@{W=1},@{W=2},@{W=3}) | Sort-Object W` returns 3,2,1.
+
+15. **Editing `Cards.ps1` without bumping `$SchemaVersion` changes nothing.**
+    Cards are reused on unchanged source mtime, so a rebuild reports success and
+    identical output. Cost 20 minutes here believing a fix had failed. This is
+    gotcha 2 restated because it was walked into anyway.
+
+16. **A record's purpose is only as good as the first paragraph of its source,
+    and Tony's convention makes that paragraph navigational.** Five of nine
+    handoffs shared the byte-identical purpose "Pick-up file for a fresh Claude
+    session **or a different account**". `Get-FirstProse` now skips boilerplate
+    and `**Label:**` metadata blocks — and works on **paragraphs**, because
+    these files hard-wrap and rejecting line 1 returned line 2 mid-sentence.
 
 **Third-party skills are not indexed at all** — everything under
 `.claude\plugins` (superpowers, anthropic-skills, whatsapp, figma, twilio,
@@ -292,12 +339,16 @@ Everything below is open. Nothing is half-finished; the tool is green and pushed
 
 **Do this first, before adding anything:**
 
-1. **Measure it.** The design said step 0 was a baseline and it was never done.
-   Take 10 questions Tony actually asked this month, answer each cold and count
-   tokens, then answer each via `@"librarian (agent)"` and count again. Until
-   that exists, the token saving is argued, not demonstrated — and this machine
-   has a 4-for-4 record of token tools that did not survive measurement.
-2. **Use the agent for a week.** It is fully built and tested and there is no
+1. **Run `score.ps1`.** The router half of the measurement now collects itself
+   (Phase 3, built 2026-08-15) — but only from turns taken *after* that build,
+   so the log starts empty. It needs 30 scored turns before it will say anything.
+2. **Measure the agent by hand.** `score.ps1` scores the *router*, not the
+   `@librarian` subagent, and there is no automatic oracle for the subagent.
+   Still owed: 10 questions Tony actually asked, answered cold and counted, then
+   answered via `@"librarian (agent)"` and counted again. Until that exists the
+   token saving is argued, not demonstrated — and this machine has a 4-for-4
+   record of token tools that did not survive measurement.
+3. **Use the agent for a week.** It is fully built and tested and there is no
    evidence it has ever been invoked on a real question. A tested tool nobody
    calls is a hypothesis.
 
@@ -322,35 +373,97 @@ Everything below is open. Nothing is half-finished; the tool is green and pushed
 folders with no git — `daily-accounting-checklist`, `dept-overview`,
 `feel-store\mockup-gen`. No backup, no undo, every edit permanent.
 
-**Do not build Phase 2 (HANDOFF-write) until 1 and 2 above are done.** It is the
+**Do not build Phase 2 (HANDOFF-write) until 1–3 above are done.** It is the
 most dangerous capability in the design and must not be unlocked by a tool whose
 read-side value is still unmeasured. The gate in spec §8 stands.
 
-## Wanted next: make it learn and improve (Tony, 2026-08-15)
+## Phase 3 — the feedback channel (BUILT 2026-08-15, unproven)
 
-**Prior art is his own.** `website-studio` already has a guarded learning engine
-across 7 stages, and `app-forge` v3 is self-correcting and self-improving. Study
-both and extract the framework; do not invent a third pattern. (His standing
-rule: repos and skills are STUDY material — extract, then write his version.)
+Tony asked for an agent that keeps learning. The blocker was never code, it was
+the absence of a signal: the router had no idea whether anything it surfaced was
+ever useful. **A learning loop with no oracle does not learn, it drifts.** So the
+first build is the oracle, not the learner.
 
-**The blocker is not code, it is the absence of a signal.** The librarian
-currently has no idea whether any answer it gave was useful. Nothing records
-whether a surfaced record got used or ignored, or whether an answer was right.
-A learning loop with no oracle does not learn — it drifts. So the measurement
-task above is not a chore to clear before the interesting work; **it is the
-interesting work's prerequisite.** Build the feedback channel first.
+**How it works.** `route.ps1` appends one line per turn to `router_log.tsv` —
+what it surfaced, at what score, plus the near misses that scored 3-4 and the
+`session_id` / `transcript_path` from the hook payload. `score.ps1` then reads
+the session's own transcript and asks whether a later tool call actually touched
+each surfaced record. Left-hand side and right-hand side of the same question,
+reconciled after the fact, at zero cost per turn.
 
-**What it can safely learn while staying read-only:**
+**Three decisions worth not re-litigating:**
 
-- **Router tuning.** Log every emission plus whether the turn went on to touch
-  the file that was surfaced. That is a real relevance signal, gathered
-  passively, and it tunes the score threshold (currently 5) with evidence
-  instead of taste. Today's 9/10 is a hand-scored sample of ten; this would make
-  it continuous.
-- **Its own staleness.** `##SEEDAGE` already reports the age of the one
-  hand-observed fact. The next step is acting on it rather than only stating it.
-- **Precomputing what is actually asked.** Repeated question shapes are worth
-  deriving at build time; the current fact set was chosen by guess, not by usage.
+- **Silent turns are logged too.** A turn where the router said nothing and the
+  session then opened an indexed file is a *recall* miss. Log only the emissions
+  and you build a scoreboard that can only go up.
+- **Near misses are logged.** They are the only evidence that could ever justify
+  *lowering* the threshold. A tuner that can only see one direction always
+  tightens, and eventually says nothing at all.
+- **Only the assistant's tool `input` counts, never its prose.** The router's
+  own emission gets echoed back in text often enough that including it would let
+  the log score itself.
+
+**The one thing it may learn: the score threshold.** `score.ps1 -Apply` writes
+`router_threshold.txt`, the single integer `route.ps1` reads. It refuses to
+recommend below 30 scored turns, refuses on any threshold with fewer than 10
+records behind it, and requires a 5-point precision margin over the incumbent —
+churn in that number silently changes what Tony sees on *every* prompt. Delete
+the file to return to the built-in 5. Nothing runs `-Apply` automatically.
+
+**Status: built, tested, and completely unproven on real data.** The log is
+empty. It fills as Tony uses Claude Code. Run `score.ps1` after a week — the
+first honest number this project has ever produced about itself.
+
+### What the oracle cannot see — audited 2026-08-15, measured not guessed
+
+These are limits of the metric, not bugs to fix. They bound what the loop is
+allowed to conclude.
+
+- **The best possible outcome scores zero.** If the router says "you already
+  have this" and Tony therefore does *not* build it, nothing is opened and the
+  turn counts as a failure. The metric is anti-correlated with the tool's
+  headline benefit in exactly the case it was built for. Read "used" as a
+  **floor**, never an estimate, and never let `-Apply` run unattended.
+- **The oracle is not kind-neutral: a 28:1 spread.** Touches per indexed record,
+  over 1,461 real tool calls in 12 transcripts — handoff 16.6, claudemd 4.8,
+  skill 4.3, memory 1.2, vault 0.6. A threshold tuned on the blended number
+  drifts the router toward surfacing whatever is *openable* rather than whatever
+  is *useful*. `score.ps1` prints the per-kind table above the sweep for this
+  reason; read it first.
+- **Subagent reads were invisible until this build.** They go to
+  `<session-id>\subagents\agent-*.jsonl`, a sibling directory — 0 of 90
+  transcripts carry an `isSidechain` line. `score.ps1` now scans that directory.
+  Untested against a real `@librarian` invocation, because there has only ever
+  been one, and it read `library.tsv` and nothing else.
+- **Attribution is windowed at 90 minutes.** Sessions span a **median of 9.8
+  hours** and a maximum of 29.5 (last 10 transcripts). "Touched later in the
+  same session" is a coincidence detector, not an oracle. Credit now ends at the
+  next logged turn or after `-WindowMinutes`, whichever comes first.
+- **`/compact` does not break attribution** — verified: the session keeps the
+  same id and the same `.jsonl` grows.
+
+**Prior art for the learner itself is his own:** `website-studio` has a guarded
+learning engine across 7 stages, `app-forge` v3 is self-correcting. Study both
+and extract the framework — do not invent a third pattern. (Standing rule: repos
+and skills are STUDY material.)
+
+**Still open, in order of value:**
+
+1. **Six repos have no description anywhere on disk** — `autopilot-animation`,
+   `checklist-gas`, `hr-letters`, `photo-editor`, `weather-app`, `skills`. No
+   README, no HANDOFF.md, no CLAUDE.md. The indexer cannot invent a purpose, so
+   the router surfaces them as a bare name and `@librarian` cannot say what they
+   are. **This is a gap in the repos, not in the tool** — one sentence at the top
+   of each fixes it permanently. Tony's call.
+2. **The scoring weights are not learnable, only the threshold is.** Name hit
+   +4, trigger +3, purpose +1 are hand-picked constants in `route.ps1:52-58`.
+   They are a bigger lever than the threshold and nothing measures them.
+3. Act on `##SEEDAGE` rather than only reporting it.
+4. Derive facts from question shapes that actually recur, not the ones guessed
+   at build time.
+5. **The router sees one prompt with no conversation history**, so a follow-up
+   like "what about the other one?" scores nothing. By design, and cheap — but
+   it means emissions cluster on opening prompts.
 
 **What it must not learn without passing the spec §8 gate:** anything that edits
 his memories, handoffs or CLAUDE.md files. That is Phase 2 wearing a friendlier

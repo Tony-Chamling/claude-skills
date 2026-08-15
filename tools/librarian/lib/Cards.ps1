@@ -71,26 +71,93 @@ function Get-BodyLinks {
     return $out.ToArray()
 }
 
+# Tony's HANDOFF convention opens every file with the same navigational sentence,
+# so the first prose line describes the GENRE of the document, not its subject.
+# Measured on the live index: 5 of 9 handoff records carried the byte-identical
+# purpose "Pick-up file for a fresh Claude session **or a different account**",
+# and handoffs are the most-consulted kind in the library. The router printed
+# that line back at him, and the agent had to open the file to learn anything --
+# which is the exact cost this tool exists to remove.
+#
+# These patterns match sentences ABOUT the document. Keep them narrow: a line
+# wrongly rejected here silently costs a record its description.
+$script:BoilerplateProse = @(
+    'pick-?up file'
+    '^read (this|it) first'
+    'read\s+`?HANDOFF'
+    'assume(s)? (no|you have no) (prior|memory|previous)'
+    'no memory of previous'
+    'resuming work'
+    'stands? alone'
+    'if you are a fresh (claude )?session'
+    # A short bolded label followed by a colon is a metadata FIELD, not a
+    # description: "**Owner:** Tony Chamling", "**Read order:** this file -> ...",
+    # "**Folder:** C:\...". Five handoffs opened with an identical Owner block.
+    # The length bound keeps it off real prose that merely starts bold, e.g.
+    # "**Standalone daily market-news reporter. Not part of STOCK Mining ...".
+    '^\*\*[A-Za-z][A-Za-z /-]{0,20}:\*\*'
+)
+
+function Test-BoilerplateProse {
+    param([string]$Line)
+    foreach ($p in $script:BoilerplateProse) {
+        if ($Line -match $p) { return $true }
+    }
+    return $false
+}
+
 function Get-FirstProse {
-    param([string]$Text, [int]$MaxLen = 140)
+    param([string]$Text, [int]$MaxLen = 140, [switch]$AllowBoilerplate)
 
     if ([string]::IsNullOrEmpty($Text)) { return '-' }
 
+    # PARAGRAPHS, not lines. These files hard-wrap at ~80 columns, so rejecting
+    # "line 1" of a boilerplate paragraph used to hand back line 2 -- purposes
+    # like "chat history, because another account will not have either." A
+    # sentence fragment is worse than the boilerplate it replaced.
     $inFrontmatter = $false
     $seenFirstFence = $false
-    foreach ($line in ($Text -split "\r?\n")) {
-        $t = $line.Trim()
-        if ($t -eq '---') {
-            if (-not $seenFirstFence) { $seenFirstFence = $true; $inFrontmatter = $true; continue }
-            if ($inFrontmatter) { $inFrontmatter = $false; continue }
-            continue
+    $inFence = $false
+    $fallback = $null
+    $checked = 0
+    $para = New-Object System.Collections.Generic.List[string]
+
+    $lines = @($Text -split "\r?\n")
+    for ($i = 0; $i -le $lines.Count; $i++) {
+        $t = if ($i -lt $lines.Count) { $lines[$i].Trim() } else { '' }
+        $isBreak = $false
+
+        if ($i -ge $lines.Count) { $isBreak = $true }
+        elseif ($t -eq '---') {
+            if (-not $seenFirstFence) { $seenFirstFence = $true; $inFrontmatter = $true }
+            elseif ($inFrontmatter) { $inFrontmatter = $false }
+            $isBreak = $true
         }
-        if ($inFrontmatter) { continue }
-        if ($t -eq '') { continue }
-        if ($t.StartsWith('#')) { continue }
-        if ($t.StartsWith('>')) { continue }
-        return (ConvertTo-Field $t $MaxLen)
+        elseif ($inFrontmatter) { continue }
+        elseif ($t.StartsWith('```')) { $inFence = -not $inFence; $isBreak = $true }
+        elseif ($inFence) { continue }
+        elseif ($t -eq '' -or $t.StartsWith('#') -or $t.StartsWith('>')) { $isBreak = $true }
+
+        if (-not $isBreak) { $para.Add($t); continue }
+        if ($para.Count -eq 0) { continue }
+
+        $joined = ($para -join ' ')
+        $para.Clear()
+        $val = ConvertTo-Field $joined $MaxLen
+        if ($AllowBoilerplate) { return $val }
+
+        # Keep the first paragraph whatever it is: if every candidate turns out
+        # to be navigational, boilerplate still beats no purpose at all.
+        if (-not $fallback) { $fallback = $val }
+        if (-not (Test-BoilerplateProse $joined)) { return $val }
+
+        # Bounded scan. Walking a 300-line HANDOFF hunting for a sentence that
+        # is not about itself would eventually pick up unrelated body text.
+        $checked++
+        if ($checked -ge 5) { break }
     }
+
+    if ($fallback) { return $fallback }
     return '-'
 }
 
@@ -208,9 +275,20 @@ function New-RepoCard {
                  Where-Object { $_.Name -notmatch '^\.git$|^node_modules$' } |
                  Select-Object -First 8 -ExpandProperty Name) -join ' ')
 
+    # README first, then HANDOFF.md, then CLAUDE.md. Looking at README alone left
+    # 10 of 15 repos with an empty purpose, because Tony's own convention is
+    # HANDOFF.md at the root with CLAUDE.md pointing at it -- a README is the one
+    # file that convention does NOT guarantee. The indexer was searching for the
+    # wrong artefact and reporting his repos as undescribed.
     $purpose = '-'
-    $readme = Get-ChildItem $Dir.FullName -File -Filter 'README*' -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($readme) { $purpose = Get-FirstProse ([System.IO.File]::ReadAllText($readme.FullName)) 140 }
+    foreach ($cand in @('README*', 'HANDOFF.md', 'CLAUDE.md')) {
+        $doc = Get-ChildItem $Dir.FullName -File -Filter $cand -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $doc) { continue }
+        $p = Get-FirstProse ([System.IO.File]::ReadAllText($doc.FullName)) 140
+        # Get-FirstProse returns '-' when a file opens with nothing but headings
+        # or a table, which several of these do.
+        if ($p -and $p -ne '-' -and $p.Trim().Length -ge 15) { $purpose = $p; break }
+    }
 
     $links = New-Object System.Collections.Generic.List[string]
     $links.Add($remote)

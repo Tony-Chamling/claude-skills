@@ -42,4 +42,30 @@ Assert-True ($links -contains 'ref/guide.md') 'md path extracted'
 # --- a skill with no frontmatter description falls back to first prose ---
 Assert-Equal (Get-FirstProse "---`nname: x`n---`n`n# Heading`n`n> quote`n`nReal prose here.") 'Real prose here.' 'first prose skips headings, quotes and frontmatter'
 
-Exit-Tests -MinAssertions 15
+# --- navigational boilerplate must not become a purpose --------------------
+# Live evidence: 5 of 9 handoff records carried the byte-identical purpose
+# "Pick-up file for a fresh Claude session **or a different account**", and
+# handoffs are the most-consulted kind in the library.
+$bp = "# HANDOFF`n`nPick-up file for a fresh Claude session **or a different account**.`n`nAn offline photo editor that runs from one HTML file.`n"
+Assert-Equal (Get-FirstProse $bp) 'An offline photo editor that runs from one HTML file.' 'the pick-up-file sentence is skipped for the real description'
+
+$owner = "# X`n`n**Owner:** Tony Chamling (non-coder).`n`nA daily market news reporter.`n"
+Assert-Equal (Get-FirstProse $owner) 'A daily market news reporter.' 'a **Label:** metadata block is not a purpose'
+
+$order = "# X`n`n**Read order:** this file then SETUP.md`n`nGenerates HR offer letters offline.`n"
+Assert-Equal (Get-FirstProse $order) 'Generates HR offer letters offline.' 'a read-order block is not a purpose'
+
+# REGRESSION: these files hard-wrap, so rejecting LINE 1 of a boilerplate
+# paragraph used to return line 2 -- purposes that were sentence fragments.
+$wrapped = "# X`n`nPick-up file for a fresh Claude session, because another`naccount will not have the chat history either.`n`nA family health tracker.`n"
+Assert-Equal (Get-FirstProse $wrapped) 'A family health tracker.' 'a wrapped boilerplate paragraph is skipped whole, not line by line'
+
+# Bold prose that merely opens with ** is a real description, not a field.
+$bold = "# X`n`n**Standalone daily market-news reporter.** Not part of STOCK Mining.`n"
+Assert-Match (Get-FirstProse $bold) 'Standalone daily market-news' 'bold prose is kept'
+
+# If every candidate is boilerplate, boilerplate still beats nothing.
+$allbp = "# X`n`nPick-up file for a fresh Claude session.`n`n**Owner:** Tony.`n"
+Assert-Match (Get-FirstProse $allbp) 'Pick-up file' 'falls back to boilerplate rather than returning empty'
+
+Exit-Tests -MinAssertions 21

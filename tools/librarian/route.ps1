@@ -13,13 +13,21 @@ param(
 
 try {
     . "$PSScriptRoot\lib\Sanitize.ps1"
+    . "$PSScriptRoot\lib\Log.ps1"
 
     $prompt = $PromptOverride
+    $sessionId = $null
+    $transcript = $null
     if (-not $prompt) {
         $raw = [Console]::In.ReadToEnd()
         if ($raw) {
             $obj = $raw | ConvertFrom-Json
             $prompt = $obj.prompt
+            # The hook payload carries these two. They are what makes the log
+            # reconcilable: without the transcript path, score.ps1 has no way to
+            # find out what the session did after the emission.
+            $sessionId  = $obj.session_id
+            $transcript = $obj.transcript_path
         }
     }
     if ([string]::IsNullOrWhiteSpace($prompt)) { exit 0 }
@@ -27,10 +35,24 @@ try {
     $tsv = Join-Path $IndexDir 'library.tsv'
     if (-not (Test-Path $tsv)) { exit 0 }
 
+    # The threshold is the one number the librarian is allowed to learn. It
+    # stays 5 unless score.ps1 -Apply has written evidence for another value,
+    # and that command is run by hand -- the agent never retunes itself in the
+    # background off a handful of turns.
+    $Threshold = 5
+    $thrFile = Join-Path $IndexDir 'router_threshold.txt'
+    if (Test-Path $thrFile) {
+        $t = 0
+        if ([int]::TryParse((Get-Content $thrFile -TotalCount 1).Trim(), [ref]$t)) {
+            if ($t -ge 3 -and $t -le 9) { $Threshold = $t }
+        }
+    }
+
     $tokens = Get-Tokens $prompt 10
     if ($tokens.Count -lt 2) { exit 0 }
 
     $scored = New-Object System.Collections.Generic.List[hashtable]
+    $near   = New-Object System.Collections.Generic.List[hashtable]
     $facts  = New-Object System.Collections.Generic.List[string]
 
     foreach ($line in [System.IO.File]::ReadAllLines($tsv)) {
@@ -60,13 +82,33 @@ try {
 
         # 5, not 3: a purpose-only brush is no longer enough. A hit must land on
         # the name or the trigger list.
-        if ($score -ge 5) {
+        if ($score -ge $Threshold) {
             $scored.Add(@{ Score = $score; Kind = $f[0]; Name = $f[1]; Path = $f[2]; Purpose = $f[7] })
         }
+        elseif ($score -ge 3) {
+            # Near misses are the only evidence that could ever justify LOWERING
+            # the threshold. Without them the log can answer "was what I said
+            # useful" but never "what did I wrongly stay silent about", and a
+            # tuner that can only see one direction always tightens.
+            $near.Add(@{ Score = $score; Name = $f[1]; Path = $f[2] })
+        }
     }
-    if ($scored.Count -eq 0) { exit 0 }
 
+    $nearTop = @($near | Sort-Object { -$_.Score } | Select-Object -First 4)
     $top = @($scored | Sort-Object { -$_.Score } | Select-Object -First 4)
+
+    # Logged BEFORE the emission is composed, and on the silent path too. A turn
+    # that surfaced nothing is a data point, not an absence of one.
+    #
+    # -PromptOverride means a test or a manual probe, not a turn Tony took. Those
+    # were landing in the live log and inflating it with prompts nobody typed --
+    # a scoreboard that counts its own test fixtures is worse than no scoreboard.
+    if (-not $PromptOverride) {
+        Write-RouterLog -IndexDir $IndexDir -SessionId $sessionId -TranscriptPath $transcript `
+                        -Threshold $Threshold -Emitted $top -NearMiss $nearTop -Tokens $tokens
+    }
+
+    if ($scored.Count -eq 0) { exit 0 }
 
     $out = New-Object System.Collections.Generic.List[string]
     $out.Add('[librarian] already in your library:')
