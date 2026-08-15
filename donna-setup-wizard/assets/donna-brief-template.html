@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ASSISTANT_NAME}} — Morning Brief — Example</title>
+<style>
+  :root{
+    --bg: #F7F4ED;
+    --panel: #FFFFFF;
+    --panel-border: #E7E1D2;
+    --ink: #302B24;
+    --ink-dim: #6E6858;
+    --ink-faint: #9C9484;
+    --gold: #C99A2E;
+    --gold-bg: #FBF1D9;
+    --gold-border: #E9CE86;
+    --divider: #EDE8DA;
+
+    --red-bg:#FBEAE8;   --red-border:#EFC1BB;  --red-ink:#B24B3C;
+    --green-bg:#E9F5E9; --green-border:#B9DEBB; --green-ink:#4C8A54;
+    --orange-bg:#FDF1E1; --orange-border:#F0CE9C; --orange-ink:#C07A24;
+    --grey-bg:#F1EFE9;  --grey-border:#DCD7C9;  --grey-ink:#79735F;
+
+    /* Rename tag-inbox1 / tag-inbox2 to match your own inbox labels from SETUP */
+    --tag-inbox1-bg:#E4EFF6; --tag-inbox1-ink:#3E76A8;
+    --tag-inbox2-bg:#F7E9F2; --tag-inbox2-ink:#A24E93;
+    --tag-work-bg:#EAF3E2; --tag-work-ink:#5C8A3B;
+    --tag-cust-bg:#FCF0DC; --tag-cust-ink:#B4791E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Segoe UI',ui-sans-serif,-apple-system,BlinkMacSystemFont,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 0 40px;}
+
+  header{
+    background:linear-gradient(120deg,#FBF6EA,#F4EEDE);
+    border-bottom:1px solid var(--gold-border);
+    padding:22px 20px 18px;
+  }
+  .wordmark{
+    font-size:13px;letter-spacing:0.25em;color:var(--gold);
+    font-weight:700;text-transform:uppercase;margin-bottom:6px;
+  }
+  .header-date{font-size:20px;font-weight:700;color:var(--ink);}
+  .header-weather{font-size:14px;color:var(--ink-dim);margin-top:4px;}
+  .header-weather b{color:var(--ink);}
+
+  .panel{
+    margin:16px 16px 0;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:12px;
+    padding:16px 16px 14px;
+    box-shadow:0 1px 4px rgba(60,50,20,0.06);
+  }
+  .panel-title{
+    display:flex;align-items:center;gap:8px;
+    font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--ink-dim);font-weight:700;margin-bottom:12px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+
+  .northstar{
+    margin:16px;
+    background:linear-gradient(135deg,var(--gold-bg),#F6E7BC);
+    border:1px solid var(--gold-border);
+    border-radius:14px;
+    padding:22px 20px;
+  }
+  .northstar .panel-title{color:var(--gold);margin-bottom:10px;}
+  .northstar .dot{background:var(--gold);}
+  .ns-line1{font-size:15px;color:#8A6A1E;letter-spacing:0.05em;margin-bottom:8px;}
+  .ns-goal{font-size:21px;font-weight:800;color:#5C4611;margin-top:2px;letter-spacing:0.01em;}
+  .ns-goal + .ns-goal{margin-top:6px;}
+
+  .cal-row{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--divider);font-size:14px;}
+  .cal-row:last-child{border-bottom:none;}
+  .cal-time{color:var(--gold);font-weight:700;min-width:130px;flex-shrink:0;font-variant-numeric:tabular-nums;}
+  .cal-title{color:var(--ink);}
+
+  .item{padding:10px 0;border-bottom:1px solid var(--divider);}
+  .item:last-child{border-bottom:none;}
+  .item-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:3px;}
+  .tag{font-size:10px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:20px;text-transform:uppercase;}
+  .tag-inbox1{background:var(--tag-inbox1-bg);color:var(--tag-inbox1-ink);}
+  .tag-inbox2{background:var(--tag-inbox2-bg);color:var(--tag-inbox2-ink);}
+  .tag-work{background:var(--tag-work-bg);color:var(--tag-work-ink);}
+  .tag-cust{background:var(--tag-cust-bg);color:var(--tag-cust-ink);}
+  .who{font-weight:700;color:var(--ink);font-size:14px;}
+  .item-body{font-size:13.5px;color:var(--ink-dim);}
+  .meta{font-size:11.5px;color:var(--ink-faint);margin-top:2px;}
+  .flag{color:var(--red-ink);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;background:var(--red-bg);padding:1px 7px;border-radius:10px;}
+  .flag-wait{color:var(--red-ink);background:var(--red-bg);}
+  .flag-action{color:var(--orange-ink);background:var(--orange-bg);}
+  .flag-promise{color:var(--tag-inbox1-ink);background:var(--tag-inbox1-bg);}
+
+  .empty-note{font-size:13.5px;color:var(--ink-faint);font-style:italic;padding:4px 0;}
+
+  .account-block{margin-bottom:14px;}
+  .account-block:last-child{margin-bottom:0;}
+  .account-name{font-weight:800;font-size:14.5px;color:var(--ink);margin-bottom:5px;}
+  .account-line{font-size:13.5px;color:var(--ink-dim);padding:3px 0 3px 2px;border-left:2px solid var(--divider);padding-left:9px;margin-bottom:3px;}
+  .account-line b{color:var(--ink);font-weight:700;}
+  .sig-flag{display:inline-block;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;padding:1px 6px;border-radius:8px;margin-left:6px;vertical-align:middle;}
+
+  .quad-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .quad{border-radius:10px;padding:10px;border:1px solid;display:flex;flex-direction:column;}
+  .quad-label{font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+  .quad-count{font-weight:700;opacity:0.7;}
+  .quad-list{max-height:170px;overflow-y:auto;padding-right:2px;}
+  .q1{background:var(--red-bg);border-color:var(--red-border);} .q1 .quad-label{color:var(--red-ink);}
+  .q2{background:var(--green-bg);border-color:var(--green-border);} .q2 .quad-label{color:var(--green-ink);}
+  .q3{background:var(--orange-bg);border-color:var(--orange-border);} .q3 .quad-label{color:var(--orange-ink);}
+  .q4{background:var(--grey-bg);border-color:var(--grey-border);} .q4 .quad-label{color:var(--grey-ink);}
+  .quad-item{font-size:12px;color:var(--ink);padding:3px 0;border-bottom:1px dashed rgba(0,0,0,0.08);}
+  .quad-item:last-child{border-bottom:none;}
+  .quad-item .owner{font-size:10.5px;color:var(--ink-faint);font-style:italic;}
+  .quad-empty{font-size:12px;color:var(--ink-faint);font-style:italic;}
+
+  .subsection-title{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint);margin:16px 0 8px;}
+
+  .unconfirmed-banner{font-size:11.5px;color:var(--orange-ink);background:var(--orange-bg);border:1px solid var(--orange-border);border-radius:8px;padding:6px 10px;margin-bottom:10px;}
+  .personal-divider{margin:14px 0 8px;border:none;border-top:1px dashed var(--divider);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="wordmark">{{ASSISTANT_NAME}} · Morning Brief</div>
+    <div class="header-date">Wednesday, July 8</div>
+    <div class="header-weather">☁️ <b>29°C</b>, cloudy · high <b>31°C</b> · 60% chance of showers — Example City</div>
+  </header>
+
+  <div class="northstar">
+    <div class="panel-title"><span class="dot"></span>North Star</div>
+    <div class="ns-line1">Think · Build · Ship</div>
+    <div class="ns-goal">Product launch by Q4</div>
+    <div class="ns-goal">Team automation by next year</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span class="dot"></span>Today</div>
+    <div class="cal-row"><div class="cal-time">9:30–10:30 AM</div><div class="cal-title">Reconcile invoices with the bank</div></div>
+    <div class="cal-row"><div class="cal-time">11:00 AM–1:00 PM</div><div class="cal-title">Weekly team sync</div></div>
+    <div class="cal-row"><div class="cal-time">1:00–1:30 PM</div><div class="cal-title">Product showcase</div></div>
+    <div class="cal-row"><div class="cal-time">2:00–5:00 PM</div><div class="cal-title">Support plan + task block</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span class="dot"></span>You Owe</div>
+    <div class="item">
+      <div class="item-top"><span class="tag tag-inbox2">Marlowe &amp; Co</span><span class="who">Jamie Ortiz</span></div>
+      <div class="item-body">"Exhibition sales sheet" — sales file from last week's pop-up, no explicit ask, just FYI.</div>
+      <div class="meta">2 days old · Jul 6</div>
+    </div>
+    <div class="empty-note">Rest of the inbox is newsletters, bank/travel notifications — nothing else needs a reply.</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span class="dot"></span>Customer Signals <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-faint);">— last 24h, Customers label</span></div>
+
+    <div class="account-block">
+      <div class="account-name">Riverside Retail</div>
+      <div class="account-line"><b>Downtown store:</b> camera offline 12+ hrs, flagged by the store manager <span class="sig-flag flag-action">Action</span> — Lakeside location replied this morning: internet issue now resolved.</div>
+      <div class="account-line"><b>Uptown:</b> counter showing 366 vs 160 manual count — inflated footfall flagged in the trigger report <span class="sig-flag flag-action">Action</span></div>
+      <div class="account-line"><b>TAT definition:</b> client asked ops to define a formal turnaround time for support tickets <span class="sig-flag flag-promise">Promise pending</span></div>
+      <div class="account-line"><b>Ticket #385:</b> wrong footfall count, ticket raised, 2–3 business days quoted (from yesterday, still open) <span class="sig-flag flag-action">Action</span></div>
+    </div>
+
+    <div class="account-block">
+      <div class="account-name">CopperLeaf Mall</div>
+      <div class="account-line"><b>East Wing:</b> walk-in meter discrepancy — open since mid-June, client escalating ("it's been about 10 days now") <span class="sig-flag flag-wait">Waiting</span></div>
+      <div class="account-line"><b>West Wing:</b> device installed, can't go online — no router on-site <span class="sig-flag flag-action">Action</span></div>
+    </div>
+
+    <div class="account-block">
+      <div class="account-name">Union Square Boutique</div>
+      <div class="account-line"><b>On hold:</b> three locations — bandwidth/internet issues, vendor talks ongoing <span class="sig-flag flag-action">Action</span></div>
+      <div class="account-line"><b>Midtown:</b> installed, calibration pending — site environment unclear <span class="sig-flag flag-action">Action</span></div>
+      <div class="account-line"><b>Riverfront:</b> installation aligned.</div>
+    </div>
+
+    <div class="account-block">
+      <div class="account-name">Solstice Stores</div>
+      <div class="account-line">Client pushed back — "What problem have you resolved?"; escalated internally, couldn't reach client by phone <span class="sig-flag flag-wait">Waiting</span></div>
+      <div class="account-line"><b>Flagship:</b> people-counting option missing from dashboard <span class="sig-flag flag-action">Action</span></div>
+      <div class="account-line">Hourly footfall dashboard not generating at one store <span class="sig-flag flag-action">Action</span></div>
+    </div>
+
+    <div class="account-block">
+      <div class="account-name">Birchwood Cafe</div>
+      <div class="account-line"><b>Main location:</b> headcount device malfunctioning, client requested urgent inspection — ticket raised, 2–3 business days <span class="sig-flag flag-action">Action</span></div>
+    </div>
+
+    <div class="account-block">
+      <div class="account-name">Palma Mall</div>
+      <div class="account-line">Lift-access coordination — rescheduled twice, now planned Thursday after 2 PM <span class="sig-flag flag-wait">Waiting</span></div>
+    </div>
+
+    <div class="account-block">
+      <div class="account-name">Kestrel Fitness</div>
+      <div class="account-line"><b>Downtown branch:</b> device angle needs fixing — store manager asked to connect directly with the engineer <span class="sig-flag flag-action">Action</span></div>
+    </div>
+
+    <div class="account-block">
+      <div class="account-name">Alliance Manufacturing</div>
+      <div class="account-line">Accuracy question closed — verified report sent, workers advised to use the main gate.</div>
+    </div>
+
+    <div class="account-block">
+      <div class="account-name">Others</div>
+      <div class="account-line"><b>Northwind Supply:</b> client self-procuring a network switch — routine.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span class="dot"></span>Team Commitments</div>
+    <div class="item">
+      <div class="item-top"><span class="tag tag-work">WA·Work</span><span class="who">Sam Patel</span><span class="flag">Urgent</span></div>
+      <div class="item-body">Kestrel Fitness device not counting anyone — flagged very urgent, tied to a client meeting.</div>
+    </div>
+    <div class="item">
+      <div class="item-top"><span class="tag tag-work">WA·Work</span><span class="who">Morgan Lee</span></div>
+      <div class="item-body">Installations done: two new sites this week. Flagged: one location's calibration found disabled — needs recalibration (matches the Riverside Retail complaint above).</div>
+    </div>
+    <div class="item">
+      <div class="item-top"><span class="tag tag-work">WA·Work</span><span class="who">You → Team</span></div>
+      <div class="item-body">Told the team to urgently inspect the malfunctioning Birchwood Cafe device.</div>
+    </div>
+    <div class="item">
+      <div class="item-top"><span class="tag tag-work">WA·Work</span><span class="who">Vendor</span></div>
+      <div class="item-body">Still unresolved: API signature/gateway mismatch blocking a POS integration.</div>
+    </div>
+    <div class="item">
+      <div class="item-top"><span class="tag tag-work">WA·Work</span><span class="who">Accounts team</span><span class="flag" style="background:var(--orange-bg);color:var(--orange-ink);">Check</span></div>
+      <div class="item-body">Flagged a pricing mismatch — needs your confirmation.</div>
+    </div>
+    <div class="item">
+      <div class="item-top"><span class="tag tag-inbox2">Marlowe &amp; Co</span><span class="who">Jamie Ortiz</span></div>
+      <div class="item-body">Tax document still not received on her end, despite you marking it pending. Also shared new warehouse address/POCs.</div>
+    </div>
+    <hr class="personal-divider">
+    <div class="empty-note">No personal-contact activity in yesterday's Work list — expected, personal chats sit outside it.</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span class="dot"></span>Quick Captures</div>
+    <div class="quad-grid">
+      <div class="quad q1">
+        <div class="quad-label"><span>Important + Urgent</span><span class="quad-count">3</span></div>
+        <div class="quad-list">
+          <div class="quad-item">Update price chart <span class="owner">— Sam</span></div>
+          <div class="quad-item">Audit stock</div>
+          <div class="quad-item">Marlowe &amp; Co — finance review</div>
+        </div>
+      </div>
+      <div class="quad q2">
+        <div class="quad-label"><span>Important, Not Urgent</span><span class="quad-count">10</span></div>
+        <div class="quad-list">
+          <div class="quad-item">Measure gross margin per sales order</div>
+          <div class="quad-item">Calculate avg margin (last 3mo)</div>
+          <div class="quad-item">Automation setup</div>
+          <div class="quad-item">Service plan draft</div>
+          <div class="quad-item">Plan the next quarter</div>
+          <div class="quad-item">Plan the year ahead</div>
+          <div class="quad-item">New customer onboarding checklist</div>
+          <div class="quad-item">Support plan + agents</div>
+          <div class="quad-item">Customer churn process</div>
+          <div class="quad-item">Employee leave process</div>
+        </div>
+      </div>
+      <div class="quad q3">
+        <div class="quad-label"><span>Urgent, Not Important</span><span class="quad-count">5</span></div>
+        <div class="quad-list">
+          <div class="quad-item">Book annual check-up</div>
+          <div class="quad-item">Streamline WhatsApp conversation</div>
+          <div class="quad-item">Bank template replies</div>
+          <div class="quad-item">Product demo video</div>
+          <div class="quad-item">Newsletter start?</div>
+        </div>
+      </div>
+      <div class="quad q4">
+        <div class="quad-label"><span>Neither</span><span class="quad-count">6</span></div>
+        <div class="quad-list">
+          <div class="quad-item">Culture poster + team messages</div>
+          <div class="quad-item">Set up shared drive folder</div>
+          <div class="quad-item">Reply to support backlog</div>
+          <div class="quad-item">Call about the loan renewal</div>
+          <div class="quad-item">Weekly blog post</div>
+          <div class="quad-item">Employment agreements <span class="owner">— Casey</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection-title">Weekly Tab</div>
+    <div class="empty-note">Empty — nothing entered.</div>
+
+    <div class="subsection-title">Unsorted (untyped — not yet triaged)</div>
+    <div class="item"><div class="item-body">Confirm the overdue-stores view is working</div></div>
+    <div class="item"><div class="item-body">28 July — next offline class</div></div>
+    <div class="item"><div class="item-body">For Monday: file, invoice, and SO — start checking weekly, one month at a time</div></div>
+    <div class="item"><div class="item-body">24 Aug — next offline class</div></div>
+    <div class="item"><div class="item-body">Check regulatory email</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span class="dot"></span>Promises You Made <span style="font-weight:400;text-transform:none;letter-spacing:0;">(unconfirmed)</span></div>
+    <div class="unconfirmed-banner">Unconfirmed — you may have committed to these. Never auto-acted on.</div>
+    <div class="empty-note">No commitment-language matches in Work or Customer messages — your sent lines were directives and questions, not promises. Expect misses; a manual "logged it" habit is the backstop.</div>
+  </div>
+
+</div>
+</body>
+</html>
