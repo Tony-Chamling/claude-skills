@@ -325,3 +325,34 @@ folders with no git — `daily-accounting-checklist`, `dept-overview`,
 **Do not build Phase 2 (HANDOFF-write) until 1 and 2 above are done.** It is the
 most dangerous capability in the design and must not be unlocked by a tool whose
 read-side value is still unmeasured. The gate in spec §8 stands.
+
+## Wanted next: make it learn and improve (Tony, 2026-08-15)
+
+**Prior art is his own.** `website-studio` already has a guarded learning engine
+across 7 stages, and `app-forge` v3 is self-correcting and self-improving. Study
+both and extract the framework; do not invent a third pattern. (His standing
+rule: repos and skills are STUDY material — extract, then write his version.)
+
+**The blocker is not code, it is the absence of a signal.** The librarian
+currently has no idea whether any answer it gave was useful. Nothing records
+whether a surfaced record got used or ignored, or whether an answer was right.
+A learning loop with no oracle does not learn — it drifts. So the measurement
+task above is not a chore to clear before the interesting work; **it is the
+interesting work's prerequisite.** Build the feedback channel first.
+
+**What it can safely learn while staying read-only:**
+
+- **Router tuning.** Log every emission plus whether the turn went on to touch
+  the file that was surfaced. That is a real relevance signal, gathered
+  passively, and it tunes the score threshold (currently 5) with evidence
+  instead of taste. Today's 9/10 is a hand-scored sample of ten; this would make
+  it continuous.
+- **Its own staleness.** `##SEEDAGE` already reports the age of the one
+  hand-observed fact. The next step is acting on it rather than only stating it.
+- **Precomputing what is actually asked.** Repeated question shapes are worth
+  deriving at build time; the current fact set was chosen by guess, not by usage.
+
+**What it must not learn without passing the spec §8 gate:** anything that edits
+his memories, handoffs or CLAUDE.md files. That is Phase 2 wearing a friendlier
+name, and the failure mode — a confident tool rewriting true statements into
+false ones — is precisely what this project exists to prevent.
