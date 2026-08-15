@@ -1,6 +1,6 @@
 ---
 name: playbook-creator
-description: Create structured, industry-aware business Playbooks using the 4 Cs framework (Camcorder, Course, Cadence, Checklist). ALWAYS trigger this skill when the user asks to create a Playbook, SOP, standard operating procedure, process document, training guide, or any repeatable business workflow. Also trigger when the user says things like "document this process", "create a guide for my team", "help me delegate this task", "build a training document", "create a task playbook", or "how do I systemize this". Works for any business function — sales, marketing, finance, HR, operations, customer service, manufacturing, food, retail, or any repeatable task at any level of detail (from cleaning a spoon to managing an entire department).
+description: Use when the user wants a Playbook, SOP, standard operating procedure, training guide, or any repeatable business workflow written up. Triggers include "document this process", "create a guide for my team", "help me delegate this task", "build a training document", "create a task playbook", "how do I systemize this". Any business function — sales, marketing, finance, HR, operations, customer service, manufacturing, retail — at any scope.
 ---
 
 # Playbook Creator
