@@ -18,6 +18,17 @@ Built for VK Shah Group's accounts/payments workflow. The working copy lives at
 `C:\Users\MIS Lakshman\VendorInvoices\`; the canonical source ships here in
 `scripts/app1_local/`.
 
+## Not this skill
+
+Both this skill and `xtract` are called "Xtract". This one is the **local,
+offline Python** tool: bills already on disk → `.xlsx`.
+
+| The job | Use instead |
+|---|---|
+| Files arrive via a **Google Form**, rows land in a **Google Sheet** | `xtract` |
+| Building a new ingestion pipeline rather than reading bills you already have | `xtract` |
+| Comparing vendor *quotations* to pick a supplier | `vendor-quotation-analyzer` |
+
 ## When to use
 - The user gives you vendor bills / invoices (PDF or image) and wants the key
   fields pulled into a sheet for payment.

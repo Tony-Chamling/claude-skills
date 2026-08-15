@@ -20,6 +20,17 @@ Generates a production-ready, interactive sales (or general) dashboard as a
 GAS bound-script Web App. Output is four files ready to paste into the Apps
 Script editor.
 
+## Not this skill
+
+Scope is the **read-only dashboard layer**. If the Sheet itself needs building
+or maintaining, that's a different skill.
+
+| The job | Use instead |
+|---|---|
+| A Sheet that *tracks* recurring tasks — checklists, registers, auto-reset tabs | `google-sheets-ops-tracker` |
+| Click-by-click FMS build via the BMP Formulas menu | `fms-walkthrough` |
+| A Word explainer about the process for staff or an auditor | `process-doc` |
+
 ---
 
 ## Key Design Decisions

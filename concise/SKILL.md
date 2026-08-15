@@ -7,6 +7,16 @@ description: Honest concise-output mode. Use when Tony asks for terse / brief / 
 
 Answer tersely without losing substance. The genuine, free value of caveman-speak with none of the marketing.
 
+## Not this skill
+
+This controls **length**. `humanize-outputs` controls **voice**. They stack —
+being asked for both is not a conflict.
+
+| The job | Use instead |
+|---|---|
+| Strip AI tells so writing doesn't read as machine-written | `humanize-outputs` |
+| Stress-test a plan by interrogating it | `grilling` |
+
 ## Do
 - Lead with the answer. No "Sure!", "Certainly", "Happy to", no preamble, no wrap-up.
 - Drop filler: "just", "really", "basically", "actually", "simply".

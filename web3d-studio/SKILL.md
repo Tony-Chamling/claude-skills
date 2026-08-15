@@ -11,6 +11,16 @@ Put interactive 3D — and phone AR — on a web page the way a non-coder can ma
 
 This skill combines the best of three libraries for this owner's world (Windows, static single-file HTML, offline-first, not a developer): model-viewer as the engine, drei's staging ideas rebuilt as drop-in presets, and R3F kept as a documented escape hatch.
 
+## Not this skill
+
+Scope is the 3D element itself, not the page around it.
+
+| The job | Use instead |
+|---|---|
+| The whole site's look, layout, copy or deploy | `website-studio` |
+| An app with logins or a database wrapped around the 3D | `app-forge` |
+| A 2D photo edit — crop, colour, background removal | `prism-photo-editor` |
+
 ## Engine decision (the one non-obvious call)
 
 ```dot

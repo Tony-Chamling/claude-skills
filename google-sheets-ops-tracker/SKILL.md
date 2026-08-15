@@ -30,6 +30,18 @@ Monthly / Quarterly / Annual tabs, but the same machinery builds any recurring
 operational tracker: security-gate logs, dispatch registers, petty-cash sheets,
 compliance calendars, FMS / IMS layers, and so on.
 
+## Not this skill
+
+Scope is the **Sheet and its automation**. The presentation layer on top, and
+the data flowing in, are other skills.
+
+| The job | Use instead |
+|---|---|
+| An interactive web-app dashboard rendered over the Sheet | `gas-dashboard-builder` |
+| Clicking through the BMP Formulas FMS template | `fms-walkthrough` |
+| Pulling invoice/bill data into a sheet | `invoice-pdf-to-sheet` (local) or `xtract` (Google Form) |
+| A Word explainer describing the tracker | `process-doc` |
+
 ## When to use this
 
 Trigger this skill when the user wants any of:

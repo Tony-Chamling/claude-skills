@@ -16,6 +16,18 @@ can't see each other. The playbook below is how one session's hard-won knowledge
 — the house vocabulary, a correction, a file type that needed a workaround —
 reaches the next one. Skipping it means relearning it in front of the user.
 
+## Not this skill
+
+This explains a system to a reader: *what it is, why we keep it, how it's
+captured*. It does not tell someone how to perform the task.
+
+| The job | Use instead |
+|---|---|
+| Step-by-step instructions for *doing* the task — an SOP or training guide | `playbook-creator` |
+| Building the tracker or Sheet being described | `google-sheets-ops-tracker` |
+| Building an app | `app-forge` |
+| A spreadsheet as the deliverable | `xlsx` |
+
 ## Workflow
 
 ### 0. Read the playbook first

@@ -8,6 +8,14 @@ description: Copy a website design from a screenshot or URL; design or redesign 
 One skill, seven numbered stages. Load ONLY the stage(s) the job needs —
 never all seven. Read `CORE.md` once at the start of any job; it always wins.
 
+## Not this skill
+
+| The job | Use instead |
+|---|---|
+| An app with logins, a database, or saved user data | `app-forge` |
+| A 3D model, product spinner, or AR button on the page | `web3d-studio` |
+| Picking a visual direction from scratch, with no reference to copy | `frontend-design` |
+
 ## Route the job
 
 | The user wants to… | Load stage(s) |

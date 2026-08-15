@@ -10,6 +10,17 @@ image or PDF via a Google Form, and Apps Script automatically OCRs it and
 writes one row per line item into a Google Sheet — capturing the Voucher
 No., Description, Quantity, Unit, Price, and Amount.
 
+## Not this skill
+
+Both this skill and `invoice-pdf-to-sheet` are called "Xtract". This one is the
+**Google Form → Apps Script → Sheet** pipeline, and it needs a Google account.
+
+| The job | Use instead |
+|---|---|
+| Bills already on disk, output an `.xlsx` | `invoice-pdf-to-sheet` |
+| Must run offline, or no Google account involved | `invoice-pdf-to-sheet` |
+| A Sheets tracker/checklist that isn't invoice ingestion | `google-sheets-ops-tracker` |
+
 ## When to invoke this skill
 
 This skill applies whenever the user is trying to automatically populate a

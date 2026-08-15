@@ -11,7 +11,17 @@ The user has already opened a Google Sheet that has the **BMP Formulas v2** menu
 
 **This is "FMS for dummies" — assume the user knows their business and nothing about Sheets or formulas.**
 
-If the user instead asks you to build the FMS programmatically (via web app URL, API key, or JSON payload), use the `fms-builder` skill instead — that one constructs the sheet over HTTP. This skill is for the workshop / "make a copy" path.
+This skill is the workshop / "make a copy" path only. Building the FMS
+programmatically (web app URL, API key, JSON payload over HTTP) is **not
+covered here and there is no skill for it** — say so rather than improvising.
+
+## Not this skill
+
+| The job | Use instead |
+|---|---|
+| Build a recurring-task tracker in Sheets from scratch | `google-sheets-ops-tracker` |
+| An interactive web-app dashboard over the Sheet | `gas-dashboard-builder` |
+| A Word explainer describing the FMS to staff or an auditor | `process-doc` |
 
 ## What the User Already Has
 
