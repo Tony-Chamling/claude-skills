@@ -17,14 +17,21 @@
 # Lives in the index dir, never in git: machine-local, append-only, grows
 # forever, and carries prompt tokens.
 
-$script:LogSchema = 1
+# Schema history:
+#   1 -> name:score
+#   2 -> name:score@n<N>t<N>p<N> -- per-component hit counts, so the log can be
+#        replayed against any future weighting without recollecting. v1 lines
+#        still parse; they simply carry no component breakdown.
+$script:LogSchema = 2
 $script:LogMaxBytes = 2MB
 
 function Format-LogField {
     param($Items)
-    # Items: array of hashtables with Name and Score.
+    # Items: array of hashtables with Name, Score and optionally Comp.
     if (-not $Items -or @($Items).Count -eq 0) { return '-' }
-    $parts = foreach ($i in @($Items)) { "$($i.Name):$($i.Score)" }
+    $parts = foreach ($i in @($Items)) {
+        if ($i.Comp) { "$($i.Name):$($i.Score)@$($i.Comp)" } else { "$($i.Name):$($i.Score)" }
+    }
     return ($parts -join '|')
 }
 

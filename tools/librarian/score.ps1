@@ -44,13 +44,20 @@ function ConvertFrom-Field($s) {
     $out = New-Object System.Collections.Generic.List[hashtable]
     if (-not $s -or $s -eq '-') { return ,$out }
     foreach ($p in ($s -split '\|')) {
+        # Log v2 appends "@n1t2p0". Strip it before locating the score, so v1
+        # and v2 lines both parse through the same path.
+        $comp = ''
+        $at = $p.LastIndexOf('@')
+        $body = $p
+        if ($at -gt 0) { $comp = $p.Substring($at + 1); $body = $p.Substring(0, $at) }
+
         # LastIndexOf, not IndexOf: record names contain no colon today, but a
         # split on the first one would silently corrupt the score if one ever did.
-        $i = $p.LastIndexOf(':')
+        $i = $body.LastIndexOf(':')
         if ($i -lt 1) { continue }
         $sc = 0
-        if (-not [int]::TryParse($p.Substring($i + 1), [ref]$sc)) { continue }
-        $out.Add(@{ Name = $p.Substring(0, $i); Score = $sc })
+        if (-not [int]::TryParse($body.Substring($i + 1), [ref]$sc)) { continue }
+        $out.Add(@{ Name = $body.Substring(0, $i); Score = $sc; Comp = $comp })
     }
     return ,$out
 }

@@ -15,9 +15,16 @@ Write-RouterLog -IndexDir $scratch -SessionId 's1' -TranscriptPath 'C:\t.jsonl' 
 Assert-True (Test-Path $logPath) 'the log file is created on first write'
 $lines = @(Get-Content $logPath)
 Assert-Equal $lines.Count 2 'header plus one record'
-Assert-Match $lines[0] '^# librarian router log v1' 'the header names its schema version'
+Assert-Match $lines[0] '^# librarian router log v\d' 'the header names its schema version'
 Assert-Match $lines[1] 'alpha-skill:8\|beta-skill:6' 'emitted records carry their scores'
 Assert-Match $lines[1] 'gamma-note:4' 'near misses are recorded'
+
+# --- v2: component breakdown, so weights stay tunable from old data ---------
+Write-RouterLog -IndexDir $scratch -SessionId 's1' -TranscriptPath 'C:\t.jsonl' -Threshold 5 `
+    -Emitted @(@{ Name = 'comp-skill'; Score = 8; Comp = 'n1t1p1' }) -NearMiss @() -Tokens @('x','y')
+$lines = @(Get-Content $logPath)
+Assert-Match $lines[-1] 'comp-skill:8@n1t1p1' 'the per-component hit counts are logged'
+Assert-Match $lines[0] 'log v2' 'the header advertises schema 2'
 
 # BOM check. Set-Content -Encoding utf8 writes one in PS 5.1, and a BOM in the
 # middle of an append-only file breaks the reader at exactly the wrong moment.
@@ -34,8 +41,7 @@ Assert-True ([datetimeoffset]::TryParse($ts, [ref]$dto)) "timestamp parses with 
 Write-RouterLog -IndexDir $scratch -SessionId 's1' -TranscriptPath 'C:\t.jsonl' -Threshold 5 `
     -Emitted @() -NearMiss @() -Tokens @('budget', 'variance')
 $lines = @(Get-Content $logPath)
-Assert-Equal $lines.Count 3 'the silent turn appends a line rather than being dropped'
-$f = $lines[2] -split "`t"
+$f = $lines[-1] -split "`t"
 Assert-Equal $f[4] '-' 'a silent turn records an empty emission explicitly'
 
 # --- nothing here may ever throw --------------------------------------------
