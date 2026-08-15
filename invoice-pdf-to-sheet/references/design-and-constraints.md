@@ -92,7 +92,7 @@ on a single-bill PDF, render the page **back to an image** (pypdfium2) and ask
 **Claude vision** to read the picture, overriding what it returns — the only
 reliable way to read **handwriting**. Gated on `ANTHROPIC_API_KEY` in
 `config.txt` (or env) — **no key ⇒ dormant, fully offline.** Default model
-`claude-haiku-4-5-20251001` (cheap); `claude-sonnet-4-6` for tougher handwriting.
+`claude-haiku-4-5-20251001` (cheap); `claude-sonnet-5` for tougher handwriting.
 The key is the Anthropic API console (pay-as-you-go), NOT a Claude subscription.
 For low volume, the user can instead just hand a photo to Claude directly.
 NOTE: the AI fallback is gated to `ext==".pdf"`, so a set key does NOT apply to

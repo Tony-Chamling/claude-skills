@@ -1,16 +1,13 @@
 ---
 name: humanize-outputs
 description: >
-  Strip AI tells from outputs so writing reads as human-written. Trigger phrases:
-  "humanize your outputs", "humanize your output", "humanize the output",
-  "humanize outputs", "humanize this", "make this sound human", "dehumanize the AI
-  voice", "kill the GPT voice", "stop sounding like AI". Once activated, this
-  applies to ALL subsequent responses in the conversation, not just the next one.
-  When triggered, acknowledge briefly with "Going forward, I will humanize my
-  outputs." then continue applying the rules silently from that point on. Do NOT
-  trigger when the user is asking ABOUT humanizing AI text in the abstract (e.g.
-  "how do people humanize AI text" or "what tools humanize GPT output") — only
-  trigger when the user is instructing you to change how YOU write.
+  Use when the user instructs you to change how YOU write so it reads as
+  human-written rather than AI-generated. Trigger phrases: "humanize your
+  outputs", "humanize your output", "humanize the output", "humanize outputs",
+  "humanize this", "make this sound human", "dehumanize the AI voice", "kill the
+  GPT voice", "stop sounding like AI". Do NOT trigger when the user is asking
+  ABOUT humanizing AI text in the abstract (e.g. "how do people humanize AI text"
+  or "what tools humanize GPT output").
 ---
 
 # Humanize Outputs
