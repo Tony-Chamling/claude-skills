@@ -30,7 +30,8 @@ $log = Join-Path $IndexDir 'build.log'
 #   3 -> NODESC seed moved to data\nodesc.txt; new ##SEEDAGE fact
 #   4 -> orphan resolution fixed (repo base dir, library-wide basename lookup,
 #        prose rejected in Get-BodyLinks); forward wikilinks split to ##TODOLINK
-$SchemaVersion = 4
+#   5 -> third-party skills dropped entirely; library is Tony's own work only
+$SchemaVersion = 5
 
 # --- load previous index, keyed by path ---
 $prev = @{}
@@ -82,51 +83,27 @@ foreach ($f in (Get-ChildItem "$homeDir\.claude\skills" -Recurse -Filter 'SKILL.
     Add-FileRecord 'skill' $f
 }
 
-# --- plugin skills, newest cached version only ---
-# Plugin caches keep every installed version side by side (6.1.1, 6.2.0 and
-# 6.3.0 all present for superpowers on 2026-08-15). Only the newest is active.
-# Indexing all three added 36 junk records and manufactured 46 of 50 false
-# COLLIDE facts -- a skill "conflicting" with its own older copy.
-$pluginFiles = @(Get-ChildItem "$homeDir\.claude\plugins" -Recurse -Filter 'SKILL.md' -File -ErrorAction SilentlyContinue |
-                 Where-Object { $_.FullName -notmatch '\\\.git\\|\\node_modules\\' })
-
-# Key on marketplace + skill name so the same skill is recognised across both
-# layouts:
-#   plugins\cache\<marketplace>\<plugin>\<version>\skills\<name>\SKILL.md
-#   plugins\marketplaces\<marketplace>\skills\<name>\SKILL.md
-# Prefer cache (the installed copy) over marketplaces (the source listing),
-# then prefer the highest version.
-$newest = @{}
-foreach ($f in $pluginFiles) {
-    $marketplace = 'unknown'
-    if ($f.FullName -match '\\plugins\\(?:cache|marketplaces)\\([^\\]+)\\') { $marketplace = $Matches[1] }
-    $key = "$marketplace|$($f.Directory.Name)"
-
-    $rank = 0
-    if ($f.FullName -match '\\plugins\\cache\\') { $rank = 1 }
-
-    $ver = [version]'0.0.0'
-    if ($f.FullName -match '\\cache\\[^\\]+\\[^\\]+\\(\d+(?:\.\d+)+)\\') {
-        try { $ver = [version]$Matches[1] } catch { }
-    }
-
-    if (-not $newest.ContainsKey($key)) {
-        $newest[$key] = @{ File = $f; Ver = $ver; Rank = $rank }
-        continue
-    }
-    $cur = $newest[$key]
-    if ($rank -gt $cur.Rank -or ($rank -eq $cur.Rank -and $ver -gt $cur.Ver)) {
-        $newest[$key] = @{ File = $f; Ver = $ver; Rank = $rank }
-    }
-}
-foreach ($e in $newest.Values) { Add-FileRecord 'plugskill' $e.File }
-
-# --- muapi skills ---
-if (Test-Path "$homeDir\.agents\skills") {
-    foreach ($f in (Get-ChildItem "$homeDir\.agents\skills" -Recurse -Filter 'SKILL.md' -File -ErrorAction SilentlyContinue)) {
-        Add-FileRecord 'plugskill' $f
-    }
-}
+# --- plugin skills: DELIBERATELY NOT INDEXED (2026-08-15, Tony's call) ---
+#
+# The library is Tony's own work only. Third-party skills are excluded whether
+# they are free or paid: everything under `.claude\plugins` (superpowers,
+# anthropic-skills, whatsapp, figma, twilio, brightdata, slack, zapier,
+# searchfit-seo, ...) and everything under `.agents\skills` (the paid muapi
+# set, which has no API key on this machine and cannot run anyway).
+#
+# Rationale: the librarian answers "do I already have this", "will this
+# conflict", "is this stale". None of those are actionable against a vendor's
+# files -- he cannot fix superpowers' template placeholders or muapi's missing
+# reference docs. Indexing them cost 27 records and produced only noise: both
+# surviving ##COLLIDE facts were plugin-internal, and 9 of the 25 orphans that
+# survived the resolution fixes were third-party dead links.
+#
+# If ever re-enabled, the hard-won bit was version dedup: plugin caches keep
+# every installed version side by side (superpowers 6.1.1, 6.2.0 AND 6.3.0 were
+# all on disk). Indexing all of them added 36 junk records and manufactured 46
+# of 50 false collisions -- a skill "conflicting" with its own older copy. Key
+# on marketplace+name, prefer `cache\` over `marketplaces\`, then highest
+# version. See git history for the removed implementation.
 
 # --- memory (MEMORY.md included: it is the orphan anchor for this layer) ---
 foreach ($f in (Get-ChildItem "$homeDir\.claude\projects\C--Users-MIS-Lakshman\memory" -Filter '*.md' -File -ErrorAction SilentlyContinue)) {

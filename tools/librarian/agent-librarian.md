@@ -37,12 +37,24 @@ kind  name  path  kb  mtime  sha8  triggers  purpose  links
 | kind | what it is |
 |---|---|
 | `skill` | Tony's own skill in `~\.claude\skills` |
-| `plugskill` | a plugin skill (superpowers, anthropic-skills, whatsapp, muapi) |
 | `memory` | a file in his auto-memory folder |
 | `handoff` | a repo's `HANDOFF.md` |
 | `claudemd` | a `CLAUDE.md` |
 | `vault` | a note in `D:\Knowledge-Vault` |
 | `repo` | a git repo — `mtime` is its **last commit date**, not a file date |
+
+## Scope: Tony's own work only
+
+The index deliberately excludes **all third-party skills** — everything from
+plugins (superpowers, anthropic-skills, whatsapp, figma, twilio, brightdata,
+slack, zapier, searchfit-seo) and the paid muapi set. Only `~\.claude\skills`,
+his `claude-skills` repo, is indexed.
+
+**This changes what a "no" means.** If the index has no record for something,
+the correct answer is *"nothing in your own library covers this — a plugin
+skill might, but plugins are outside the index."* Never say he does not have a
+capability; say the index does not cover it. The session's own skill list is
+the authority on plugin skills, not this catalogue.
 
 ## Precomputed facts
 

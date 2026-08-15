@@ -23,7 +23,8 @@ $records = @($lines | Where-Object { -not $_.StartsWith('##') })
 # 6.1.1 + 6.2.0 alongside the active 6.3.0), 3 marketplace duplicates of
 # installed whatsapp skills, and 1 backup skill in _backups\ that declared
 # a live skill's name. 256 -> 224.
-Assert-GreaterThan $records.Count 219 'at least 220 records'
+# A floor, not a count -- guards against the indexer walking nothing.
+Assert-GreaterThan $records.Count 179 'at least 180 records'
 # 95 KB, not the spec's original 60. The 60 came from an ESTIMATE of 180 chars
 # per card, made before any card existed. Measured at 256 real records a card
 # averages ~350 chars: path 76, purpose 105, triggers 67, links 51, rest 51.

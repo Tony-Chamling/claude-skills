@@ -48,6 +48,10 @@
 | `##SEEDAGE` | 1 |
 | `##ORPHAN` | 5 (was 80 — see HANDOFF, "The orphan detector was 96% noise") |
 | `##TODOLINK` | 5 |
+| `##COLLIDE` | 0 (both were plugin-internal; third-party dropped at schema 5) |
+
+Records: 198 — Tony's own work only. Third-party plugin skills are deliberately
+not indexed; see HANDOFF, "Scope: Tony's own work only".
 
 **All 3 `##STALE` are `NOT-A-REPO-no-undo`** — folders holding a `HANDOFF.md`
 that are not under git at all, so those handoffs have no backup and no undo:

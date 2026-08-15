@@ -100,7 +100,7 @@ function Get-DerivedFacts {
 
     # --- COLLIDE: skills claiming 3 or more of the same triggers ---
     $skills = New-Object System.Collections.Generic.List[hashtable]
-    foreach ($p in $parsed) { if ($p.Kind -eq 'skill' -or $p.Kind -eq 'plugskill') { $skills.Add($p) } }
+    foreach ($p in $parsed) { if ($p.Kind -eq 'skill') { $skills.Add($p) } }
 
     for ($i = 0; $i -lt $skills.Count; $i++) {
         $a = $skills[$i].Triggers -split '\|'
@@ -137,14 +137,12 @@ function Get-DerivedFacts {
     $seenFiles = Get-LibraryFilenames
 
     # Kinds whose dead links Tony cannot act on:
-    #   plugskill - third-party plugin internals. superpowers' 'N-brief.md' is a
-    #               template placeholder, muapi's ICP.md ships absent. Not his
-    #               files, not his fix.
-    #   vault     - Obsidian note-to-note links (Home.md, Tasks.md, daily notes).
-    #               Descoped 2026-08-15 at Tony's request; delete 'vault' from
-    #               this list to switch them back on.
-    # Together these were 20 of the 25 that survived the resolution fixes.
-    $OrphanSkipKinds = @('plugskill', 'vault')
+    #   vault - Obsidian note-to-note links (Home.md, Tasks.md, daily notes).
+    #           Descoped 2026-08-15 at his request; delete 'vault' from this
+    #           list to switch them back on.
+    # 'plugskill' was also here until third-party skills stopped being indexed
+    # at all (schema 5) -- there are no plugin records left to skip.
+    $OrphanSkipKinds = @('vault')
 
     foreach ($p in $parsed) {
         if ($p.Links -eq '-') { continue }

@@ -15,7 +15,11 @@ $sizeKB  = [math]::Round((Get-Item $tsv).Length / 1KB, 1)
 
 # --- criterion 1: size and record count ---
 Assert-True ($sizeKB -le 95) "1a. index <= 95 KB (actual $sizeKB KB)"
-Assert-GreaterThan $records.Count 219 "1b. at least 220 records (actual $($records.Count))"
+# Floor guards against the indexer silently walking nothing, NOT against an
+# exact count -- a precise number here is the same trap as the old NODESC 8.
+# 180 sits well under the 198 that Tony's own corpus produces (schema 5, after
+# third-party skills were dropped) and well above zero.
+Assert-GreaterThan $records.Count 179 "1b. at least 180 records (actual $($records.Count))"
 
 # --- criterion 2: build timings, from the log the builder itself wrote ---
 $last = (Get-Content (Join-Path $indexDir 'build.log') | Select-Object -Last 1)
@@ -50,7 +54,7 @@ foreach ($r in $records) {
 Assert-Equal $bad 0 '7. every live record has 9 non-empty fields'
 
 # --- no duplicate skill identities ---
-$dupes = @($records | Where-Object { $_.StartsWith('skill') -or $_.StartsWith('plugskill') } |
+$dupes = @($records | Where-Object { $_.StartsWith('skill') } |
            Group-Object { ($_ -split "`t")[1] } | Where-Object { $_.Count -gt 1 })
 Assert-Equal $dupes.Count 0 '8. no duplicated skill names'
 

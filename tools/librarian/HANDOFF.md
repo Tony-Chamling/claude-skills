@@ -65,15 +65,17 @@ PowerShell 5.1 only — `pwsh` is not installed on this machine.
 
 | | |
 |---|---|
-| Records | 225 |
-| Index size | 73.8 KB (~18k tokens) |
-| Cold build | 7.6s |
+| Records | 198 — Tony's own work only |
+| Index size | 63.7 KB (~16k tokens) |
+| Cold build | 7.4s |
 | Warm build | 1.7s |
 | Router emission | ≤600 chars, hard cap |
 | Tests | 9 files, 117 assertions, all green |
 | Acceptance | 15/15 |
-| Schema version | 4 |
-| Derived facts | 37 (was 105 before the orphan fix) |
+| Schema version | 5 |
+| Derived facts | 35 (was 105 before the orphan fix) |
+
+Composition: 73 memory · 62 vault · 31 skill · 15 repo · 9 handoff · 8 claudemd.
 
 **Two hooks are live in `settings.json`:**
 - `SessionStart` → `build_index.ps1` (rebuilds incrementally, ~0.9s)
@@ -102,12 +104,13 @@ matters. On failure it stays read-only — no partial unlock.
    reuse is keyed on source mtime, and no source file changes when the tokenizer
    does. `build_index.ps1` carries `$SchemaVersion`; **bump it** on any card
    format or tokenizer change and the next build discards the old index.
-   Currently **4**.
-3. **Plugin caches keep every version side by side.** superpowers 6.1.1, 6.2.0
-   and 6.3.0 were all on disk; only 6.3.0 is active. The builder keeps the
-   highest version per marketplace+skill, preferring `cache\` over
-   `marketplaces\`. Without that: 36 junk records and **46 of 50 false
-   collisions**.
+   Currently **5**.
+3. **~~Plugin caches keep every version side by side.~~ MOOT since schema 5** —
+   plugins are no longer indexed. Kept because it is the trap to re-solve if
+   they ever are: superpowers 6.1.1, 6.2.0 and 6.3.0 were all on disk with only
+   6.3.0 active, and indexing all three added 36 junk records and manufactured
+   **46 of 50 false collisions** — a skill "conflicting" with its own older
+   copy. The dedup logic is in git history, removed from `build_index.ps1`.
 4. **`skills\_backups\` is excluded.** A dated backup there declared
    `name: token-saver` in its frontmatter and produced a phantom duplicate skill
    plus 4 false orphans.
@@ -126,23 +129,38 @@ matters. On failure it stays read-only — no partial unlock.
    `Exit-Tests -MinAssertions <n>`. Without both, a suite reports `All 2 passed`
    / exit 0 over code that does not exist. This actually happened.
 
-## Cross-account caveat
+## Scope: Tony's own work only (schema 5, 2026-08-15)
 
-`~\.claude\` is per **Windows user**, not per Claude account — so the agent,
-hooks and index are shared across both accounts on this machine.
+**Third-party skills are not indexed at all** — everything under
+`.claude\plugins` (superpowers, anthropic-skills, whatsapp, figma, twilio,
+brightdata, slack, zapier, searchfit-seo) and `.agents\skills` (the paid muapi
+set). Only `~\.claude\skills`, his `claude-skills` repo, is walked.
 
-**But plugin skill caches are per-account** (they live under AppData). The
-`plugskill` records in the index point at whichever account's cache was present
-at build time. From the other account, **run `build_index.ps1` once** so those
-records reflect that account's plugins. `skill`, `memory`, `handoff`,
-`claudemd`, `vault` and `repo` records are account-independent.
+Why: the librarian answers "do I already have this", "will this conflict", "is
+this stale". None are actionable against a vendor's files. Dropping them cost
+27 records and removed only noise — **both** surviving `##COLLIDE` facts were
+plugin-internal (`access`↔`configure` in whatsapp, `using-git-worktrees`↔
+`subagent-driven-development` in superpowers), so collisions went 2 → 0.
+
+⚠️ **This changes what a "no" means, and `agent-librarian.md` now says so
+explicitly.** If the index has no record, the answer is *"nothing in your own
+library covers this — a plugin skill might"*, never *"you don't have that"*.
+The session's own skill list is the authority on plugin skills.
+
+**Cross-account:** `~\.claude\` is per Windows user, not per Claude account, so
+the agent, hooks and index are shared across both accounts on this machine.
+Since schema 5 every record kind is account-independent — the old caveat about
+rebuilding from the other account applied only to `plugskill` cache paths and
+no longer exists.
 
 ## What the index found about the library itself
 
 - **3 stale handoffs, all `NOT-A-REPO-no-undo`** — `daily-accounting-checklist`,
   `dept-overview`, `feel-store\mockup-gen` hold a `HANDOFF.md` in folders that
   are not under git. No backup, no undo, edits permanent.
-- **1 genuine collision** — `access` ↔ `configure` in the WhatsApp plugin.
+- **0 collisions.** Both that ever existed were plugin-internal and vanished
+  when third-party skills stopped being indexed. None of Tony's own 31 skills
+  collide with each other.
 - **5 orphans** (was 80 — see "The orphan detector was 96% noise" below):
   `mattpocock-skills-evaluated -> MISSION.md`, `office-organiser-skill ->
   organiser-HANDOFF.md`, `openmontage-app -> AGENT_GUIDE.md`, `vksg-hr-suite ->
