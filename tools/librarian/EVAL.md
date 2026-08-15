@@ -87,12 +87,12 @@ questions before the first run — but they have to go in now, not later.
 
 | # | A tokens | B tokens | A verdict | B verdict | Notes |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | | 29,561 | | **correct** | named web3d-studio + path + photo→3D + AR. 14.1s |
 | 2 | | | | | |
-| 3 | | | | | |
+| 3 | | 29,409 | | **correct** | said "not in the index", refused to stretch Xtract. 13.0s |
 | 4 | | | | | |
 | 5 | | | | | |
-| 6 | | | | | |
+| 6 | | 29,826 | | **partial** | right verdict, but answered from the index alone — never opened either SKILL.md. 19.1s |
 | 7 | | | | | |
 | 8 | | | | | |
 | 9 | | | | | |
@@ -101,3 +101,51 @@ questions before the first run — but they have to go in now, not later.
 **Verdict to write here when done:** does `@librarian` answer as well as a cold
 session for materially fewer tokens — yes or no. If no, say so plainly and turn
 the thing off.
+
+### Arm-B pilot, 2026-08-15 — first real evidence
+
+Ran questions 1, 3 and 6 as a pilot before spending on all ten.
+
+**Every one of the three used exactly `tool_uses: 1` and ~29.5k tokens.** The
+agent reads `library.tsv` and stops. It never greps, never opens a source file,
+never follows up. It is a one-shot index reader, not an investigator — and it
+does not know that about itself, so it answers conflict questions in the same
+confident register as lookup questions.
+
+That is why Q6 scores partial. The verdict was right (no conflict, use
+website-studio) but it came from trigger words, not from either SKILL.md. On a
+pair whose overlap is real, the same method returns the same confidence and the
+wrong answer.
+
+**Cost, stated honestly: ~29.5k tokens per question.** The whole project was
+justified on token saving, so this is the number that matters. It is not a
+straight loss — those tokens burn in a throwaway context and only ~150 come back
+into the main session, whereas a cold answer spends fewer tokens but leaves them
+in the main context where they cost again on every later turn. **Total spend vs
+context pollution are different currencies.** Arm A is what settles it, and
+until arm A exists this project still has no verdict — only a price tag.
+
+**Correction to the Q6 score above — the fault was mine, not the model's.**
+I marked it partial for answering from the index without opening either
+`SKILL.md`. But the agent definition in force at the time explicitly said, for
+"will this conflict?", to *check `##COLLIDE` first, then compare `triggers`
+yourself*. It did precisely that. The answer key demanded a method the agent had
+been told not to use. **A partial score there measures a spec mismatch, not a
+model failure**, and reading it as "Haiku is too shallow" would have been the
+wrong conclusion drawn confidently.
+
+**The grep fix could not be verified in-session.** The agent definition was
+rewritten to "Grep it, do not Read it"; a re-run of Q1 still called `Read` on the
+whole file and cost 29,604 tokens against 29,561 before — no change. But the
+subagent transcript does not record its system prompt, so **there is no way to
+tell whether the agent ignored the new instruction or never received it**:
+agent definitions are loaded at session start, and this session began before the
+edit. Unresolved on purpose. Re-test the first thing in a **fresh session**; if
+it still Reads the whole index there, the instruction is genuinely being ignored
+and the model choice is the next suspect.
+
+**Q3 confirmed the scope guard works.** It answered "Not in the index" rather
+than "you don't have it", which is the exact distinction added to the agent
+definition after the third-party skills were dropped. It then drifted into
+recommending Google Lens and Azure Vision — outside its read-only remit and
+unprompted. Minor, but it is the agent doing a job it was not given.
