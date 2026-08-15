@@ -115,7 +115,10 @@ matters. On failure it stays read-only — no partial unlock.
    reuse is keyed on source mtime, and no source file changes when the tokenizer
    does. `build_index.ps1` carries `$SchemaVersion`; **bump it** on any card
    format or tokenizer change and the next build discards the old index.
-   Currently **6**.
+   Currently **10**. Walked into again on 2026-08-15 despite being written down
+   here — see gotcha 15. Reading this list is not the same as obeying it; when a
+   fix to `Cards.ps1` or `Sanitize.ps1` produces no visible change, the schema
+   is the first thing to check, not the last.
 3. **~~Plugin caches keep every version side by side.~~ MOOT since schema 5** —
    plugins are no longer indexed. Kept because it is the trap to re-solve if
    they ever are: superpowers 6.1.1, 6.2.0 and 6.3.0 were all on disk with only
