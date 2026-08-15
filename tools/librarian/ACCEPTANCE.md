@@ -44,7 +44,10 @@
 | `##STALE` | 3 |
 | `##COLLIDE` | 1 |
 | `##ORPHAN` | 79 |
-| `##NODESC` | 8 |
+| `##NODESC` | 19 |
+| `##SEEDAGE` | 1 |
+| `##ORPHAN` | 5 (was 80 — see HANDOFF, "The orphan detector was 96% noise") |
+| `##TODOLINK` | 5 |
 
 **All 3 `##STALE` are `NOT-A-REPO-no-undo`** — folders holding a `HANDOFF.md`
 that are not under git at all, so those handoffs have no backup and no undo:

@@ -2,7 +2,9 @@
 
 **Assume no memory file and no prior chat. Everything needed is here.**
 
-Last updated 2026-08-15. Built in one session, all 10 planned tasks complete.
+Last updated 2026-08-15 (second pass). Built in one session, all 10 planned
+tasks complete; the NODESC seed was externalised in a follow-up session after it
+went stale within a day — see "The seed rots faster than expected" below.
 
 ---
 
@@ -24,6 +26,7 @@ turn when idle and only the answer when used.
 | What | Path | In git? |
 |---|---|---|
 | Code | `~\.claude\skills\tools\librarian\` | **yes** (`claude-skills` repo) |
+| NODESC observation | `tools\librarian\data\nodesc.txt` | **yes** — hand-maintained, dated |
 | Generated index | `~\.claude\index\library.tsv` | no — regenerable |
 | Build log | `~\.claude\index\build.log` | no |
 | Agent definition | `~\.claude\agents\librarian.md` | no — **copy kept** at `tools\librarian\agent-librarian.md` |
@@ -62,13 +65,15 @@ PowerShell 5.1 only — `pwsh` is not installed on this machine.
 
 | | |
 |---|---|
-| Records | 224 |
-| Index size | 79.6 KB (~20k tokens) |
-| Cold build | 7.1s |
-| Warm build | 0.9s |
+| Records | 225 |
+| Index size | 73.8 KB (~18k tokens) |
+| Cold build | 7.6s |
+| Warm build | 1.7s |
 | Router emission | ≤600 chars, hard cap |
-| Tests | 9 files, 114 assertions, all green |
-| Acceptance | 13/13 |
+| Tests | 9 files, 117 assertions, all green |
+| Acceptance | 15/15 |
+| Schema version | 4 |
+| Derived facts | 37 (was 105 before the orphan fix) |
 
 **Two hooks are live in `settings.json`:**
 - `SessionStart` → `build_index.ps1` (rebuilds incrementally, ~0.9s)
@@ -97,7 +102,7 @@ matters. On failure it stays read-only — no partial unlock.
    reuse is keyed on source mtime, and no source file changes when the tokenizer
    does. `build_index.ps1` carries `$SchemaVersion`; **bump it** on any card
    format or tokenizer change and the next build discards the old index.
-   Currently **2**.
+   Currently **4**.
 3. **Plugin caches keep every version side by side.** superpowers 6.1.1, 6.2.0
    and 6.3.0 were all on disk; only 6.3.0 is active. The builder keeps the
    highest version per marketplace+skill, preferring `cache\` over
@@ -138,15 +143,83 @@ records reflect that account's plugins. `skill`, `memory`, `handoff`,
   `dept-overview`, `feel-store\mockup-gen` hold a `HANDOFF.md` in folders that
   are not under git. No backup, no undo, edits permanent.
 - **1 genuine collision** — `access` ↔ `configure` in the WhatsApp plugin.
-- **79 orphans**, e.g. `website-studio` references `1-brief.md` and
-  `7-publish.md`, which do not exist (its stage files live in `evals\` under
-  different names).
-- **8 skills that cannot auto-trigger** — `gas-dashboard-builder`,
-  `google-sheets-ops-tracker`, `humanize-outputs`, `india-news-tracker`,
-  `playbook-creator`, `prism-photo-editor`, `project-skill-mapper`,
-  `video-tools`. They are listed name-only in sessions and must be invoked by
-  name. This list is **observed, not derived** — it lives in `lib\Derive.ps1`
-  as `$NoDescSeed` and must be re-observed when skills are added or removed.
+- **5 orphans** (was 80 — see "The orphan detector was 96% noise" below):
+  `mattpocock-skills-evaluated -> MISSION.md`, `office-organiser-skill ->
+  organiser-HANDOFF.md`, `openmontage-app -> AGENT_GUIDE.md`, `vksg-hr-suite ->
+  2026-07-22-attendance-qr-punch-design.md`, `market-news/HANDOFF ->
+  market-news-YYYYMMDD.md`. Only the middle two are Tony's and actionable; the
+  last is a filename template, not a file.
+- **5 TODOLINKs** — forward wikilinks to memories not yet written:
+  `token-saver-state` (x2), `token-saver-skill` (x2), `market-news-daily-report`.
+  Two memories each want `token-saver-state`; worth writing.
+
+## The orphan detector was 96% noise
+
+80 flagged, 3 actionable. Three independent bugs, all now fixed and regression-
+tested in `tests\test_derive.ps1`:
+
+1. **Repo cards store a DIRECTORY in `Path`; every other kind stores a FILE.**
+   A blanket `Split-Path -Parent` probed one level above the repo, so all 25
+   repo links were flagged — links `Cards.ps1:194` only records *after*
+   `Test-Path` has already proved they exist. The index asserted a file existed
+   and then reported it missing.
+2. **Links are relative to the SUBJECT, not the source file.** A memory about a
+   skill writes `reference/foo.md`, meaning the skill's directory. 34 such
+   targets existed on disk and were flagged anyway. Fixed with
+   `Get-LibraryFilenames` — a memoized library-wide basename set. Note none of
+   `build_index.ps1`'s six walks can supply this: they are all `-Filter`'d to
+   `SKILL.md` / memory / vault and never see a skill's `reference\*.md`.
+3. **Prose was reaching the links field.** `Get-BodyLinks`' `[[...]]` branch had
+   **no filter at all**, so vault notes explaining wikilink syntax contributed
+   `links`, `wikilinks` and `Note Name`. Worse, `[\w\-\.]+` matched across dots
+   and walked backward through prose — one memory produced a 140-character
+   "link" of raw body text. Fixed with `Test-LinkCandidate` plus a `{0,6}`
+   bound on the path-segment repeat.
+
+**Forward wikilinks are now `##TODOLINK`, not `##ORPHAN`.** A `[[slug]]` naming
+no record is a memory not yet written — the memory spec calls that intentional.
+Counting it as breakage is a category error.
+
+**`$OrphanSkipKinds` = `plugskill`, `vault`.** Third-party plugin internals are
+not Tony's to fix (superpowers' `N-brief.md` is a template placeholder, muapi's
+`ICP.md` ships absent), and Obsidian note-to-note links were descoped
+2026-08-15 at his request. Together those were 20 of the 25 survivors. Delete a
+kind from that list in `lib\Derive.ps1` to switch it back on.
+- **19 skills that cannot auto-trigger** (was recorded as 8; see below). They
+  are listed name-only in sessions and must be invoked by name. The list is
+  **observed, not derived** and now lives in `data\nodesc.txt` with an
+  `observed:` date, not hardcoded in `lib\Derive.ps1`.
+
+## The seed rots faster than expected
+
+`$NoDescSeed` was recorded as 8 skills on 2026-08-15 and measured at **19 the
+same day**, with no skill added or removed. The cap is decided **per session**
+and is shared with every inline plugin skill that loads (searchfit-seo, twilio,
+brightdata, figma, operations, data, slack…). As plugin skills load, Tony's own
+get pushed to name-only. It is not a daily drift — it moves session to session.
+
+Three consequences, all now handled:
+
+1. **The list is data, not code** — `data\nodesc.txt`, with `observed:`,
+   `total:`, `described:`, `name-only:`. `lib\Derive.ps1` only loads it, and
+   falls back to the original 8 if the file is missing so a garbled data file
+   can never break the `SessionStart` hook.
+2. **`##SEEDAGE<TAB><days><TAB><date>` is emitted** so the librarian can hedge
+   ("observed N days ago, and the cap moves") instead of asserting. It names no
+   skill, so `route.ps1`'s `Contains($r.Name)` filter can never match it — zero
+   cost on the per-prompt hot path. `route.ps1` was deliberately **not** edited.
+3. **The test no longer hardcodes the count.** `acceptance.ps1` counts the
+   entries in `nodesc.txt` and asserts the emitted total matches. The old
+   `Assert-Equal ... 8` passed happily while the fact underneath it was wrong —
+   a green test asserting a stale number is worse than no test.
+
+**Do not "fix" this by editing skill frontmatter.** All 31 personal skills
+already carry a `description:`; verified 2026-08-15 by parsing every `SKILL.md`.
+The cap drops them at listing time. Frontmatter is not the lever — invocation
+by name is.
+
+**Open:** `wait-what` is a personal skill on disk but appeared in **neither**
+the described nor the name-only listing. Not yet explained.
 
 ## Corrections made to Tony's own documents
 
@@ -154,8 +227,10 @@ records reflect that account's plugins. `skill`, `memory`, `handoff`,
   local-only, unbacked". It does have one:
   `https://github.com/Tony-Chamling/market-news.git`. **Corrected 2026-08-15.**
 - Memory `skill-description-slots` says ~10 personal skills get a description
-  per session. Observed 2026-08-15: **29 listed, 21 with descriptions, 8
-  name-only**. **Not yet corrected** — worth doing.
+  per session. Two measurements on 2026-08-15: **29 listed / 21 described / 8
+  name-only**, then **31 listed / 11 described / 19 name-only** in a later
+  session the same day. **Still not corrected** — and the correction should
+  record that the number is session-dependent, not a fixed count.
 
 ## Two spec numbers were revised from measurement
 

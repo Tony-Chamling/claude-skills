@@ -1,0 +1,42 @@
+# Personal skills that are listed NAME-ONLY in a session and therefore cannot
+# auto-trigger. Invoking them by name is the only lever.
+#
+# OBSERVED, not derived. The session listing cap leaves no trace on disk. It is
+# decided per session and depends on how many plugin skills load alongside
+# Tony's own -- so it moves between two sessions on the SAME day. It was 8 on
+# 2026-08-15 and 19 later the same day, with no skill added or removed.
+#
+# Every one of these skills DOES carry a description: in its SKILL.md
+# frontmatter. All 31 personal skills do. The cap is what drops them, not the
+# file. Do not "fix" this by editing frontmatter.
+#
+# TO RE-OBSERVE: start a fresh session, look at the skills list, and record
+# every personal (non-namespaced) skill printed with no description after its
+# name. Then update `observed:` below. The indexer must never claim to have
+# derived this list.
+
+observed: 2026-08-15
+total: 31
+described: 11
+name-only: 19
+
+---
+claude-statusbar
+coach-eli-goldratt
+concise
+donna-setup-wizard
+fms-walkthrough
+gas-dashboard-builder
+google-sheets-ops-tracker
+grilling
+humanize-outputs
+india-news-tracker
+invoice-pdf-to-sheet
+montage-motion
+playbook-creator
+prism-photo-editor
+process-doc
+project-skill-mapper
+video-tools
+web3d-studio
+writing-for-agents

@@ -27,7 +27,10 @@ $log = Join-Path $IndexDir 'build.log'
 # the index silently keeps cards built by the old rules forever.
 #   1 -> initial
 #   2 -> 3-char tokens (acronyms: OCR/GST/PAN/PDF), stemming, wider stopwords
-$SchemaVersion = 2
+#   3 -> NODESC seed moved to data\nodesc.txt; new ##SEEDAGE fact
+#   4 -> orphan resolution fixed (repo base dir, library-wide basename lookup,
+#        prose rejected in Get-BodyLinks); forward wikilinks split to ##TODOLINK
+$SchemaVersion = 4
 
 # --- load previous index, keyed by path ---
 $prev = @{}

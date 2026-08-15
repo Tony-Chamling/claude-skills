@@ -26,6 +26,26 @@ $script:GenericFilenames = @(
     'GEMINI.md', 'MEMORY.md', 'CHANGELOG.md', 'LICENSE.md', 'CONTRIBUTING.md'
 )
 
+# Rejects what is prose rather than a pointer. The [[...]] branch previously had
+# NO filter of any kind, so vault notes explaining wikilink syntax contributed
+# 'links', 'wikilinks' and 'Note Name' as real links.
+function Test-LinkCandidate {
+    param([string]$Value)
+
+    if ([string]::IsNullOrWhiteSpace($Value)) { return $false }
+    if ($Value.Length -gt 80) { return $false }        # prose, not a path
+    if ($Value -match '\s') { return $false }          # 'Note Name', sentences
+    if ($Value -match '^[\-\.]') { return $false }     # '-design.md' fragments
+    if ($Value -match '[`"''*|<>]') { return $false }  # markdown/code punctuation
+
+    # A bare single word carries no separator: 'links', 'wikilinks'. Those are
+    # placeholders in prose ABOUT linking, never targets. Real ones have a dot,
+    # slash or hyphen -- 'feel-store', 'Welcome.md', 'reference/foo.md'.
+    if ($Value -notmatch '[\./\\\-]') { return $false }
+
+    return $true
+}
+
 function Get-BodyLinks {
     param([string]$Text, [int]$Max = 10)
 
@@ -35,12 +55,16 @@ function Get-BodyLinks {
     foreach ($m in [regex]::Matches($Text, '\[\[([^\]\|]+)')) {
         if ($out.Count -ge $Max) { break }
         $v = $m.Groups[1].Value.Trim()
-        if ($v -and -not $out.Contains($v)) { $out.Add($v) }
+        if (-not (Test-LinkCandidate $v)) { continue }
+        if (-not $out.Contains($v)) { $out.Add($v) }
     }
-    foreach ($m in [regex]::Matches($Text, '(?<![\w/\\])([\w\-\.]+(?:[/\\][\w\-\.]+)*\.md)')) {
+    # Segment count is bounded. Without {0,6} the leading [\w\-\.]+ walks backward
+    # through dots and word chars and swallows surrounding prose -- one memory
+    # produced a 140-char "link" of pure body text.
+    foreach ($m in [regex]::Matches($Text, '(?<![\w/\\])([\w\-\.]+(?:[/\\][\w\-\.]+){0,6}\.md)')) {
         if ($out.Count -ge $Max) { break }
         $v = $m.Groups[1].Value.Trim()
-        if (-not $v) { continue }
+        if (-not (Test-LinkCandidate $v)) { continue }
         if ($script:GenericFilenames -contains (Split-Path $v -Leaf)) { continue }
         if (-not $out.Contains($v)) { $out.Add($v) }
     }

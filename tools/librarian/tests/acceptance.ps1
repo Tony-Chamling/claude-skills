@@ -55,12 +55,27 @@ $dupes = @($records | Where-Object { $_.StartsWith('skill') -or $_.StartsWith('p
 Assert-Equal $dupes.Count 0 '8. no duplicated skill names'
 
 # --- derived facts present and sane ---
-Assert-Equal (@($facts | Where-Object { $_.StartsWith('##NODESC') }).Count) 8 '9. NODESC seed emitted for all 8 name-only skills'
+# The NODESC count tracks data\nodesc.txt, never a frozen literal. The session
+# listing cap moves between sessions, so hardcoding a number here bakes in a
+# fact that goes stale without failing -- which is what happened at 8.
+$nodescFile = Join-Path $PSScriptRoot '..\data\nodesc.txt'
+$seedCount = 0
+if (Test-Path $nodescFile) {
+    $inBody = $false
+    foreach ($line in (Get-Content $nodescFile -Encoding UTF8)) {
+        $t = $line.Trim()
+        if ($t -eq '---') { $inBody = $true; continue }
+        if ($inBody -and $t -ne '' -and -not $t.StartsWith('#')) { $seedCount++ }
+    }
+}
+Assert-True ($seedCount -gt 0) '9a. data\nodesc.txt exists and has entries'
+Assert-Equal (@($facts | Where-Object { $_.StartsWith('##NODESC') }).Count) $seedCount '9. NODESC emitted once per observed name-only skill'
+Assert-Equal (@($facts | Where-Object { $_.StartsWith('##SEEDAGE') }).Count) 1 '9b. SEEDAGE age fact emitted'
 Assert-True ((@($facts | Where-Object { $_.StartsWith('##COLLIDE') }).Count) -lt 10) '10. collisions are signal not noise (under 10)'
 
 Write-Host ""
 Write-Host "  INFO  records=$($records.Count)  size=$sizeKB KB  derived=$($facts.Count)" -ForegroundColor Cyan
-foreach ($k in @('##STALE','##COLLIDE','##ORPHAN','##NODESC')) {
+foreach ($k in @('##STALE','##COLLIDE','##ORPHAN','##NODESC','##SEEDAGE','##TODOLINK')) {
     Write-Host "  INFO  $k = $(@($facts | Where-Object { $_.StartsWith($k) }).Count)" -ForegroundColor Cyan
 }
 
