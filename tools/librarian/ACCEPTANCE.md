@@ -92,7 +92,60 @@ them, and the reasoning is recorded in the spec rather than silently adjusted.
   description per session. Observed 2026-08-15: **29 listed, 21 with
   descriptions, 8 name-only**. Not yet corrected.
 
-## Criterion 7 — still outstanding
+## Criterion 7 — PASSED 2026-08-15
+
+The agent was invoked live in-session with *"do I already have something that
+does OCR on invoices?"* It read `library.tsv` (**1 tool call**), and named both
+`invoice-pdf-to-sheet` and `xtract` with exact paths, purposes, and trigger
+lists. **32,573 tokens spent entirely inside the subagent's own context.**
+
+Router output for all three acceptance prompts after the fixes below:
+
+```
+--- OCR on invoices
+  memory xtract-invoice-extractor - Xtract vendor-invoice extractor (Python OCR tools)
+  vault  Skill - Invoice PDF to Sheet - Pulls: date, invoice no, vendor name, GSTIN, PAN
+  skill  invoice-pdf-to-sheet - Extract vendor / purchase-invoice fields
+  vault  Xtract Invoice Extractor - Drop bills into an inbox folder -> one command
+
+--- Google Sheets dashboard
+  skill  google-sheets-ops-tracker - Build automation-ready operational trackers
+  vault  Skill - Google Sheets Ops Tracker - multi-sheet workbook (Dashboard, Daily/Monthly)
+  skill  gas-dashboard-builder - Build an interactive Google Apps Script Web App
+  memory systems-master-sheet - register of all VK Shah Group processes
+  ##NODESC  gas-dashboard-builder      72
+  ##NODESC  google-sheets-ops-tracker  96
+
+--- editing video
+  plugskill muapi-social-media-video - Brand-aware social media video creator
+  vault     Skill - Video Tools - Download video/audio/subtitles from YouTube
+  skill     video-tools - All-in-one local video/audio toolkit (ffmpeg + yt-dlp + Whisper)
+  plugskill muapi-product-video-ad-maker - cinematic product video advertisement
+  ##NODESC  video-tools  62
+```
+
+**The `##NODESC` lines are the proof.** `gas-dashboard-builder` and
+`video-tools` are listed name-only in sessions and cannot auto-trigger — the
+librarian is the only component that can surface them, and it flagged both
+unprompted.
+
+`"ok thanks that works"` → **silent**.
+
+## Four more defects found by using it
+
+Discovered only by running the agent for real, after the automated suite was
+already green:
+
+| # | Defect | Fix |
+|---|---|---|
+| 11 | Agent offered as `Tools: Read, Glob, Grep, **Write, Edit**` despite `tools: Read, Glob, Grep`. The read-only guarantee was not holding. | Added `disallowedTools: Write, Edit, NotebookEdit, Bash, Agent` |
+| 12 | 4-char token floor dropped **"OCR"** (3 chars). Tony's domain is full of 3-letter acronyms: GST, PAN, PDF, GAS, NSE, TDS. | Floor lowered to 3 chars |
+| 13 | `"invoices"` never matched indexed `"invoice"` — substring test in the wrong direction, no stemming. Both signal words in the query were discarded; the hook returned `writing-for-agents` and `dispatching-parallel-agents`. | Word-level stem matching, threshold raised 3 → 5 |
+| 14 | First stemmer turned `"invoices"` → `"invoic"` (stripped `es` unconditionally), matching nothing. | `es` now strips two chars only after a sibilant (`boxes`→`box`, `batches`→`batch`) |
+| 15 | `"ok thanks that works"` scored, because `works` stems to `work`. | Conversational filler added to stopwords, and the stopword check now applies to the stem too |
+| 16 | Tokenizer changes are invisible to mtime-based reuse — the index would silently keep cards built by old rules forever. | `$SchemaVersion` in `build_index.ps1`; a mismatch forces a full rebuild. Currently **2** |
+
+## Original criterion 7 instructions (superseded)
 
 The agent was created this session, so it is not loaded here. In a **fresh**
 session, ask:

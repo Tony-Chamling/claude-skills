@@ -38,16 +38,29 @@ try {
         $f = $line -split "`t"
         if ($f.Count -ne 9) { continue }
 
+        # Word-level stem matching, not raw substring. Substring matching scored
+        # 'already' against 'agents' and buried the real hit; and it could never
+        # match 'invoices' (prompt) to 'invoice' (index).
         $score = 0
-        $lname = $f[1].ToLowerInvariant()
-        $ltrig = $f[6].ToLowerInvariant()
+        $nameWords = @(($f[1].ToLowerInvariant() -split '[-_/\s]') | Where-Object { $_ })
+        $trigWords = @(($f[6].ToLowerInvariant() -split '\|') | Where-Object { $_ -and $_ -ne '-' })
         $lpurp = $f[7].ToLowerInvariant()
+
         foreach ($t in $tokens) {
-            if ($lname.Contains($t)) { $score += 3 }
-            if ($ltrig.Contains($t)) { $score += 2 }
-            if ($lpurp.Contains($t)) { $score += 1 }
+            $ts = Get-Stem $t
+
+            foreach ($nw in $nameWords) {
+                if ((Get-Stem $nw) -eq $ts) { $score += 4; break }
+            }
+            foreach ($tw in $trigWords) {
+                if ((Get-Stem $tw) -eq $ts -or $tw.Contains($ts)) { $score += 3; break }
+            }
+            if ($lpurp -match "\b$([regex]::Escape($ts))") { $score += 1 }
         }
-        if ($score -ge 3) {
+
+        # 5, not 3: a purpose-only brush is no longer enough. A hit must land on
+        # the name or the trigger list.
+        if ($score -ge 5) {
             $scored.Add(@{ Score = $score; Kind = $f[0]; Name = $f[1]; Path = $f[2]; Purpose = $f[7] })
         }
     }

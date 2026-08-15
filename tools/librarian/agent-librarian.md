@@ -9,6 +9,7 @@ description: >-
   auto-trigger. Use BEFORE building a new skill, adding a tool or an MCP server,
   or starting work in a repo not touched this session.
 tools: Read, Glob, Grep
+disallowedTools: Write, Edit, NotebookEdit, Bash, Agent
 model: haiku
 memory: user
 effort: low

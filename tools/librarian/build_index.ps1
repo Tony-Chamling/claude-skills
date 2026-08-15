@@ -21,13 +21,34 @@ if (-not (Test-Path $IndexDir)) { New-Item -ItemType Directory -Path $IndexDir -
 $tsv = Join-Path $IndexDir 'library.tsv'
 $log = Join-Path $IndexDir 'build.log'
 
+# Bump whenever the card FORMAT or the tokenizer changes. Reuse is keyed on
+# source mtime, so a tokenizer change is invisible to it -- no source file
+# changed, yet every stored `triggers` field is now stale. Without this guard
+# the index silently keeps cards built by the old rules forever.
+#   1 -> initial
+#   2 -> 3-char tokens (acronyms: OCR/GST/PAN/PDF), stemming, wider stopwords
+$SchemaVersion = 2
+
 # --- load previous index, keyed by path ---
 $prev = @{}
 if (Test-Path $tsv) {
-    foreach ($line in [System.IO.File]::ReadAllLines($tsv)) {
-        if ($line.StartsWith('##')) { continue }
-        $f = $line -split "`t"
-        if ($f.Count -eq 9) { $prev[$f[2]] = @{ Line = $line; MTime = $f[4] } }
+    $prevLines = [System.IO.File]::ReadAllLines($tsv)
+    $prevSchema = 0
+    foreach ($line in $prevLines) {
+        if ($line.StartsWith('##SCHEMA')) {
+            $parts = $line -split "`t"
+            if ($parts.Count -ge 2) { $prevSchema = [int]$parts[1] }
+            break
+        }
+    }
+    if ($prevSchema -eq $SchemaVersion) {
+        foreach ($line in $prevLines) {
+            if ($line.StartsWith('##')) { continue }
+            $f = $line -split "`t"
+            if ($f.Count -eq 9) { $prev[$f[2]] = @{ Line = $line; MTime = $f[4] } }
+        }
+    } else {
+        Write-Host "librarian: schema $prevSchema -> $SchemaVersion, full rebuild"
     }
 }
 
@@ -159,6 +180,7 @@ $derived = Get-DerivedFacts $records
 # --- atomic write, no BOM ---
 $all = New-Object System.Collections.Generic.List[string]
 $all.AddRange($records)
+$all.Add("##SCHEMA`t$SchemaVersion")
 if ($derived.Count -gt 0) { $all.AddRange([string[]]$derived) }
 
 $tmp = "$tsv.tmp"
