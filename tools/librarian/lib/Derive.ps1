@@ -38,12 +38,14 @@ if ($script:NoDescSeed.Count -eq 0) {
 # false orphans. Memoized: tests call Get-DerivedFacts repeatedly.
 $script:LibraryFilenames = $null
 function Get-LibraryFilenames {
+    param($RecordPaths)
+
     if ($null -ne $script:LibraryFilenames) { return $script:LibraryFilenames }
 
     $set = @{}
     $h = $env:USERPROFILE
     $roots = @("$h\.claude\skills", "$h\.claude\projects\C--Users-MIS-Lakshman\memory",
-               'D:\Knowledge-Vault', 'D:\Claude-Migration')
+               'D:\Knowledge-Vault')
     foreach ($d in (Get-ChildItem $h -Directory -Force -ErrorAction SilentlyContinue)) {
         if ($d.Name -eq 'OpenMontage' -or $d.Name -eq 'AppData') { continue }
         if (Test-Path (Join-Path $d.FullName '.git')) { $roots += $d.FullName }
@@ -52,6 +54,65 @@ function Get-LibraryFilenames {
         if (-not (Test-Path $r)) { continue }
         foreach ($f in (Get-ChildItem $r -Recurse -File -Filter '*.md' -ErrorAction SilentlyContinue)) {
             if ($f.FullName -match '\\(\.git|\.obsidian|node_modules|_backups|OpenMontage)\\') { continue }
+            $set[$f.Name.ToLowerInvariant()] = $true
+        }
+    }
+
+    # OpenMontage is excluded from RECORDS (10,828 files / 489 MB, someone
+    # else's clone) but its root docs are referenced by Tony's memories --
+    # 'openmontage-app -> AGENT_GUIDE.md' was reported a dead link while the
+    # file sat in the repo root. Names only, no records.
+    #
+    # DEPTH 0, NOT 2. Descending even two levels into 489 MB pushed the warm
+    # build from 1.5s to 3.6s and broke the under-3s test. An earlier "depth 2
+    # costs 26ms" measurement was taken on a warm filesystem cache immediately
+    # after a full recursive walk -- it was wrong. Every doc any memory points
+    # at lives at the repo root; do not deepen this without re-measuring cold.
+    foreach ($f in (Get-ChildItem "$h\OpenMontage" -Depth 0 -File -Filter '*.md' -ErrorAction SilentlyContinue)) {
+        $set[$f.Name.ToLowerInvariant()] = $true
+    }
+
+    # D:\Claude-Migration is the backup stage and holds ANOTHER full OpenMontage
+    # copy: 1,414 .md files, 1,178ms of a 1,574ms walk, all of it discarded by
+    # the filter above. Depth 3 costs 15ms and still resolves the migration
+    # kit's own README-NEW-LAPTOP.md.
+    #
+    # It deliberately no longer reaches the deep app copies under stage\apps\.
+    # A spec that survives ONLY in a backup is not present in the live library,
+    # and reporting the memory that points at it as an orphan is correct --
+    # feel-store's design docs are gone from the working repo, and that is worth
+    # being told.
+    foreach ($f in (Get-ChildItem 'D:\Claude-Migration' -Depth 3 -File -Filter '*.md' -ErrorAction SilentlyContinue)) {
+        $set[$f.Name.ToLowerInvariant()] = $true
+    }
+
+    # Every directory the library already has a record in. Walking only
+    # .git-bearing folders missed Tony's NON-GIT ones -- 'dept-overview-project
+    # -> SETUP.md' was reported dead while the file sat in dept-overview\, a
+    # folder with a HANDOFF record but no .git. These dirs are already known and
+    # small, so depth 1 is cheap; a blanket depth-2 sweep of every top-level
+    # folder cost 917ms for the same answer.
+    # GUARD: a record path that does not exist makes Split-Path -Parent return
+    # its container, and for a path like 'C:\Users\<user>\demo' that container is
+    # the PROFILE ROOT. Walking it descends into AppData and never returns --
+    # test_derive hung for minutes on exactly this. Production only escaped
+    # because no real record's parent is the home root today; one CLAUDE.md
+    # dropped at the profile root would freeze every SessionStart.
+    $homeRoot = $h.TrimEnd('\')
+    $seenDirs = @{}
+    foreach ($p in $RecordPaths) {
+        if (-not $p) { continue }
+        $d = if (Test-Path $p -PathType Container) { $p } else { Split-Path -Parent $p }
+        if (-not $d) { continue }
+        $dn = $d.TrimEnd('\')
+        if ($dn.Length -le 3) { continue }                    # drive root
+        if ($dn -eq $homeRoot) { continue }                   # whole profile
+        if ($dn -match '\\AppData(\\|$)') { continue }
+        if (-not (Test-Path $dn -PathType Container)) { continue }
+        $seenDirs[$dn] = $true
+    }
+    foreach ($d in $seenDirs.Keys) {
+        foreach ($f in (Get-ChildItem $d -Depth 1 -File -Filter '*.md' -ErrorAction SilentlyContinue)) {
             $set[$f.Name.ToLowerInvariant()] = $true
         }
     }
@@ -134,7 +195,7 @@ function Get-DerivedFacts {
     $names = @{}
     foreach ($p in $parsed) { $names[$p.Name.ToLowerInvariant()] = $true }
 
-    $seenFiles = Get-LibraryFilenames
+    $seenFiles = Get-LibraryFilenames @($parsed | ForEach-Object { $_.Path })
 
     # Kinds whose dead links Tony cannot act on:
     #   vault - Obsidian note-to-note links (Home.md, Tasks.md, daily notes).

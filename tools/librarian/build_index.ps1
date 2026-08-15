@@ -31,7 +31,10 @@ $log = Join-Path $IndexDir 'build.log'
 #   4 -> orphan resolution fixed (repo base dir, library-wide basename lookup,
 #        prose rejected in Get-BodyLinks); forward wikilinks split to ##TODOLINK
 #   5 -> third-party skills dropped entirely; library is Tony's own work only
-$SchemaVersion = 5
+#   6 -> tokenizer: 'plan'/'today'/'tomorrow'/'yesterday' added to stopwords.
+#        MUST bump -- reuse is keyed on source mtime and no source file changes
+#        when the stopword list does, so reused cards would keep stale triggers.
+$SchemaVersion = 6
 
 # --- load previous index, keyed by path ---
 $prev = @{}

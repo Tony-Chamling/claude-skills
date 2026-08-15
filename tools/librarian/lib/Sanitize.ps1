@@ -12,6 +12,10 @@ $script:Stopwords = @(
     # Query filler. Without these, "do I already have something that does X"
     # scores on 'already'/'something'/'does' and buries the one word that matters.
     'already','something','anything','someone','thing','things','does','did','doing','done',
+    # 'plan' is a common English word that also appears in subscription-tier
+    # memories. "what are the plans for today" scored on it and surfaced Figma's
+    # pricing. Stem-matched, so 'plans'/'planning' are covered by this entry.
+    'plan','today','tomorrow','yesterday',
     'know','tell','show','find','look','looking','give','want','need','help','get','got',
     'there','here','which','where','whose','whom','how','why','who','any','all','one','two',
     'new','old','good','bad','best','well','see','say','said','let','lets','put','set',
