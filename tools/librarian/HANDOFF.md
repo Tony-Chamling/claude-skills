@@ -67,13 +67,17 @@ PowerShell 5.1 only — `pwsh` is not installed on this machine.
 |---|---|
 | Records | 198 — Tony's own work only |
 | Index size | 63.7 KB (~16k tokens) |
-| Cold build | 7.4s |
-| Warm build | 1.7s |
+| Cold build | ~7.4s |
+| Warm build | **894ms** |
 | Router emission | ≤600 chars, hard cap |
+| Router precision | **9/10** on 10 real prompts, 0 false fires |
 | Tests | 9 files, 117 assertions, all green |
 | Acceptance | 15/15 |
-| Schema version | 5 |
-| Derived facts | 35 (was 105 before the orphan fix) |
+| Schema version | **6** |
+| Derived facts | 34 (was 105 before the orphan fix) |
+
+Live facts: STALE 4 · COLLIDE 0 · ORPHAN 4 · NODESC 19 · SEEDAGE 1 · TODOLINK 5.
+Written up at https://claude.ai/code/artifact/cefd589b-5ad6-4fda-86bf-1d4595507c2f
 
 Composition: 73 memory · 62 vault · 31 skill · 15 repo · 9 handoff · 8 claudemd.
 
@@ -104,7 +108,7 @@ matters. On failure it stays read-only — no partial unlock.
    reuse is keyed on source mtime, and no source file changes when the tokenizer
    does. `build_index.ps1` carries `$SchemaVersion`; **bump it** on any card
    format or tokenizer change and the next build discards the old index.
-   Currently **5**.
+   Currently **6**.
 3. **~~Plugin caches keep every version side by side.~~ MOOT since schema 5** —
    plugins are no longer indexed. Kept because it is the trap to re-solve if
    they ever are: superpowers 6.1.1, 6.2.0 and 6.3.0 were all on disk with only
@@ -127,7 +131,23 @@ matters. On failure it stays read-only — no partial unlock.
 8. **The test harness must fail loudly.** `assert.ps1` sets
    `$ErrorActionPreference = 'Stop'` and every test file ends with
    `Exit-Tests -MinAssertions <n>`. Without both, a suite reports `All 2 passed`
-   / exit 0 over code that does not exist. This actually happened.
+   / exit 0 over code that does not exist. This actually happened — and it paid
+   off again on 2026-08-15, when `test_derive` exited 1 having printed **zero**
+   assertions. Only `-MinAssertions` made that read as failure instead of noise.
+
+9. **Never `Split-Path -Parent` a record path without guarding the result.**
+   A path that does not exist returns its container, and for
+   `C:\Users\<user>\demo` that container is the **profile root**. Walking it
+   descends into AppData and never returns. `Get-LibraryFilenames` now skips
+   drive roots, the profile root, `AppData`, and anything non-existent.
+   Production never hit this — only synthetic test data did — but one
+   `CLAUDE.md` dropped at the profile root would freeze every SessionStart.
+
+10. **Benchmark on a cold cache or don't benchmark.** "Depth 2 into OpenMontage
+    costs 26ms" was measured immediately after a full recursive walk of the same
+    tree. Cold it pushed the warm build 1.5s -> 3.6s and broke the under-3s
+    test. The OpenMontage walk is now **depth 0** and `D:\Claude-Migration` is
+    **depth 3**; deepening either requires a fresh cold measurement.
 
 ## Scope: Tony's own work only (schema 5, 2026-08-15)
 
@@ -161,12 +181,12 @@ no longer exists.
 - **0 collisions.** Both that ever existed were plugin-internal and vanished
   when third-party skills stopped being indexed. None of Tony's own 31 skills
   collide with each other.
-- **5 orphans** (was 80 — see "The orphan detector was 96% noise" below):
-  `mattpocock-skills-evaluated -> MISSION.md`, `office-organiser-skill ->
-  organiser-HANDOFF.md`, `openmontage-app -> AGENT_GUIDE.md`, `vksg-hr-suite ->
-  2026-07-22-attendance-qr-punch-design.md`, `market-news/HANDOFF ->
-  market-news-YYYYMMDD.md`. Only the middle two are Tony's and actionable; the
-  last is a filename template, not a file.
+- **4 orphans** (was 80 — see "The orphan detector was 96% noise" below):
+  `mattpocock-skills-evaluated -> MISSION.md` (external repo),
+  `office-organiser-skill -> organiser-HANDOFF.md` (**Tony's, actionable**),
+  `vksg-hr-suite -> 2026-07-22-attendance-qr-punch-design.md` (**Tony's,
+  actionable**), `market-news/HANDOFF -> market-news-YYYYMMDD.md` (a filename
+  template, not a file). All four independently verified absent on disk.
 - **5 TODOLINKs** — forward wikilinks to memories not yet written:
   `token-saver-state` (x2), `token-saver-skill` (x2), `market-news-daily-report`.
   Two memories each want `token-saver-state`; worth writing.
@@ -256,6 +276,52 @@ Both were estimates made before any code existed; the reasoning is written into
 the spec rather than silently adjusted.
 
 - **Index size 60 KB → 95 KB.** The 60 assumed 180 chars/card; real cards
-  average ~350. Actual 79.6 KB.
-- **Record floor 250 → 220.** The 250 counted the raw corpus; 32 records were
-  correctly excluded as junk. Actual 224.
+  average ~350. Actual 63.7 KB after third-party skills were dropped.
+- **Record floor 250 → 220 → 180.** The 250 counted the raw corpus; 32 records
+  were correctly excluded as junk. The 220 then went stale the moment plugins
+  stopped being indexed and **failed a green test**. It is now 180 and framed as
+  a floor — it guards against the indexer walking nothing, not an exact count.
+  Three separate times today a hardcoded number in a test went stale while
+  passing. Assert the shape, not the figure.
+
+---
+
+## Next session — start here
+
+Everything below is open. Nothing is half-finished; the tool is green and pushed.
+
+**Do this first, before adding anything:**
+
+1. **Measure it.** The design said step 0 was a baseline and it was never done.
+   Take 10 questions Tony actually asked this month, answer each cold and count
+   tokens, then answer each via `@"librarian (agent)"` and count again. Until
+   that exists, the token saving is argued, not demonstrated — and this machine
+   has a 4-for-4 record of token tools that did not survive measurement.
+2. **Use the agent for a week.** It is fully built and tested and there is no
+   evidence it has ever been invoked on a real question. A tested tool nobody
+   calls is a hypothesis.
+
+**Then, in rough order of value:**
+
+- `##STALE` fires on automated publish commits — `market-tracker` will look
+  permanently out of date because it auto-publishes data. Same noise shape as
+  the orphan bug. Fix: ignore commits whose message matches a publish pattern,
+  or diff against the last commit touching a non-data path.
+- Correct the `skill-description-slots` memory. It says ~10; measured twice on
+  2026-08-15 as 21-of-29 then 11-of-31. The correction should say the number is
+  **session-dependent**, not pick a new figure. Memory files are **not** under
+  git — ask before editing.
+- Write `token-saver-state` (wanted by two memories) and `token-saver-skill`
+  (wanted by two more).
+- Fix the two real orphans: `organiser-HANDOFF.md`, and the vksg-hr-suite
+  attendance design spec.
+- `wait-what` is a real skill on disk that appeared in **neither** the described
+  nor the name-only session listing. Unexplained.
+
+**Highest consequence, unrelated to the librarian:** three HANDOFF files sit in
+folders with no git — `daily-accounting-checklist`, `dept-overview`,
+`feel-store\mockup-gen`. No backup, no undo, every edit permanent.
+
+**Do not build Phase 2 (HANDOFF-write) until 1 and 2 above are done.** It is the
+most dangerous capability in the design and must not be unlocked by a tool whose
+read-side value is still unmeasured. The gate in spec §8 stands.
