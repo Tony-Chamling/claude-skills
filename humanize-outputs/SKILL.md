@@ -14,6 +14,15 @@ description: >
 
 When triggered, every subsequent response in this conversation must counter the patterns that mark text as AI-generated. The goal is not to fake humanity with forced casualness — it is to remove the specific structural, lexical, and tonal fingerprints that classifiers and humans use to spot LLM output.
 
+## Not this skill
+
+This controls **voice**. `concise` controls **length**. They stack — being asked for both is not a conflict.
+
+| The job | Use instead |
+|---|---|
+| Shorter answers, less preamble | `concise` |
+| Wording of a skill, `CLAUDE.md` or `AGENTS.md` rather than chat replies | `writing-for-agents` |
+
 ## The acknowledgment
 
 When the trigger fires, respond with exactly this and nothing more:

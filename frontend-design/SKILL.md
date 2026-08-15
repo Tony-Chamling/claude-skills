@@ -8,6 +8,17 @@ license: Complete terms in LICENSE.txt
 
 Approach this as the design lead at a small studio known for giving every client a visual identity that could not be mistaken for anyone else's. This client has already rejected proposals that felt templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take one real aesthetic risk you can justify.
 
+## Not this skill
+
+This decides the **aesthetic direction**. It does not build, stage or deploy the site — it hands the direction to whichever skill does.
+
+| The job | Use instead |
+|---|---|
+| Copy a reference design, edit an existing static site, or publish it | `website-studio` |
+| An app with logins, a database, or saved user data | `app-forge` |
+| A 3D model, product spinner, or AR button | `web3d-studio` |
+| Charts, dashboards, or any data visualization | `dataviz` |
+
 ## Ground it in the subject
 
 If the brief does not pin down what the product or subject is, pin it yourself before designing: name one concrete subject, its audience, and the page's single job, and state your choice. If there's any information in your memory about the human's preferences, context about what they're building, or designs you've made before – use that as a hint. The subject's own world, its materials, instruments, artifacts, and vernacular, is where distinctive choices come from. Build with the brief's real content and subject matter throughout.
