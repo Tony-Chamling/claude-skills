@@ -547,10 +547,10 @@ Before clicking **Add Step**, run through this checklist with the user:
 
 ## What This Skill Is NOT
 
-- **Not for building FMS via API**: if user has Web App URL + API key and wants programmatic build, use `fms-builder` instead
-- **Not for editing an existing FMS**: if user wants to change/remove/add a step in a sheet that already has data, the wizards still work but you also need to read `fms-knowledge/04-building/` for cell-reference editing patterns
-- **Not for Split FMS** (multi-level parent/child sheets): the v2 wizards don't yet build Split FMS. Use `fms-builder` with `createSplitFMS` action.
-- **Not for Checklists**: the v2 wizards don't build the Checklist sheet system. That's a separate manual setup — see `fms-knowledge/05-advanced/07-checklists.md` if installed.
+- **Not for building FMS via API**: the programmatic path (Web App URL + API key) is not covered here. There is **no `fms-builder` skill on this machine** — say so plainly rather than improvising one.
+- **Not for editing an existing FMS**: the wizards still work for changing/removing/adding a step in a sheet that already has data. The cell-reference editing patterns lived in an `fms-knowledge/` tree that was **never installed here** — work from the sheet in front of you instead.
+- **Not for Split FMS** (multi-level parent/child sheets): the v2 wizards don't build it, and the `createSplitFMS` action needs the API path that isn't available here.
+- **Not for Checklists**: the v2 wizards don't build the Checklist sheet system — separate manual setup, and its reference is not bundled. For a recurring-task checklist in Sheets, use `google-sheets-ops-tracker`.
 
 ## A Note on Tone
 
