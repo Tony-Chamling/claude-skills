@@ -450,6 +450,28 @@ learning engine across 7 stages, `app-forge` v3 is self-correcting. Study both
 and extract the framework — do not invent a third pattern. (Standing rule: repos
 and skills are STUDY material.)
 
+**Two fixes borrowed from `market-tracker`, which solved this first (2026-08-15).**
+Not yet built — Tony has not green-lit them. Both come from reading that repo's
+HANDOFF, and both are better than anything designed here:
+
+- **Enforce, do not instruct.** The agent was told in bold "Grep it. Do not Read
+  it." and called `Read` anyway, costing 29.5k. market-tracker's own
+  `.claude\settings.json` carries **a PreToolUse hook that blocks whole-file
+  reads over 500 lines (bounded reads pass)**. A hook scoped to the index path
+  makes grep the only door — and the "is Haiku too weak to follow a negative
+  instruction" question disappears, because obedience stops being optional.
+  Scope it to `library.tsv` only; a global read-blocker would break other work.
+- **Give the index a front page.** `HANDOFF.md` is 300 lines with a grep index
+  pointing into a 1,560-line archive nobody opens whole — worth ~19K tokens a
+  session by his own note. `library.tsv` has no equivalent, so the cheapest
+  possible first read IS the whole 64 KB. A few-hundred-byte front page (kinds,
+  counts, derived facts, what to grep for) would give the agent something small
+  to read first.
+
+**Also settled by that repo, do not re-litigate here:** deterministic scripts in
+any pipeline, model judgment only at the edge. Its stated invariant is *"the
+build must prove its own output"*, and an agent cannot prove its output.
+
 **Still open, in order of value:**
 
 1. **Six repos have no description anywhere on disk** — `autopilot-animation`,
