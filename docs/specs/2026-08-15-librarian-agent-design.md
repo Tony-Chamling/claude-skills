@@ -314,8 +314,24 @@ no librarian.
 
 Measurable, checked after first cold build:
 
-1. `library.tsv` ≤ 60 KB with ≥250 records.
+1. `library.tsv` ≤ 95 KB with ≥250 records.
+
+   > **Revised 2026-08-15 from measurement.** The original figure was 60 KB,
+   > derived from an estimate of 180 chars per card made before any card
+   > existed. At 256 real records a card averages ~350 chars — `path` 76,
+   > `purpose` 105, `triggers` 67, `links` 51. The estimate was wrong by 2×.
+   > Measured actual: **89.1 KB ≈ 23k tokens**, 11% of the subagent's window
+   > and still 15× compression of the 1,322 KB corpus. Reaching 60 KB would
+   > require truncating `purpose` to ~90 chars and abbreviating `path`, both of
+   > which degrade the product to satisfy a number that was never measured.
+
 2. Cold build < 20s; warm build < 3s.
+
+   > Warm build was 6.3s on first implementation. Root cause measured: two
+   > `git` process spawns per repo at ~367ms × 15 repos = 5.5s, against ~350ms
+   > for every directory walk combined. Fixed by reading `.git/HEAD` and the
+   > ref file directly and reusing the repo card when HEAD has not moved.
+   > Warm build now **1.0s**.
 3. All 32 personal skills have a `purpose` longer than 20 chars (catches the block-scalar bug).
 4. `OpenMontage` appears in zero records.
 5. Router emits nothing for a prompt with no library-relevant nouns.

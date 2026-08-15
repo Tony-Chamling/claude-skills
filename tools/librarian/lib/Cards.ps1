@@ -1,0 +1,199 @@
+# Builds one TSV index record ("card") per knowledge unit.
+#
+# Record schema (9 tab-separated fields):
+#   kind  name  path  kb  mtime  sha8  triggers  purpose  links
+#
+# Requires Frontmatter.ps1 and Sanitize.ps1 to be dot-sourced first.
+
+function Get-Sha8 {
+    param([string]$Path)
+
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [System.IO.File]::ReadAllBytes($Path)
+        $hash = $sha.ComputeHash($bytes)
+        return ([System.BitConverter]::ToString($hash) -replace '-', '').ToLowerInvariant().Substring(0, 8)
+    } finally {
+        $sha.Dispose()
+    }
+}
+
+function Get-BodyLinks {
+    param([string]$Text, [int]$Max = 10)
+
+    $out = New-Object System.Collections.Generic.List[string]
+    if ([string]::IsNullOrEmpty($Text)) { return $out.ToArray() }
+
+    foreach ($m in [regex]::Matches($Text, '\[\[([^\]\|]+)')) {
+        if ($out.Count -ge $Max) { break }
+        $v = $m.Groups[1].Value.Trim()
+        if ($v -and -not $out.Contains($v)) { $out.Add($v) }
+    }
+    foreach ($m in [regex]::Matches($Text, '(?<![\w/\\])([\w\-\.]+(?:[/\\][\w\-\.]+)*\.md)')) {
+        if ($out.Count -ge $Max) { break }
+        $v = $m.Groups[1].Value.Trim()
+        if ($v -and -not $out.Contains($v)) { $out.Add($v) }
+    }
+    return $out.ToArray()
+}
+
+function Get-FirstProse {
+    param([string]$Text, [int]$MaxLen = 140)
+
+    if ([string]::IsNullOrEmpty($Text)) { return '-' }
+
+    $inFrontmatter = $false
+    $seenFirstFence = $false
+    foreach ($line in ($Text -split "\r?\n")) {
+        $t = $line.Trim()
+        if ($t -eq '---') {
+            if (-not $seenFirstFence) { $seenFirstFence = $true; $inFrontmatter = $true; continue }
+            if ($inFrontmatter) { $inFrontmatter = $false; continue }
+            continue
+        }
+        if ($inFrontmatter) { continue }
+        if ($t -eq '') { continue }
+        if ($t.StartsWith('#')) { continue }
+        if ($t.StartsWith('>')) { continue }
+        return (ConvertTo-Field $t $MaxLen)
+    }
+    return '-'
+}
+
+function New-Card {
+    param([string]$Kind, [System.IO.FileInfo]$File)
+
+    $text = [System.IO.File]::ReadAllText($File.FullName)
+    $fm   = Get-Frontmatter $text
+
+    # --- name ---
+    $name = $null
+    if ($fm.ContainsKey('name') -and $fm['name']) { $name = $fm['name'] }
+    if (-not $name) {
+        if ($File.Name -eq 'SKILL.md') { $name = $File.Directory.Name }
+        elseif ($File.Name -eq 'HANDOFF.md' -or $File.Name -eq 'CLAUDE.md') { $name = "$($File.Directory.Name)/$($File.BaseName)" }
+        else { $name = $File.BaseName }
+    }
+
+    # --- purpose ---
+    if ($fm.ContainsKey('description') -and $fm['description']) {
+        $purpose = ConvertTo-Field $fm['description'] 140
+    } else {
+        $purpose = Get-FirstProse $text 140
+    }
+
+    # --- triggers ---
+    if ($Kind -eq 'handoff' -or $Kind -eq 'claudemd') {
+        $heads = (([regex]::Matches($text, '(?m)^##\s+(.+)$') | Select-Object -First 8 | ForEach-Object { $_.Groups[1].Value }) -join ' ')
+        $triggerSrc = "$name $heads"
+    } else {
+        $triggerSrc = "$name $purpose"
+    }
+
+    $fields = @(
+        $Kind
+        (ConvertTo-Field $name 60)
+        (ConvertTo-Field $File.FullName 260)
+        ([math]::Round($File.Length / 1KB, 1)).ToString()
+        $File.LastWriteTime.ToString('yyyy-MM-dd')
+        (Get-Sha8 $File.FullName)
+        (ConvertTo-Field ((Get-Tokens $triggerSrc 8) -join '|') 140)
+        $purpose
+        (ConvertTo-Field ((Get-BodyLinks $text 4) -join '|') 140)
+    )
+    return ($fields -join "`t")
+}
+
+# Repos that must never enter the index.
+# OpenMontage is a clone of calesthio/OpenMontage: 10,828 files / 489 MB,
+# 95% of every file across all repos, and it must never be pushed to.
+$script:ExcludedRepos = @('OpenMontage')
+
+# Returns the first 8 chars of the repo's HEAD commit sha by reading files
+# directly. Two `git` process spawns cost ~367ms per repo (measured); two file
+# reads cost under a millisecond. This is what makes warm rebuilds cheap.
+function Get-RepoHeadSha {
+    param([string]$RepoPath)
+
+    try {
+        $gitDir = Join-Path $RepoPath '.git'
+        if (-not (Test-Path $gitDir)) { return '00000000' }
+
+        $headFile = Join-Path $gitDir 'HEAD'
+        if (-not (Test-Path $headFile)) { return '00000000' }
+        $head = ([System.IO.File]::ReadAllText($headFile)).Trim()
+
+        # Detached HEAD: the file holds the sha directly.
+        if ($head -match '^[0-9a-f]{40}$') { return $head.Substring(0, 8) }
+
+        if ($head -match '^ref:\s*(.+)$') {
+            $refName = $Matches[1].Trim()
+            $refPath = Join-Path $gitDir ($refName -replace '/', '\')
+            if (Test-Path $refPath) {
+                $sha = ([System.IO.File]::ReadAllText($refPath)).Trim()
+                if ($sha.Length -ge 8) { return $sha.Substring(0, 8) }
+            }
+            # Loose ref absent: the ref is packed.
+            $packed = Join-Path $gitDir 'packed-refs'
+            if (Test-Path $packed) {
+                $escaped = [regex]::Escape($refName)
+                foreach ($l in [System.IO.File]::ReadAllLines($packed)) {
+                    if ($l -match "^([0-9a-f]{40})\s+$escaped`$") { return $Matches[1].Substring(0, 8) }
+                }
+            }
+        }
+        return '00000000'
+    } catch {
+        return '00000000'
+    }
+}
+
+function New-RepoCard {
+    param([System.IO.DirectoryInfo]$Dir)
+
+    if ($script:ExcludedRepos -contains $Dir.Name) { return $null }
+
+    # Native exe stderr must not become a terminating error here.
+    $prevEA = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $remote = $null
+    $last = $null
+    Push-Location $Dir.FullName
+    try {
+        try { $remote = (& git config --get remote.origin.url | Select-Object -First 1) } catch { $remote = $null }
+        try { $last   = (& git log -1 --format=%cd --date=short | Select-Object -First 1) } catch { $last = $null }
+    } finally {
+        Pop-Location
+        $ErrorActionPreference = $prevEA
+    }
+
+    if ([string]::IsNullOrWhiteSpace($remote)) { $remote = 'NO-REMOTE' }
+    if ([string]::IsNullOrWhiteSpace($last))   { $last = '1970-01-01' }
+
+    $topDirs = ((Get-ChildItem $Dir.FullName -Directory -ErrorAction SilentlyContinue |
+                 Where-Object { $_.Name -notmatch '^\.git$|^node_modules$' } |
+                 Select-Object -First 8 -ExpandProperty Name) -join ' ')
+
+    $purpose = '-'
+    $readme = Get-ChildItem $Dir.FullName -File -Filter 'README*' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($readme) { $purpose = Get-FirstProse ([System.IO.File]::ReadAllText($readme.FullName)) 140 }
+
+    $links = New-Object System.Collections.Generic.List[string]
+    $links.Add($remote)
+    foreach ($n in @('HANDOFF.md', 'CLAUDE.md', 'README.md', 'index.html', 'package.json', 'Code.gs')) {
+        if (Test-Path (Join-Path $Dir.FullName $n)) { $links.Add($n) }
+    }
+
+    $fields = @(
+        'repo'
+        (ConvertTo-Field $Dir.Name 60)
+        (ConvertTo-Field $Dir.FullName 260)
+        '0'
+        $last                                   # last COMMIT date -- what ##STALE compares against
+        (Get-RepoHeadSha $Dir.FullName)         # HEAD sha -- drives repo-card reuse on warm builds
+        (ConvertTo-Field ((Get-Tokens "$($Dir.Name) $topDirs $purpose" 8) -join '|') 140)
+        $purpose
+        (ConvertTo-Field ($links -join '|') 160)
+    )
+    return ($fields -join "`t")
+}
