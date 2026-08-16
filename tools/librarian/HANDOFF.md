@@ -132,13 +132,22 @@ byte. Consequences:
    the same session the agent was paid 22.8k to answer it. **Spawn the agent
    only for questions the router cannot answer.**
 
-This sharpens gotcha 6: the router's cheapness is not a nice property, it is the
-whole economic case for the project.
+This sharpens gotcha 6. **Revised 2026-08-16** — the original line here read *"the
+router's cheapness is not a nice property, it is the whole economic case for the
+project."* Half of that survived measurement:
 
-**Two hooks are live in `settings.json`:**
+- **Cheap: confirmed.** ~65 tok/prompt, ~2,500 across the entire 39-turn trial,
+  against 29.5k for one agent spawn. The comparison above still holds.
+- **"Whole economic case": wrong.** Cheapness is necessary, not sufficient. At 4%
+  precision the router was buying noise at a good price, and its real cost was
+  never tokens — it was pointing at the wrong shelf. Cost and value are separate
+  arguments; the original sentence collapsed them.
+
+**One hook is live in `settings.json`** (was two until 2026-08-16):
 - `SessionStart` → `build_index.ps1` (rebuilds incrementally, ~0.9s)
-- `UserPromptSubmit` → `route.ps1` (injects ≤600 chars of pointers, or nothing,
-  and appends one line to `router_log.tsv` either way — see Phase 3)
+- ~~`UserPromptSubmit` → `route.ps1`~~ — **REMOVED**, failed UAT. It injected ≤600
+  chars of pointers and appended a line to `router_log.tsv` either way. See "Router
+  DISABLED 2026-08-16" at the foot of this file for the exact JSON to restore it.
 
 The token-saver `SessionStart` hook was preserved alongside, not replaced.
 
@@ -178,9 +187,13 @@ matters. On failure it stays read-only — no partial unlock.
    plus 4 false orphans.
 5. **`OpenMontage` is hard-excluded** — 10,828 files / 489 MB, someone else's
    clone (`calesthio/OpenMontage`), never to be pushed to.
-6. **Never widen the 600-char router cap.** It fires on every prompt; injecting
-   the 80 KB catalogue there would cost more than the problem it solves. Tune
-   the score threshold (currently 5) instead.
+6. **Never widen the 600-char router cap.** When live it fired on *every* prompt;
+   injecting the 80 KB catalogue there would cost more than the problem it solves.
+   **The advice to "tune the score threshold instead" is dead** — measured
+   2026-08-16, thresholds 3 through 8 all return ~4% precision and 9 returns 0%,
+   because a single query word scores 7–8 and false fires sit in the same band as
+   true ones. The lever is distinct-token coverage, not magnitude. (Router is
+   currently OFF — see the foot of this file.)
 7. **PS 5.1 traps hit during the build:** `R` is a built-in alias for
    `Invoke-History` (don't name a helper `R`); `[datetime]::TryParse` can't
    resolve its overload against an untyped `$null` `[ref]`;
