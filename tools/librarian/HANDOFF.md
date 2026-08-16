@@ -67,25 +67,53 @@ PowerShell 5.1 only — `pwsh` is not installed on this machine.
 
 ## Current state
 
-**Working, measured 2026-08-15:**
+**Working, measured 2026-08-16:**
 
 | | |
 |---|---|
-| Records | 198 — Tony's own work only |
-| Index size | 63.7 KB (~16k tokens) |
+| Agent model | **`sonnet`, `effort: medium`** (was `haiku`/`low` until 2026-08-16) |
+| Records | 199 — Tony's own work only |
+| Index size | 69 KB |
 | Cold build | ~7.4s |
-| Warm build | **894ms** |
+| Warm build | **1363ms** (2026-08-16 SessionStart) |
 | Router emission | ≤600 chars, hard cap |
 | Router precision | **9/10** hand-scored on 10 prompts — being replaced by `score.ps1` |
 | Tests | 11 files, 163 assertions, all green |
 | Acceptance | 15/15 |
 | Schema version | **10** |
-| Derived facts | 34 (was 105 before the orphan fix) |
+| Derived facts | 32 |
 
-Live facts: STALE 4 · COLLIDE 0 · ORPHAN 4 · NODESC 19 · SEEDAGE 1 · TODOLINK 5.
+Live facts 2026-08-16: STALE **3** · COLLIDE 0 · ORPHAN 4 · NODESC 19 · SEEDAGE 1 · TODOLINK 5.
 Written up at https://claude.ai/code/artifact/cefd589b-5ad6-4fda-86bf-1d4595507c2f
 
 Composition: 73 memory · 62 vault · 31 skill · 15 repo · 9 handoff · 8 claudemd.
+
+### What a spawn actually costs — measured 2026-08-16, do not re-tune blind
+
+One invocation = **22,829 tokens**. Breakdown from the subagent transcript:
+
+| slice | tokens | share |
+|---|---|---|
+| fixed startup context | 15,945 | 68% |
+| grep results | 6,214 | 26% |
+| output (what `effort` controls) | 1,288 | 5.5% |
+
+**~16k is the floor for ANY subagent spawn**, paid before the agent reads a
+byte. Consequences:
+
+1. **`effort` is a ~5% lever.** Tuning it up or down does not move the bill.
+   That experiment is done — don't repeat it.
+2. **Trimming the prompt is a ~2% lever.** `agent-librarian.md` went 6,929 →
+   5,395 b on 2026-08-16 (~370 tok/spawn). Everything cut was haiku-era
+   persuasion; the `##` definitions, `kind` table and scope rule are
+   load-bearing and stayed.
+3. **The only real lever is not spawning it.** `route.ps1` is PowerShell and
+   costs ~0 tokens — it answered "which skills can't auto-trigger" for free in
+   the same session the agent was paid 22.8k to answer it. **Spawn the agent
+   only for questions the router cannot answer.**
+
+This sharpens gotcha 6: the router's cheapness is not a nice property, it is the
+whole economic case for the project.
 
 **Two hooks are live in `settings.json`:**
 - `SessionStart` → `build_index.ps1` (rebuilds incrementally, ~0.9s)
@@ -314,11 +342,11 @@ the described nor the name-only listing. Not yet explained.
 - `~\.claude\CLAUDE.md` said `market-news` "has **NO remote at all**:
   local-only, unbacked". It does have one:
   `https://github.com/Tony-Chamling/market-news.git`. **Corrected 2026-08-15.**
-- Memory `skill-description-slots` says ~10 personal skills get a description
-  per session. Two measurements on 2026-08-15: **29 listed / 21 described / 8
-  name-only**, then **31 listed / 11 described / 19 name-only** in a later
-  session the same day. **Still not corrected** — and the correction should
-  record that the number is session-dependent, not a fixed count.
+- Memory `skill-description-slots` said ~10 personal skills get a description
+  per session. **CORRECTED 2026-08-16** — it now carries the table (29/21/8 on
+  08-15, 32/13/19 on 08-16), names the 11 that newly went dark, and states the
+  cause: cloud plugins compete for the same budget, so the number is
+  session-dependent, not fixed. The MEMORY.md index line was corrected too.
 
 ## Two spec numbers were revised from measurement
 
@@ -351,9 +379,20 @@ Everything below is open. Nothing is half-finished; the tool is green and pushed
    answered via `@"librarian (agent)"` and counted again. Until that exists the
    token saving is argued, not demonstrated — and this machine has a 4-for-4
    record of token tools that did not survive measurement.
-3. **Use the agent for a week.** It is fully built and tested and there is no
-   evidence it has ever been invoked on a real question. A tested tool nobody
-   calls is a hypothesis.
+3. ~~**Use the agent for a week.**~~ **First real invocation happened
+   2026-08-16** — a genuine two-part question ("anything for comparing two
+   spreadsheets?" + "which skills can't auto-trigger?"). Result, from
+   `subagents\agent-aab725d30c59fea0b.jsonl`:
+
+   | | |
+   |---|---|
+   | model | `claude-sonnet-5` (frontmatter honored) |
+   | tools | **Grep x3, Read x0** — it obeyed the grep rule |
+   | cost | 22,829 tok · 3 tool calls · 26.5s |
+   | accuracy | NODESC list matched an independent grep exactly; no false negative on the compare question |
+
+   Still owed: the 10-question cold-vs-agent comparison. One good answer is not
+   a measurement.
 
 **Then, in rough order of value:**
 
@@ -436,8 +475,10 @@ allowed to conclude.
 - **Subagent reads were invisible until this build.** They go to
   `<session-id>\subagents\agent-*.jsonl`, a sibling directory — 0 of 90
   transcripts carry an `isSidechain` line. `score.ps1` now scans that directory.
-  Untested against a real `@librarian` invocation, because there has only ever
-  been one, and it read `library.tsv` and nothing else.
+  **Re-confirmed 2026-08-16** on the second real invocation: the main session
+  `.jsonl` had 0 sidechain lines and only `claude-opus-5`; the subagent's own
+  file carried `claude-sonnet-5` x6 and its 3 Greps. Any tooling that reads the
+  main transcript to audit a subagent will silently see nothing.
 - **Attribution is windowed at 90 minutes.** Sessions span a **median of 9.8
   hours** and a maximum of 29.5 (last 10 transcripts). "Touched later in the
   same session" is a coincidence detector, not an oracle. Credit now ends at the
@@ -458,9 +499,13 @@ HANDOFF, and both are better than anything designed here:
   it." and called `Read` anyway, costing 29.5k. market-tracker's own
   `.claude\settings.json` carries **a PreToolUse hook that blocks whole-file
   reads over 500 lines (bounded reads pass)**. A hook scoped to the index path
-  makes grep the only door — and the "is Haiku too weak to follow a negative
-  instruction" question disappears, because obedience stops being optional.
-  Scope it to `library.tsv` only; a global read-blocker would break other work.
+  makes grep the only door. Scope it to `library.tsv` only; a global
+  read-blocker would break other work.
+
+  **The "is Haiku too weak to follow a negative instruction" half is answered:**
+  on `sonnet` the 2026-08-16 invocation ran Grep x3 / Read x0 unaided. The hook
+  is now belt-and-braces rather than the fix. **Still worth building** — it is
+  the only thing that holds if the model is ever downgraded again.
 - **Give the index a front page.** `HANDOFF.md` is 300 lines with a grep index
   pointing into a 1,560-line archive nobody opens whole — worth ~19K tokens a
   session by his own note. `library.tsv` has no equivalent, so the cheapest
