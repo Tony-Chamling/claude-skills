@@ -1,0 +1,6 @@
+# Everything generated in here is disposable experiment output - indexes, router
+# logs, thresholds, fixture transcripts. Track only the rule that explains the
+# folder, never the artifacts, or every experiment becomes a commit.
+*
+!.gitignore
+!README.md

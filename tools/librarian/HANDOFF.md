@@ -2,9 +2,28 @@
 
 **Assume no memory file and no prior chat. Everything needed is here.**
 
-Last updated 2026-08-15 (second pass). Built in one session, all 10 planned
-tasks complete; the NODESC seed was externalised in a follow-up session after it
-went stale within a day — see "The seed rots faster than expected" below.
+Last updated 2026-08-16. Built in one session, all 10 planned tasks complete; the
+NODESC seed was externalised in a follow-up session after it went stale within a
+day — see "The seed rots faster than expected" below.
+
+> ## 🔒 HARD RULE — all work happens in `_sandbox\` (Tony, 2026-08-16)
+>
+> *"From now everything we do with office boy will be inside sandbox."*
+>
+> **Never edit `~\.claude\settings.json`. Never re-wire a live hook to test
+> something.** Run every script with `-IndexDir` pointed at
+> `tools\librarian\_sandbox` — all three already accept it, so it costs nothing.
+> The live `~\.claude\index` is READ-ONLY to experiments: its `router_log.tsv` is
+> the evidence any change gets judged against, and a test that writes there has
+> destroyed its own baseline. This already happened once (`acceptance.ps1`).
+> Promotion to live is a separate step Tony authorises explicitly.
+>
+> Full rule, the exact commands, and the **promotion gate** — the seven numbered
+> parameters that must be proven before anything goes back to production, starting
+> with proving the oracle itself: `_sandbox\README.md`.
+>
+> **The router is currently OFF** — it did not pass UAT. See "Router DISABLED
+> 2026-08-16" at the foot of this file.
 
 ---
 
@@ -72,12 +91,13 @@ PowerShell 5.1 only — `pwsh` is not installed on this machine.
 | | |
 |---|---|
 | Agent model | **`sonnet`, `effort: medium`** (was `haiku`/`low` until 2026-08-16) |
-| Records | 199 — Tony's own work only |
+| Records | 201 — Tony's own work only (drifts as he writes; 199 on 2026-08-15) |
 | Index size | 69 KB |
 | Cold build | ~7.4s |
 | Warm build | **1363ms** (2026-08-16 SessionStart) |
 | Router emission | ≤600 chars, hard cap |
-| Router precision | **9/10** hand-scored on 10 prompts — being replaced by `score.ps1` |
+| Router | **DISABLED 2026-08-16** — see the section at the foot of this file |
+| Router precision | **4%** measured by `score.ps1` over 39 real turns. The old "9/10 hand-scored" claim was wrong: hand-scoring asked *"is this record plausibly related?"*, the oracle asks *"did Tony open it?"* |
 | Tests | 11 files, 163 assertions, all green |
 | Acceptance | 15/15 |
 | Schema version | **10** |
@@ -539,3 +559,65 @@ build must prove its own output"*, and an agent cannot prove its output.
 his memories, handoffs or CLAUDE.md files. That is Phase 2 wearing a friendlier
 name, and the failure mode — a confident tool rewriting true statements into
 false ones — is precisely what this project exists to prevent.
+
+## Router DISABLED 2026-08-16 — UAT hold, not a scrapping
+
+Tony's call: *"it's still on the testing phase, it's just UAT."* The router did not
+pass UAT, so it is off while the fix is designed. **Nothing was deleted.**
+`route.ps1`, `Log.ps1`, `score.ps1`, the tests and `router_log.tsv` are all intact —
+only the wiring in `~/.claude/settings.json` was removed. That file is **not in any
+git repo**, so the exact block is reproduced here because this file *is*:
+
+```json
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "C:\\Users\\MIS Lakshman\\.claude\\skills\\tools\\librarian\\route.ps1"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+```
+
+Paste it back as a sibling key of `"SessionStart"` inside `"hooks"`, mind the comma,
+and validate before trusting it — a malformed `settings.json` silently disables every
+setting in the file, not just the hook.
+
+**Still running:** the SessionStart index build (~11 tokens, keeps `library.tsv`
+fresh) and the `@librarian` subagent, which only costs anything when called by name.
+
+**Why it failed UAT — and why the threshold is the wrong lever.** Over 39 real turns:
+26 fired, 80 records surfaced, **3 opened (4%)**. The sweep from threshold 3 to 8 all
+returns ~4%; threshold 9 returns 0%. The reason is in the component counts:
+
+| shape | count | meaning |
+|---|---|---|
+| `n1t1p0` / `n1t1p1` | **34 of 66** | ONE query word matched a name *and* a trigger |
+| `n2t2p0` | 2 | a genuine multi-word match |
+
+A single word scores 7–8 and clears any sane threshold, so false and true fires sit in
+the same band. The live example: *"How is office boy?"* surfaced `office-organiser`
+three times — "office" did all the work, and the office boy is the librarian.
+
+**The fix, for whoever picks this up:** gate on how many *distinct* query tokens
+contributed, not on total score. `n1t1` cannot distinguish one word matching twice
+from two words matching once — that bit is simply not recorded. It needs a log schema
+v2 → v3 adding a `d<N>` component, then a `d >= 2` gate in `route.ps1`. Old lines stay
+parseable; §Gotchas' rule about bumping `$SchemaVersion` applies only to the index, not
+the log.
+
+**Do not read the 4% as "the idea failed."** The oracle counts *"did Tony open the
+file"*, and the router's entire purpose is that he should not have to — `vault` and
+`memory` records score ~0% almost by construction. The single-token fires are real
+noise; the headline number is a floor, not a verdict. Cost was never the problem
+either: ~65 tokens/prompt, ~2,500 tokens across the whole trial.
