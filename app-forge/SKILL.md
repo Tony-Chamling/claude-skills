@@ -52,7 +52,29 @@ fact; it is a level. Claiming a level you didn't reach breaks the Iron Rule.
    app and copying what it printed** (e.g. "Done means: 1000 at 18% add-GST shows
    1,180.00 — because 1000 × 1.18 = 1180"). These are the oracle checks; a check whose
    expected value came from the app proves only that the app agrees with itself.
-   Only ask a question if a real decision exists.
+
+   **Take the brief before you build — ask 2–4 questions, then build.** The owner
+   carries the vision and cannot supply the engineering; you carry the engineering and
+   cannot invent the vision. A great app and a merely working one are separated almost
+   entirely by what you learned in this step, so treat a thin brief as the most
+   expensive thing that can happen here. Ask about **outcome and context, never
+   implementation** — he does not choose between libraries, frameworks or storage
+   engines; you do, and you say why in one line.
+
+   The four that earn their place most often:
+   - **Who uses this, on what device?** Site staff on a phone and an accountant on a
+     desktop produce different apps from the same sentence.
+   - **What does "great" look like versus merely fine?** This is the single highest-
+     leverage question and the one most often skipped.
+   - **What is the real input?** Ask for an actual file, sheet or screenshot. Synthetic
+     clean data is why "works on my machine" happens.
+   - **What must it never do?** Overwrite the original, go online, expose a number to
+     the wrong person.
+
+   Ask them together, in one short block, and answer your own where you sensibly can
+   ("assuming phone-first unless you say otherwise") so he confirms rather than
+   composes. Then build. If he says "just build it", build it — state the assumptions
+   you made in one line and move.
 
 2. **RECALL** — Load `playbook.json` **before writing any code**. It lives next to this
    file, in this skill's own folder (schema and rules in
@@ -136,6 +158,22 @@ happened) — graded by source, kept honest by outcomes.
 (Also in the description — the triggering layer.) Spreadsheet/invoice/document jobs →
 the matching skill. Editing content in a working app → just edit. A one-off throwaway
 script → just write it.
+
+**This skill exists to build top-tier apps, not adequate ones.** That sets the boundary
+with `gas-dashboard-builder`, which generates a Sheets-bound dashboard from a template
+and carries none of this skill's discipline — no oracle checks, no verification level,
+no playbook. Both currently claim "make a dashboard from my sheet", so decide
+deliberately rather than letting the trigger race pick:
+
+- The owner wants a **quick read-only view bound to one sheet**, and does not care
+  whether it is memorable → `gas-dashboard-builder` is faster, use it.
+- The result is **used by other people, shown to anyone outside, or expected to be
+  good** → this skill, always. A dashboard is not a lesser kind of app; treat it with
+  the same brief, the same verification and the same design bar as anything else here.
+
+When in doubt, this skill wins. The cost of over-engineering a throwaway view is an
+afternoon; the cost of shipping a templated one to the whole office is the reputation
+of every app that follows it.
 
 ## Red Flags — STOP, you are about to break a rule
 
