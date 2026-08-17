@@ -1,7 +1,7 @@
 {
  "_comment": "App Forge memory (schema v3). Read before building (Phase 2), append after (Phase 6). Lessons self-heal: contradicted -> confidence x0.6, confirmed -> bump last_confirmed, <0.3 -> retired. See references/self-improving-playbook.md. Never store secrets here.",
  "version": 3,
- "updated": "2026-08-08",
+ "updated": "2026-08-16",
  "owner_profile": "Non-coder (MIS/accounts, VK Shah Group). Windows 11, PowerShell. Plain language, safe option first. Most folders are not git repos.",
  "lessons": [
   {
@@ -82,7 +82,7 @@
    "stack": "*",
    "lesson": "The owner is on Windows 11 / PowerShell; use PowerShell syntax for any command, and forward slashes or quoted paths where needed.",
    "confidence": 0.9,
-   "evidence": "Stated in the owner's global CLAUDE.md; every session confirms it.",
+   "evidence": "Stated in the owner's global CLAUDE.md; every session confirms it. Briefly retired as a duplicate on 2026-08-16 and RESTORED the same day: SKILL.md and CLAUDE.md establish that the machine is Windows/PowerShell, but neither states the actionable half - forward slashes or quoted paths, which matters because the profile path contains a space. Not a clean duplicate.",
    "source": "seed",
    "added": "2026-07-07",
    "last_confirmed": "2026-07-12",
@@ -94,11 +94,11 @@
    "stack": "*",
    "lesson": "Most of the owner's folders are not git repos, so edits are permanent - confirm before overwriting or deleting, and prefer writing new files over clobbering existing ones. (Ten app folders WERE made git repos on 2026-07-08: market-tracker, pdfier, photo-editor, hr-letters, website, weather-app, checklist-gas, app-hub-gas, xtract-upload-gas, autopilot-animation - commit a checkpoint there before risky changes.)",
    "confidence": 0.9,
-   "evidence": "Owner's CLAUDE.md safety rules; git safety net added to 10 app folders on 2026-07-08.",
+   "evidence": "Owner's CLAUDE.md safety rules; git safety net added to 10 app folders on 2026-07-08. RETIRED 2026-08-16: duplicate - this is already an unconditional rule in SKILL.md and/or CLAUDE.md, so recalling it per build cost context and changed nothing. Retired as a duplicate of a permanent rule - note this is an extension of self-improving-playbook.md line 91, which describes merging duplicate LESSONS into a surviving entry; here the duplicate is an external document (SKILL.md / CLAUDE.md) and nothing was merged. Trigger was real: active stack:* count was 11 against a cap of 10. Approved by Tony on 2026-08-16 in one turn covering all five, after being shown the list by id - not five separate approvals.",
    "source": "seed",
    "added": "2026-07-07",
    "last_confirmed": "2026-07-12",
-   "retired": false
+   "retired": true
   },
   {
    "id": "gas-oauth-scope-reauth",
@@ -118,11 +118,11 @@
    "stack": "*",
    "lesson": "Before creating an account or sending anything to an outside service (host, email, Google, Supabase), tell the owner first and give the safe option.",
    "confidence": 0.9,
-   "evidence": "Owner's explicit standing safety rule in CLAUDE.md.",
+   "evidence": "Owner's explicit standing safety rule in CLAUDE.md. RETIRED 2026-08-16: duplicate - this is already an unconditional rule in SKILL.md and/or CLAUDE.md, so recalling it per build cost context and changed nothing. Retired as a duplicate of a permanent rule - note this is an extension of self-improving-playbook.md line 91, which describes merging duplicate LESSONS into a surviving entry; here the duplicate is an external document (SKILL.md / CLAUDE.md) and nothing was merged. Trigger was real: active stack:* count was 11 against a cap of 10. Approved by Tony on 2026-08-16 in one turn covering all five, after being shown the list by id - not five separate approvals.",
    "source": "owner-correction",
    "added": "2026-07-07",
    "last_confirmed": "2026-07-12",
-   "retired": false
+   "retired": true
   },
   {
    "id": "public-apps-start-private",
@@ -272,12 +272,12 @@
    "id": "launch-json-port-collisions",
    "category": "pitfall",
    "stack": "*",
-   "lesson": "Before assigning a port to a new app or launch.json entry, scan the existing launch.json - this machine has ~14 entries and 8765/8790/8080 etc are taken. Stray python.exe http.servers from old sessions may also still hold ports (8093 was held by PID from an earlier day); prefer picking a fresh port over killing an unidentified process.",
+   "lesson": "Before assigning a port to a new app or launch.json entry, READ the current launch.json and pick a port nothing in it uses. Never carry a list of taken ports in memory - that list goes stale silently and this lesson itself did exactly that. Stray python.exe http.servers from old sessions can also still hold ports; prefer a fresh port over killing an unidentified process.",
    "confidence": 0.8,
-   "evidence": "FEEL engine 2026-07-12: first-choice port 8765 collided with app-hub-preview, test port 8790 with autopilot-animation, and static-check port 8093 with a leftover python server.",
+   "evidence": "FEEL engine 2026-07-12: first-choice port 8765 collided with app-hub-preview, test port 8790 with autopilot-animation, and static-check port 8093 with a leftover python server. CORRECTED 2026-08-16: this lesson had hardcoded '~14 entries, 8765/8790/8080 taken'. Actual launch.json (modified 2026-08-13, five days after the playbook's 2026-08-08 updated date) holds 2 entries - stock-mining 8775, aayu-dev 8412 - and none of the named ports appear. The principle held; the specifics rotted. Assert the shape, not the figure.",
    "source": "build-experience",
    "added": "2026-07-12",
-   "last_confirmed": "2026-07-12",
+   "last_confirmed": "2026-08-16",
    "retired": false
   },
   {
@@ -286,11 +286,11 @@
    "stack": "*",
    "lesson": "Never tell the owner an app works until it has actually been run and the real output observed; report only what was seen, and state the verification level (L1/L2/L3) reached.",
    "confidence": 0.95,
-   "evidence": "GST test-drive: a dirty preview panel made correct code LOOK broken - only real DOM reads caught the truth. Levels added in v3.",
+   "evidence": "GST test-drive: a dirty preview panel made correct code LOOK broken - only real DOM reads caught the truth. Levels added in v3. RETIRED 2026-08-16: duplicate - this is already an unconditional rule in SKILL.md and/or CLAUDE.md, so recalling it per build cost context and changed nothing. Retired as a duplicate of a permanent rule - note this is an extension of self-improving-playbook.md line 91, which describes merging duplicate LESSONS into a surviving entry; here the duplicate is an external document (SKILL.md / CLAUDE.md) and nothing was merged. Trigger was real: active stack:* count was 11 against a cap of 10. Approved by Tony on 2026-08-16 in one turn covering all five, after being shown the list by id - not five separate approvals.",
    "source": "build-experience",
    "added": "2026-07-07",
    "last_confirmed": "2026-07-08",
-   "retired": false
+   "retired": true
   },
   {
    "id": "explain-in-plain-language",
@@ -298,11 +298,11 @@
    "stack": "*",
    "lesson": "Explain each file or command in one plain-language line before running it, keep replies short, and give the safe option first - the owner is not a developer.",
    "confidence": 0.9,
-   "evidence": "Owner's standing CLAUDE.md instruction.",
+   "evidence": "Owner's standing CLAUDE.md instruction. RETIRED 2026-08-16: duplicate - this is already an unconditional rule in SKILL.md and/or CLAUDE.md, so recalling it per build cost context and changed nothing. Retired as a duplicate of a permanent rule - note this is an extension of self-improving-playbook.md line 91, which describes merging duplicate LESSONS into a surviving entry; here the duplicate is an external document (SKILL.md / CLAUDE.md) and nothing was merged. Trigger was real: active stack:* count was 11 against a cap of 10. Approved by Tony on 2026-08-16 in one turn covering all five, after being shown the list by id - not five separate approvals.",
    "source": "owner-correction",
    "added": "2026-07-07",
    "last_confirmed": "2026-07-12",
-   "retired": false
+   "retired": true
   },
   {
    "id": "scale-process-to-app-size",
@@ -433,7 +433,8 @@
    "confidence": 0.9,
    "added": "2026-08-08",
    "last_confirmed": "2026-08-08",
-   "source": "observed"
+   "source": "observed",
+   "retired": false
   }
  ]
 }
