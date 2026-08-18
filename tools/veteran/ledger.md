@@ -1,0 +1,156 @@
+# The Ledger
+
+Everything here happened on this machine, to Tony's own work, and was **measured
+rather than remembered**. Filed by **shape**, never by app — the value is
+recognising the mechanism in a project that does not exist yet.
+
+**Grep this file. Do not read it whole.** Each instance is one line carrying its
+date, domain and keywords. The class heading above it carries the generalisation
+and the test.
+
+Instance format: `- DATE **domain** — what happened -> what it cost`
+
+Growth rule: **prefer a new instance line to a new class.** A class earns its
+place by catching the *next* one, not by recording the last. Warn past 400 lines.
+
+---
+
+## The pattern across all failure classes
+
+The dangerous failures here are **silent**. They report success while doing
+nothing, or return a confident wrong answer. Loud crashes are rare and cheap.
+
+> **The highest-yield question: "If this were broken, would anything have told me?"**
+
+If the answer is no, that is the defect — whether or not it is broken today.
+
+---
+
+# Failure classes
+
+## F-A — The check that cannot fail
+
+**Shape:** a green result that verified nothing. Success is *reported by the thing
+being tested* instead of *observed independently*.
+**Test:** break it on purpose — feed bad input, delete the file, invert the
+assertion. If it still passes, the check is decorative: report that as a defect in
+its own right, High or above.
+
+- 2026-08-16 **powershell** — `Select-String -SimpleMatch` with a pipe in the pattern searches metacharacters literally -> 0 matches, **exits True**. A failed search read as a clean pass.
+- 2026-08 **testing** — a test asserting a hardcoded number passed green while the fact underneath it changed. Happened **three times in one day**.
+- 2026-08 **testing** — harness with no assertion floor reported `All 2 passed`, exit 0, over code that did not exist.
+- 2026-08 **schtasks** — reported `Last Result 0` while doing nothing: battery policy blocked it; bare `python` hit the Store stub.
+- 2026-08-16 **schtasks market-tracker** — weekly-audit task reported `Last Result 1`, which reads as "the audit found a problem", when the .bat had never executed. **The tell was that `logs\weekly-audit.log` did not exist.**
+- 2026-08-10 **netlify market-tracker** — `push-online.bat` without `full` reported success while shipping no application code. Caught Tony **three times in one day**.
+- 2026-08 **windows** — `subprocess.run(text=True)` returned `stdout=None` on one emoji (cp1252 decode); the caller read that as empty output.
+- 2026-08 **git** — `git commit -m` with a double quote in the message failed "pathspec did not match"; the commit simply was not there.
+
+## F-B — The measurement corrupts its own baseline
+
+**Shape:** the test writes into the thing it is measuring, so the number is fiction.
+**Test:** copy to a sandbox, point the thing at sandbox paths, and **confirm mtimes
+are unchanged afterwards**. Cold-run every benchmark or report no number at all.
+
+- 2026-08 **librarian** — an acceptance script ran against the **live** index and wrote its own runs into the log being used as evidence for that component's performance.
+- 2026-08 **benchmarking** — "26ms" measured immediately after a full warm walk of the same tree. Cold, the same operation took **1.5s -> 3.6s** and broke a timing test.
+- 2026-08 **scoring** — a scorer was probed using the transcript it was itself writing, so the needles matched their own creation. It scored **100%**.
+
+## F-C — The wrong oracle question
+
+**Shape:** the metric is only as good as the question, and a flattering question
+survives review because nobody re-reads the question.
+**Test:** ask *what exactly was measured, and would a useless version of this score
+well on that measure?* If yes, the metric is broken before the product is.
+
+- 2026-08 **librarian** — a router hand-scored **9/10** on "is this record plausibly related?"; the real oracle, "did the user actually open it?", scored **4%**. Same component, same data, **25x gap**, purely from the question.
+- 2026-08-18 **market-tracker** — `health_check.py:80` pools open + closed calls and reports `edge +2.2%`; the app reports closed-only, `edge -5.3%`. Same file, same minute, **opposite signs**. The exit rule closes losers (84% of closed are negative) and lets winners ride, so pooled = unrealised flattery and closed-only = a sample selected for failure. **A strategy that never closed a winner would score well on the pooled measure.**
+
+## F-D — Identity and assumption errors
+
+**Shape:** things that are "obviously" unique or comparable, and are not.
+**Test:** feed it two different things sharing a name; the same path in three
+spellings; a missing property, an empty collection, and a path that does not exist.
+
+- 2026-08 **librarian** — a filename is not an identifier. Every skill is `SKILL.md`, every app has a `HANDOFF.md`; basename matching scored two unrelated things as the same.
+- 2026-08 **paths** — one path has four spellings: PowerShell writes backslash, Git Bash writes forward slash, JSON-escaping doubles separators. Compare normalised or not at all.
+- 2026-08 **powershell** — `Split-Path -Parent` on a **non-existent** path returns its container; for a profile path that is the profile root. The walk descended into AppData and never returned.
+- 2026-08 **powershell** — `@($missingProperty)` is `@($null)`, Count **1**, not 0.
+- 2026-08 **powershell** — `Sort-Object` / `Group-Object` cannot read a hashtable key in PS 5.1. It **silently reverses** the list, no error.
+- 2026-08-18 **market-tracker** — Python `round()` is banker's, so `round(3.5)` is 4. `stars` drives the Buy threshold and ledger intake while the UI shows the unrounded score: **72 of 196 intake-eligible stocks (37%) display "3.5 star" inside a ledger declaring `minStars: 4`**.
+
+## F-E — The environment lies
+
+**Shape:** a path or tool exists and is still not what you think.
+**Test:** never trust a path because it exists — confirm it *contains* what you
+expect. For anything scheduled or deployed, confirm it ran **and did work**, separately.
+
+- 2026-08 **windows** — `~\Downloads` exists but is **empty**; the real folder is `D:\Download`. Hardcoded paths fail silently against a valid empty directory.
+- 2026-08 **quickheal** — deletes `git.exe` when git **runs**, not when it is scanned. git "not recognized" means this before it means PATH.
+- 2026-08 **claude** — skills live in two per-account caches; `~/.claude/skills` is not the whole picture.
+- 2026-08 **gas** — an Apps Script web app **hangs on load, no error**, when new code adds an OAuth scope, until re-authorised.
+- 2026-08-18 **network testing** — a bare `curl` to a live Netlify proxy returned `429 Edge: Too Many Requests`; with a browser User-Agent and Referer it returned **200 three times**. The probe, not the service, was broken.
+
+## F-F — The fix nobody verified against the real target
+
+**Shape:** improvement on a proxy is not improvement.
+**Test:** ask what the change was *supposed* to improve, then measure that directly
+against a known-correct baseline. If no baseline exists, "this change is
+unverifiable as built" is itself the finding.
+
+- 2026-08-13 **xtract** — RapidOCR v6 produced visibly better raw OCR text and **worse** extracted field scores. Reverted. Judging on raw output would have shipped a regression.
+- 2026-08 **xtract** — a Gemini fallback silently overwrote correct invoice totals with its own guesses. Constrained to blanks-only, grounded in the OCR text.
+- 2026-08 **markitdown** — corrupted long digit strings (bank account numbers), invisible unless you checked that specific field.
+
+## F-G — The guard exists, and was not reused
+
+**Shape:** the correct logic is present and correct — and simply is not applied
+everywhere it should be. Distinct from "no check": reviewing the guard finds
+nothing wrong, because the defect is at the call sites.
+**Test:** grep for every call site of the guard, and for every surface that renders
+the guarded value. Count them. The guard is only as good as its least-wired caller.
+
+- 2026-08-18 **market-tracker** — `js/picks.js:194` computes `immature` and uses it for the collapsed one-liner ("too soon to score") but **not** for the KPI panel at `:217`, gated on `if(s.closed)` alone. One click apart, the panel disowns and then publishes a 12% hit rate. Live in production.
+- 2026-08 **market-tracker** — `scoreOf()` was written so ratings render unrounded, but Breakout and the box tab still passed `s.stars` and **disagreed with Picks about the same stock**.
+- 2026-08-14 **market-tracker** — `_redirects` fixed the `Stock-Mining.html` -> `index.html` 404, but ships in `full` mode only, so data-mode publishes leave the fix absent.
+
+---
+
+# Validated wins
+
+Approaches that provably worked. **Repeat these.** A ledger of only corrections
+breeds caution and quietly discards methods already proven here.
+
+## W-1 — Sandbox, then prove you touched nothing
+
+- 2026-08-18 **testing** — copied data to `%TEMP%`, ran every probe there, then verified all seven source mtimes byte-identical and `git status` unchanged before reporting. Makes "I changed nothing" a measurement instead of a promise.
+
+## W-2 — Zero dependencies beats a framework for a solo non-coder
+
+- 2026-08-18 **market-tracker** — vanilla JS + stdlib Python: **294 KB gzipped total**, no build step, no node_modules, survived **five host moves with zero code changes**. A React rebuild was deleted on Tony's instruction (`ea5251e`). Do not re-pitch a framework; measure the payload first.
+
+## W-3 — Content hashes, never mtimes, for "has this changed?"
+
+- 2026-08 **market-tracker** — deploy skip-guard uses SHA-256 over path+bytes, fingerprint written only **after** the host confirms ready. Byte-identical content is refused. Survives touched files, clock skew and retries.
+
+## W-4 — Distil once into a skill; never read the source again
+
+- 2026-08 **skills** — 7 trading books into a 24 KB skill (`stock-trading-playbook`). The repeatable pattern for any long source: distil once, read the distillate forever.
+
+## W-5 — Refuse to fit noise, even when the data is there
+
+- 2026-08 **market-tracker** — auto-tuning judge weights against past returns was **refused outright** as noise-fitting ("how retail quants blow up"). Weights change only by reasoning from source books, stated as a thesis, judged forward. The refusal is the win.
+
+## W-6 — Re-test a negative result as a real client before reporting it
+
+- 2026-08-18 **testing** — see the 429 instance in F-E. Any negative network result gets a second pass with browser headers and spaced retries before it enters a report. Caught a would-be Critical false positive.
+
+---
+
+## Adding to this ledger
+
+Append only when you can state all four: **the class**, **what generalises**, **the
+evidence** (path, number, quoted output, date), and **the test** that would have
+caught it. Missing one means you do not have a lesson yet.
+
+Record **false positives** too — a wrong finding costs trust faster than a miss
+costs bugs. **Correct what is now wrong; do not just append.**
