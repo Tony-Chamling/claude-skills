@@ -45,7 +45,9 @@ its own right, High or above.
 - 2026-08 **windows** — `subprocess.run(text=True)` returned `stdout=None` on one emoji (cp1252 decode); the caller read that as empty output.
 - 2026-08 **git** — `git commit -m` with a double quote in the message failed "pathspec did not match"; the commit simply was not there.
 
-- 2026-08-19 **python** - a substitution reported success on ZERO matches. A script inserted a ledger entry with str.replace(), matching text containing a hyphen where the file held an em-dash. It changed nothing and printed `ledger updated: 173 lines`, exit 0. Independent grep returned `0`. The identical mistake recurred on the next attempt and printed `WARNING: F-A anchor not found, instance NOT added` - caught only because an explicit anchor assertion had been added in between. **Generalises beyond Python: any substitute-in-place that treats zero matches as success** - str.replace(), sed, PowerShell -replace, and the `Select-String -SimpleMatch` case three lines above are one shape. **Assert the content actually changed (length, or re-read and grep); never let the substitution report on itself.**
+- 2026-08-19 **python** — a substitution reported success on ZERO matches. A script inserted a ledger entry with str.replace(), matching text containing a hyphen where the file held an em-dash. It changed nothing and printed `ledger updated: 173 lines`, exit 0. Independent grep returned `0`. The identical mistake recurred on the next attempt and printed `WARNING: F-A anchor not found, instance NOT added` - caught only because an explicit anchor assertion had been added in between. **Generalises beyond Python: any substitute-in-place that treats zero matches as success** - str.replace(), sed, PowerShell -replace, and the `Select-String -SimpleMatch` case three lines above are one shape. **Assert the content actually changed (length, or re-read and grep); never let the substitution report on itself.**
+- 2026-08-19 **market-tracker** — a status check trusted git HEAD position as proof a fix had shipped. HEAD had moved from the audited commit; only re-running the actual behaviour confirmed it. **Commit metadata is a claim, not an observation.**
+- 2026-08-19 **veteran** — asked to audit four ledger entries, reported the "incomplete sandbox" instance as misfiled under F-B and recommended moving it to F-E; it was already in F-E (line 95, inside F-E's span). A grep hit had been read for its text and the class asserted from assumption, not from the heading above it. Also speculated W-1 duplicated W-7 without opening W-1 (unrelated: "sandbox, then prove you touched nothing"). **A recommendation asserted from a grep hit without reading the surrounding context reads exactly like a verified finding.** Before naming the class an entry sits under, read the heading above it.
 
 ## F-B — The measurement corrupts its own baseline
 
@@ -92,7 +94,7 @@ expect. For anything scheduled or deployed, confirm it ran **and did work**, sep
 - 2026-08 **gas** — an Apps Script web app **hangs on load, no error**, when new code adds an OAuth scope, until re-authorised.
 - 2026-08-18 **network testing** — a bare `curl` to a live Netlify proxy returned `429 Edge: Too Many Requests`; with a browser User-Agent and Referer it returned **200 three times**. The probe, not the service, was broken.
 
-- 2026-08-19 **testing market-tracker** - a sandbox copied the .py files but not the js/ folder. A real test suite then reported 3 FAILs and a crash that were purely the missing directory, and they were indistinguishable from genuine defects at a glance. **An incomplete environment does not produce no result, it produces a confident wrong one.** Copy the whole tree, or enumerate every path the code reads and confirm each exists.
+- 2026-08-19 **testing market-tracker** — a sandbox copied the .py files but not the js/ folder. A real test suite then reported 3 FAILs and a crash that were purely the missing directory, and they were indistinguishable from genuine defects at a glance. **An incomplete environment does not produce no result, it produces a confident wrong one.** Copy the whole tree, or enumerate every path the code reads and confirm each exists.
 
 ## F-F — The fix nobody verified against the real target
 
@@ -119,7 +121,7 @@ the guarded value. Count them. The guard is only as good as its least-wired call
 
 ---
 
-## F-H - The right symptom, the wrong mechanism
+## F-H — The right symptom, the wrong mechanism
 
 **Shape:** the defect is real and reproducible, but the cause named in the report is
 wrong. Dangerous because the evidence looks strong, so nobody re-checks the
@@ -128,8 +130,8 @@ explanation - and a fix aimed at the named cause misses.
 the ordinary explanation produces the same observation, the exotic one is not
 established. Ask: would this still happen if the mechanism I named were absent?
 
-- 2026-08-18 **testing market-tracker** - a tester reported 37% of intake-eligible stocks entering a 4-star ledger at 3.5, and blamed **bankers rounding**. The count was right; the mechanism was not. round(3.5) is 4 under half-up too - bankers only differs at 4.5, where it gives 4 instead of 5. One line settled it: printing round() for 2.5/3.5/4.5/5.5. **The finding survived, the named cause did not.**
-- 2026-08-14 **market-tracker** - a session logged a mojibake em-dash in the data. Re-checking every string field of all 759 stocks found zero occurrences: the file was clean UTF-8 and the **console** was rendering it through cp1252. Right symptom, wrong layer. Suspect the terminal before the data; read bytes and test the codepoint, never eyeball a print.
+- 2026-08-18 **testing market-tracker** — a tester reported 37% of intake-eligible stocks entering a 4-star ledger at 3.5, and blamed **bankers rounding**. The count was right; the mechanism was not. round(3.5) is 4 under half-up too - bankers only differs at 4.5, where it gives 4 instead of 5. One line settled it: printing round() for 2.5/3.5/4.5/5.5. **The finding survived, the named cause did not.**
+- 2026-08-14 **market-tracker** — a session logged a mojibake em-dash in the data. Re-checking every string field of all 759 stocks found zero occurrences: the file was clean UTF-8 and the **console** was rendering it through cp1252. Right symptom, wrong layer. Suspect the terminal before the data; read bytes and test the codepoint, never eyeball a print.
 
 
 # Validated wins
@@ -163,11 +165,13 @@ breeds caution and quietly discards methods already proven here.
 
 ---
 
-## W-7 - Verify the fix, never the commit message
+## W-7 — Re-verify against the real target, including your own earlier findings
 
-*The counter-practice to F-A, in the same way W-1 mirrors F-B: the failure class says a success claim is not an observation; this says what to do instead.*
+**Rule:** re-checking a result against the live target, not the proxy that reported it, is also how you audit yourself — a second pass over your own prior finding can expose that it named the wrong mechanism, not just whether it shipped.
 
-- 2026-08-19 **market-tracker** - a status check found HEAD had moved from the audited commit. Re-testing the actual behaviour proved both High findings genuinely fixed AND live on the phone (live js grew 16,183 -> 20,166 bytes, immature appears 11x), and simultaneously exposed that one of the original findings had named the wrong mechanism. **Re-verification is how you find your own errors, not just theirs.**
+*The counter-practice to F-F: improvement on a proxy is not improvement, so re-verify against the real target.*
+
+- 2026-08-19 **market-tracker** — re-testing the actual behaviour on the phone, not the commit, proved both High findings genuinely fixed AND live (live js grew 16,183 -> 20,166 bytes, immature appears 11x) — and the same re-verification pass exposed that one of the original findings had named the wrong mechanism (see F-H, 2026-08-18 rounding instance). **Re-verification is how you find your own errors, not just theirs.**
 
 ## Adding to this ledger
 
