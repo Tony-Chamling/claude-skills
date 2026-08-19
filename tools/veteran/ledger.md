@@ -45,6 +45,8 @@ its own right, High or above.
 - 2026-08 **windows** — `subprocess.run(text=True)` returned `stdout=None` on one emoji (cp1252 decode); the caller read that as empty output.
 - 2026-08 **git** — `git commit -m` with a double quote in the message failed "pathspec did not match"; the commit simply was not there.
 
+- 2026-08-19 **python testing** - a script used str.replace() to insert a ledger entry, matching a line containing a hyphen where the file held an em-dash. The replace matched nothing, changed nothing, **printed its success message and exited 0**. Caught only by grepping for the new text afterwards - and the SAME mistake recurred one attempt later, caught that time only because an explicit anchor assertion had been added. **str.replace() is a silent no-op on a miss: assert the length changed, or verify the result independently.**
+
 ## F-B — The measurement corrupts its own baseline
 
 **Shape:** the test writes into the thing it is measuring, so the number is fiction.
@@ -54,6 +56,8 @@ are unchanged afterwards**. Cold-run every benchmark or report no number at all.
 - 2026-08 **librarian** — an acceptance script ran against the **live** index and wrote its own runs into the log being used as evidence for that component's performance.
 - 2026-08 **benchmarking** — "26ms" measured immediately after a full warm walk of the same tree. Cold, the same operation took **1.5s -> 3.6s** and broke a timing test.
 - 2026-08 **scoring** — a scorer was probed using the transcript it was itself writing, so the needles matched their own creation. It scored **100%**.
+
+- 2026-08-19 **testing market-tracker** - a sandbox copied the .py files but not the js/ folder, so a real test suite reported 3 FAILs and a crash that were purely the missing directory, indistinguishable from genuine defects. **An incomplete sandbox does not produce no result, it produces a confident wrong one.** Copy the whole tree or confirm every path the code reads.
 
 ## F-C — The wrong oracle question
 
@@ -115,6 +119,19 @@ the guarded value. Count them. The guard is only as good as its least-wired call
 
 ---
 
+## F-H - The right symptom, the wrong mechanism
+
+**Shape:** the defect is real and reproducible, but the cause named in the report is
+wrong. Dangerous because the evidence looks strong, so nobody re-checks the
+explanation - and a fix aimed at the named cause misses.
+**Test:** state the mechanism as a prediction and try to falsify it in one line. If
+the ordinary explanation produces the same observation, the exotic one is not
+established. Ask: would this still happen if the mechanism I named were absent?
+
+- 2026-08-18 **testing market-tracker** - a tester reported 37% of intake-eligible stocks entering a 4-star ledger at 3.5, and blamed **bankers rounding**. The count was right; the mechanism was not. round(3.5) is 4 under half-up too - bankers only differs at 4.5, where it gives 4 instead of 5. One line settled it: printing round() for 2.5/3.5/4.5/5.5. **The finding survived, the named cause did not.**
+- 2026-08-14 **market-tracker** - a session logged a mojibake em-dash in the data. Re-checking every string field of all 759 stocks found zero occurrences: the file was clean UTF-8 and the **console** was rendering it through cp1252. Right symptom, wrong layer. Suspect the terminal before the data; read bytes and test the codepoint, never eyeball a print.
+
+
 # Validated wins
 
 Approaches that provably worked. **Repeat these.** A ledger of only corrections
@@ -145,6 +162,10 @@ breeds caution and quietly discards methods already proven here.
 - 2026-08-18 **testing** — see the 429 instance in F-E. Any negative network result gets a second pass with browser headers and spaced retries before it enters a report. Caught a would-be Critical false positive.
 
 ---
+
+## W-7 - Verify the fix, never the commit message
+
+- 2026-08-19 **market-tracker** - a status check found HEAD had moved from the audited commit. Re-testing the actual behaviour proved both High findings genuinely fixed AND live on the phone (live js grew 16,183 -> 20,166 bytes, immature appears 11x), and simultaneously exposed that one of the original findings had named the wrong mechanism. **Re-verification is how you find your own errors, not just theirs.**
 
 ## Adding to this ledger
 
