@@ -45,7 +45,7 @@ its own right, High or above.
 - 2026-08 **windows** — `subprocess.run(text=True)` returned `stdout=None` on one emoji (cp1252 decode); the caller read that as empty output.
 - 2026-08 **git** — `git commit -m` with a double quote in the message failed "pathspec did not match"; the commit simply was not there.
 
-- 2026-08-19 **python testing** - a script used str.replace() to insert a ledger entry, matching a line containing a hyphen where the file held an em-dash. The replace matched nothing, changed nothing, **printed its success message and exited 0**. Caught only by grepping for the new text afterwards - and the SAME mistake recurred one attempt later, caught that time only because an explicit anchor assertion had been added. **str.replace() is a silent no-op on a miss: assert the length changed, or verify the result independently.**
+- 2026-08-19 **python** - a substitution reported success on ZERO matches. A script inserted a ledger entry with str.replace(), matching text containing a hyphen where the file held an em-dash. It changed nothing and printed `ledger updated: 173 lines`, exit 0. Independent grep returned `0`. The identical mistake recurred on the next attempt and printed `WARNING: F-A anchor not found, instance NOT added` - caught only because an explicit anchor assertion had been added in between. **Generalises beyond Python: any substitute-in-place that treats zero matches as success** - str.replace(), sed, PowerShell -replace, and the `Select-String -SimpleMatch` case three lines above are one shape. **Assert the content actually changed (length, or re-read and grep); never let the substitution report on itself.**
 
 ## F-B — The measurement corrupts its own baseline
 
@@ -56,8 +56,6 @@ are unchanged afterwards**. Cold-run every benchmark or report no number at all.
 - 2026-08 **librarian** — an acceptance script ran against the **live** index and wrote its own runs into the log being used as evidence for that component's performance.
 - 2026-08 **benchmarking** — "26ms" measured immediately after a full warm walk of the same tree. Cold, the same operation took **1.5s -> 3.6s** and broke a timing test.
 - 2026-08 **scoring** — a scorer was probed using the transcript it was itself writing, so the needles matched their own creation. It scored **100%**.
-
-- 2026-08-19 **testing market-tracker** - a sandbox copied the .py files but not the js/ folder, so a real test suite reported 3 FAILs and a crash that were purely the missing directory, indistinguishable from genuine defects. **An incomplete sandbox does not produce no result, it produces a confident wrong one.** Copy the whole tree or confirm every path the code reads.
 
 ## F-C — The wrong oracle question
 
@@ -93,6 +91,8 @@ expect. For anything scheduled or deployed, confirm it ran **and did work**, sep
 - 2026-08 **claude** — skills live in two per-account caches; `~/.claude/skills` is not the whole picture.
 - 2026-08 **gas** — an Apps Script web app **hangs on load, no error**, when new code adds an OAuth scope, until re-authorised.
 - 2026-08-18 **network testing** — a bare `curl` to a live Netlify proxy returned `429 Edge: Too Many Requests`; with a browser User-Agent and Referer it returned **200 three times**. The probe, not the service, was broken.
+
+- 2026-08-19 **testing market-tracker** - a sandbox copied the .py files but not the js/ folder. A real test suite then reported 3 FAILs and a crash that were purely the missing directory, and they were indistinguishable from genuine defects at a glance. **An incomplete environment does not produce no result, it produces a confident wrong one.** Copy the whole tree, or enumerate every path the code reads and confirm each exists.
 
 ## F-F — The fix nobody verified against the real target
 
@@ -164,6 +164,8 @@ breeds caution and quietly discards methods already proven here.
 ---
 
 ## W-7 - Verify the fix, never the commit message
+
+*The counter-practice to F-A, in the same way W-1 mirrors F-B: the failure class says a success claim is not an observation; this says what to do instead.*
 
 - 2026-08-19 **market-tracker** - a status check found HEAD had moved from the audited commit. Re-testing the actual behaviour proved both High findings genuinely fixed AND live on the phone (live js grew 16,183 -> 20,166 bytes, immature appears 11x), and simultaneously exposed that one of the original findings had named the wrong mechanism. **Re-verification is how you find your own errors, not just theirs.**
 
