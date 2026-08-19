@@ -1,16 +1,39 @@
-"""PreToolUse guard: the veteran subagent may write ONLY its ledger.
+"""PreToolUse guard: restrict a subagent's writes to a single allowed file.
 
-Charter (veteran.md): "You may write to ledger.md and nothing else."
-Prose does not enforce. This does.
+The veteran's charter (veteran.md) says it "may write to ledger.md and nothing
+else." That was prose only; its frontmatter grants Write and Edit globally.
+This enforces it in the harness.
+
+Keys on `agent_type`, verified against real captured payloads 2026-08-19:
+a subagent write carries agent_type + agent_id; main-session writes carry no
+agent key at all, so the main thread is never affected.
 """
-import json, sys, os
+import json, os, sys
 
-LEDGER = os.path.normcase(os.path.abspath(
-    r"C:\Users\MIS Lakshman\.claude\skills\tools\veteran\ledger.md"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+DENYLOG = os.path.join(HERE, "_denied.log")
+
+
+def norm(p):
+    return os.path.normcase(os.path.abspath(p))
+
+
+LEDGER = norm(r"C:\Users\MIS Lakshman\.claude\skills\tools\veteran\ledger.md")
+
+# agent_type -> the ONLY path that agent may write.
+GUARDED = {
+    "veteran": LEDGER,
+}
+
 WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 
 
 def deny(reason):
+    try:
+        with open(DENYLOG, "a", encoding="utf-8") as f:
+            print(reason, file=f)
+    except Exception:
+        pass
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "permissionDecision": "deny",
@@ -18,36 +41,29 @@ def deny(reason):
     sys.exit(0)
 
 
-raw = sys.stdin.read()
-try:
-    d = json.loads(raw)
-except Exception as e:
-    # fail LOUD, not open: a guard that exits 0 on bad input is decorative
-    deny("veteran_write_guard could not parse hook input (%s). "
-         "Refusing the write rather than allowing it unchecked." % e)
+def main():
+    try:
+        d = json.loads(sys.stdin.read())
+    except Exception as e:
+        deny("veteran_write_guard could not parse hook input (%s). "
+             "Refusing the write rather than allowing it unchecked." % e)
 
-# TEMP diagnostic: record which keys the real payload carries
-try:
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           "_payload_keys.log"), "a", encoding="utf-8") as _f:
-        _f.write(repr(sorted(d.keys())) + " | tool=" + str(d.get("tool_name"))
-                 + " | agentish=" + repr({k: v for k, v in d.items()
-                    if "agent" in k.lower() or "sub" in k.lower()}) + "
-")
-except Exception:
-    pass
+    if d.get("tool_name") not in WRITE_TOOLS:
+        sys.exit(0)
 
-if d.get("tool_name") not in WRITE_TOOLS:
+    agent = str(d.get("agent_type") or d.get("agent_name")
+                or d.get("subagent_type") or "").lower()
+    if agent not in GUARDED:
+        sys.exit(0)
+
+    allowed = GUARDED[agent]
+    path = (d.get("tool_input") or {}).get("file_path") or ""
+    if not path:
+        deny("%s charter: write with no file_path - refused." % agent)
+    if norm(path) != allowed:
+        deny("%s charter: may write ONLY %s. Blocked: %s"
+             % (agent, allowed, path))
     sys.exit(0)
 
-path = (d.get("tool_input") or {}).get("file_path") or ""
-agent = str(d.get("agent_name") or d.get("subagent_type")
-            or d.get("agent_type") or d.get("agent") or "").lower()
 
-if agent == "veteran":
-    if not path:
-        deny("veteran charter: write with no file_path — refused.")
-    if os.path.normcase(os.path.abspath(path)) != LEDGER:
-        deny("veteran charter: may write ONLY "
-             "skills/tools/veteran/ledger.md. Blocked: " + path)
-sys.exit(0)
+main()
