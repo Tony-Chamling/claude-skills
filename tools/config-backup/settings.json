@@ -1,0 +1,81 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "C:\\Users\\MIS Lakshman\\.claude\\skills\\token-saver\\scripts\\lite_check.ps1"
+            ],
+            "timeout": 15,
+            "statusMessage": "token-saver lite check"
+          }
+        ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "C:\\Users\\MIS Lakshman\\.claude\\skills\\tools\\librarian\\build_index.ps1"
+            ],
+            "timeout": 20,
+            "statusMessage": "librarian index"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "C:\\Users\\MIS Lakshman\\.claude\\hooks\\veteran_write_guard.py"
+            ],
+            "timeout": 10,
+            "statusMessage": "veteran charter guard"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "\"C:\\Users\\MIS Lakshman\\AppData\\Roaming\\Python\\Python314\\Scripts\\cs.exe\" render",
+    "refreshInterval": 1
+  },
+  "enabledPlugins": {
+    "whatsapp-claude-channel@whatsapp-claude-plugin": true,
+    "superpowers@superpowers-marketplace": true
+  },
+  "extraKnownMarketplaces": {
+    "whatsapp-claude-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "Rich627/whatsapp-claude-plugin"
+      }
+    },
+    "superpowers-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers-marketplace"
+      }
+    }
+  }
+}
