@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-07-30",
+  "updated": "2026-08-21",
   "note": "This file LEARNS. It ships seeded but empty. scripts/playbook.py record/outcome append to it after each real analysis. Do not hand-edit unless you know the shape.",
   "hidden_cost_patterns": [
     {
@@ -110,6 +110,66 @@
     {
       "pattern": "Transfer pump quoted at a lower duty (45m/16 m3/hr) than competitors' 48m/21.24 m3/hr on the same line - like-for-like hidden in the datasheet, not the price",
       "seen_count": 1
+    },
+    {
+      "pattern": "Lifting/hoisting loading buried in a footnote, not the rate table - 2% per floor vs 10% per additional floor on the WHOLE floor bill; on G+4 that is +8% vs +40% and outweighs every per-sq-ft saving",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Elevation/facade work priced at +25% by one vendor and completely silent in the other - silence read as free is the trap",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Skirting and members below 1'-0\" priced as a separate Rft line by one vendor but folded in at the same rate by the other, so headline sq-ft rates are not like-for-like",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Neither quote states who bears wastage, consumables or material - standard dispute source on labour-rate contracts",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Scope gaps are asymmetric: 7 items quoted by one vendor only, 5 by the other; unpriced items get negotiated mid-job at the contractor's leverage",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quotations priced for DIFFERENT piece counts (96 vs 100 vs 185) so headline totals invert the true ranking - the dearest-looking quote was cheapest per piece",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendor omits a line item the BOQ carries (8-pc black spot) so the shortfall becomes a later invoice",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendor quotes HALF the required quantity on one run (10 vs 20 passage fittings) making its total look competitive",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendor adds an unrequested line (14 pcs) inflating its headline against the same BOQ",
+      "seen_count": 1
+    },
+    {
+      "pattern": "'Packing & forwarding charges not including in this quote' with no figure",
+      "seen_count": 1
+    },
+    {
+      "pattern": "'Transportation charges will be charged extra' + 'Delivery as per actuals' on an interstate supply",
+      "seen_count": 1
+    },
+    {
+      "pattern": "'Advance' written as payment term with no percentage stated",
+      "seen_count": 1
+    },
+    {
+      "pattern": "'Stock subject to availability' nullifying the stated 15-25 day delivery",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Split warranty (2yr on some items, 4yr on others) creating two expiry dates on one order",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Rates quoted GST-INCLUSIVE by two vendors and GST-EXCLUSIVE by the third - a 18% error if compared raw",
+      "seen_count": 1
     }
   ],
   "red_flag_patterns": [
@@ -131,7 +191,7 @@
     },
     {
       "pattern": "Quotation with no warranty clause anywhere in the document",
-      "seen_count": 1
+      "seen_count": 2
     },
     {
       "pattern": "Vendor quoting a brand that is not among its listed principal lines",
@@ -171,6 +231,50 @@
     },
     {
       "pattern": "'Ex-stock subject to prior sale' - no allocation guarantee, retained across a re-quote",
+      "seen_count": 1
+    },
+    {
+      "pattern": "No GSTIN on either quotation; one has PAN only, the other has neither",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quotation ~16 months old (dated 12/04/2025) and presented as current",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Second quotation carries no date at all",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Neither quotation states a validity period, so neither rate is live",
+      "seen_count": 1
+    },
+    {
+      "pattern": "No payment terms, no defect liability / rework clause, no measurement standard in either document",
+      "seen_count": 1
+    },
+    {
+      "pattern": "House-brand with no traceable manufacturer, catalogue or datasheet online, priced ABOVE Philips on nearly every matched line",
+      "seen_count": 1
+    },
+    {
+      "pattern": "'Goods sold or sent against order will not be taken back or exchange' combined with 100% advance",
+      "seen_count": 1
+    },
+    {
+      "pattern": "100% advance payment demanded (2 of 3 vendors)",
+      "seen_count": 1
+    },
+    {
+      "pattern": "GSTIN absent from the quotation entirely - no input credit and no named counterparty",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quotation with no address, phone, email or signature - letterhead and table only",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Manufacturer quoting direct from 2000km away with no local service arm named",
       "seen_count": 1
     }
   ],
@@ -282,6 +386,66 @@
       "category": "risk",
       "conceded_count": 0,
       "refused_count": 0
+    },
+    {
+      "ask": "State the elevation/facade loading in writing (competing quote charges +25%; silence will be read as nil)",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Quote the five uncovered items - granite edge polish, stone edge cutting, stone boring, tile boring, epoxy grout grooves - before award, not mid-job",
+      "category": "bundled",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Confirm GST registration status and furnish GSTIN, or confirm unregistered so reverse charge can be provided for",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Hold the rates firm for 90 days with a dated validity on the quotation",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Fix payment terms (running bill against measured work) and a defect-liability period for hollow/lippage rectification at own cost",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Correct passage/foyer quantity from 10 to 20 nos at the same unit rate (BOQ quantity, not a discount)",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Add the 8-pc small black spot line missing from the quotation, at the existing Pico/Tiro rate band",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Extend the 4-year warranty already given on 5 items to all 11 - one expiry date across the order",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Confirm rates are FOR site with packing, forwarding and delivery included, plus a dated delivery commitment from PO",
+      "category": "bundled",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "40% advance / 60% against delivery at site, rates held firm 90 days from PO",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
     }
   ],
   "vendor_notes": {
@@ -329,6 +493,31 @@
       "assessment": "red - non-responsive, quoted 2 pumps against a requirement of 8, 100% advance",
       "last_seen": "2026-07-29",
       "name": "Rakesh Enterprises"
+    },
+    "Muslim Sekh (Malda, WB)": {
+      "assessment": "yellow - lower on 18 of 24 comparable items and widest scope, but undated, no GSTIN (PAN EITPS1965M only), silent on elevation loading, no payment or defect-liability terms",
+      "last_seen": "2026-08-17",
+      "name": "Muslim Sekh (Malda, WB)"
+    },
+    "Manna Dey (Bhutki Hat, Jalpaiguri, WB)": {
+      "assessment": "red on terms - quote dated 12/04/2025 (~16 months stale), no PAN or GSTIN, 10% per additional floor lifting vs 2%, +25% elevation loading; lower only on 600x600 and 600x300 wall tile",
+      "last_seen": "2026-08-17",
+      "name": "Manna Dey (Bhutki Hat, Jalpaiguri, WB)"
+    },
+    "19ASSPJ0017G1ZR": {
+      "assessment": "green - Philips + LUXE, quoted at public online retail price (Rs 1,488 vs Rs 1,490 listed), 4yr warranty on 5 of 11 items, 10-day delivery, valid GSTIN; advance % never stated and 2 BOQ lines short",
+      "last_seen": "2026-08-21",
+      "name": "Global Light Studio, Siliguri"
+    },
+    "NOT PRINTED": {
+      "assessment": "yellow - genuine brand est.1999 with registered trademark and cheapest per piece, but the quotation carries no GSTIN, address, phone, signature or validity, freight extra from 2000km, and its 185-pc schedule does not match the 96-pc BOQ",
+      "last_seen": "2026-08-21",
+      "name": "CHANGI (Changi Lighting, Mumbai)"
+    },
+    "19AAVFT3543N1Z8": {
+      "assessment": "red - valid GSTIN and full bank details, but FPI-branded goods are untraceable online yet priced ABOVE Philips, zero warranty clause, no returns, 100% advance, P&F extra; 46% above cheapest on the identical list",
+      "last_seen": "2026-08-21",
+      "name": "The Light Code, Salugara Siliguri"
     }
   }
 }
