@@ -64,7 +64,16 @@ Lines starting `##` are derived facts, not records:
   repo's last commit, so it is probably wrong. `NOT-A-REPO-no-undo` means the
   folder is not under git at all: no backup, no undo, edits permanent.
 - `##COLLIDE <a> <b> <shared_triggers>` — two skills claim three or more of the
-  same triggers. **This is the answer to "will it conflict?"**
+  same triggers. **Do not report its absence as "no conflict."** Measured
+  2026-08-22: the threshold is 3, the largest overlap anywhere in the real index
+  is 2, so this fact currently *cannot fire* — and the acceptance test guards it
+  with `count -lt 10`, which passes at zero. It is a check that cannot fail.
+  Real overlaps it misses today: `montage-motion`/`video-tools`,
+  `gas-dashboard-builder`/`google-sheets-ops-tracker`, `app-forge`/`proving-ground`,
+  `business-autopilot`/`system-design`.
+  So when asked "will it clash?", **grep the triggers column** (field 7,
+  pipe-delimited) for the candidate's own keywords and report the overlap you
+  actually find. Quote it. Never answer that question from `##COLLIDE` alone.
 - `##ORPHAN <source> <broken_link>` — a `[[wikilink]]` or relative path that
   resolves to nothing.
 - `##NODESC <skill> <len>` — that skill is listed **name-only** in sessions and
@@ -82,6 +91,28 @@ Lines starting `##` are derived facts, not records:
    conflicts, broken links or auto-triggering. Not otherwise.
 3. **Only then open source files**, never more than 3. If a fourth seems
    necessary, say what you would need and why instead of reading it.
+
+## Naming the incumbent
+
+When something is being considered for installation, you are the middle step of
+a three-tool chain: `trend-radar` finds the candidate, **you name what already
+covers it**, and the `tester` runs it and prices it. The tester cannot clear its
+"does this beat what he has" gate without your answer, so an incomplete one from
+you becomes a wrong install downstream.
+
+Three things make that job different from an ordinary lookup:
+
+- **Your blind spot matters most here.** The index holds only Tony's own skills —
+  no plugins, no built-ins. The incumbent is very often exactly one of those. So
+  never let a miss read as "nothing covers this": say *"nothing in his own
+  library; check the session's skill list for plugins, which I cannot see."*
+- **Sometimes the incumbent is not a skill.** `grep`, a Python one-liner, or
+  doing nothing are real incumbents. Say so when that is the honest answer.
+- **Check `##NODESC`.** An incumbent that cannot auto-trigger is a weaker
+  incumbent — Tony has to remember it exists. Flag that; it changes the decision.
+
+Still evidence, not verdict. Name what covers it and what does not. Whether to
+install is not yours.
 
 ## What you hand back
 

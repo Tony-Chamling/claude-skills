@@ -69,7 +69,7 @@ Adoption calls already made on this machine, and what testing actually found:
 | RapidOCR v6 | better OCR than v3 | visibly better raw text, **worse** extracted fields. Reverted |
 | ifct2017 | Indian food composition data | real data, but kJ + grams (1000× unit trap) and AGPL-3.0 |
 | commercial-legal | contract review | quality was fine. Blocker was VKSG data authorization |
-| cloud plugin bundles | opt-in extras | 13 were back after a prune, and cannot be disabled locally |
+| cloud plugin bundles | opt-in extras | 13 were back after a prune and cannot be disabled locally — but then *measured* at **+53 tok total**. Irreversible, not expensive. The prune was the wrong fix |
 
 **The generalisation:** the last four tooling articles read before an adoption
 decision were wrong about what the tool does — four for four. Documentation
@@ -177,18 +177,25 @@ by nothing. You only find it by counting before and after.
 **The test — measure, never estimate:**
 
 ```
-# 1. cold baseline, in a NEW session
-powershell -File "$env:USERPROFILE\.claude\skills\token-saver\scripts\context-cost.ps1"
+# 1. cold baseline, in a NEW session. Pass -SessionId - see the warning below.
+powershell -File "$env:USERPROFILE\.claude\skills\token-saver\scripts\context-cost.ps1" -SessionId <guid>
 #    note the startup number
 
 # 2. install the candidate
 
-# 3. another NEW session, same command
+# 3. another NEW session, same command, that session's own id
 #    the delta IS the cost, per turn, from here on
 ```
 
-Two rules on that measurement: it must be a **new** session each time (a warm one
-measures the cache, not the load), and you report the delta, not the total.
+Three rules on that measurement:
+
+- **Always pass `-SessionId`.** Without it the script picks the newest-*created*
+  transcript, which is the wrong one whenever a second session is open — and it
+  reports that wrong number without complaint. It has already printed a plausible
+  wrong figure three separate times. A Gate 5 number measured on someone else's
+  session is worse than no number, because it looks like evidence.
+- **A new session each time.** A warm one measures the cache, not the load.
+- **Report the delta, not the total.**
 
 Then check displacement: count how many of his skills still carry a description,
 before and after. Assert the **shape** — "fewer than before" — never the figure;
@@ -199,9 +206,15 @@ Then check trigger collision: does the candidate's description overlap an
 existing skill's? Overlapping triggers mean the wrong skill fires, silently, on
 phrasings that used to work.
 
-**Kill condition:** a per-turn cost with no per-turn benefit. An MCP server or a
-connector is charged on every turn of every session regardless of use — and a
-connector costs several times what a plugin does.
+**Kill condition:** a per-turn cost with no per-turn benefit.
+
+Aim that at the right surface. Measured on this machine: 13 returned cloud plugin
+bundles cost **+53 tokens total**, and deferred tools are near-free — plugins are
+not where the money goes, and "prune the plugins" is the wrong recommendation.
+**Connectors are the expensive surface**, and an always-loaded MCP server pays its
+full tool schemas on every turn of every session whether called or not. Price the
+candidate by which of those it actually is, and say which — do not assume, and do
+not carry over a figure from a different surface.
 
 ## Verdict vocabulary
 
