@@ -92,10 +92,18 @@ If a path doesn't resolve, stop and say which one. Don't guess at a filename.
 
 ### Step 2 — Extract to plain text
 
-Read `reference/extraction.md` for the per-format commands. It uses only what is
-installed and proven on this machine — pdfplumber for digital PDFs, RapidOCR for
-scans, the anthropic-skills converters for Office formats. Do not reach for
-`docling`; it was benchmarked here against pdfplumber and lost.
+Run the bundled extractor — it handles every supported format, falls back
+automatically, and never lets one bad file kill the run:
+
+```bash
+python scripts/extract.py <sources...> --out "$WORK"
+python scripts/extract.py --check      # probe the environment first if unsure
+```
+
+It uses only what is installed and proven on this machine: **PyMuPDF** for digital
+PDFs, **pdftotext** as the fallback, **rapidocr** per-page for scans, `zipfile`+`bs4`
+for EPUB, `python-docx` for Word. Read `reference/extraction.md` for per-format
+notes and troubleshooting. Do not reach for `docling` — benchmarked here, rejected.
 
 Write the output to a scratch working directory, never into the skills folder:
 

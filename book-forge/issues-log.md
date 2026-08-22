@@ -81,3 +81,47 @@ error" is not the same as "it produced correct output", and only the second one 
 worth trusting later.
 
 **Fixed in:** n/a.
+
+---
+
+## 2026-08-22 — First real forge caught SKILL.md contradicting its own reference file
+
+**What the skill said:** Step 2 of `SKILL.md` told the reader to use "pdfplumber for
+digital PDFs, RapidOCR for scans, the anthropic-skills converters for Office
+formats", and never mentioned `scripts/extract.py` at all.
+
+**What actually happened:** invoking the skill for real — forging
+`business-autopilot` from four PDFs — surfaced it immediately. Every one of those
+three claims was wrong: pdfplumber is not installed, the OCR package is `rapidocr`
+not `rapidocr_onnxruntime`, and the anthropic-skills converters were never part of
+this pipeline. `reference/extraction.md` had the correct stack the whole time, so
+the skill contradicted itself depending on which file you read.
+
+**Root cause:** the Step 2 wording was drafted from the plan, before the machine was
+probed; `reference/extraction.md` and `scripts/extract.py` were then written from
+verified facts, and Step 2 was never brought back in line. The general shape — a
+summary written early and left behind by the detail written later — is worth watching
+for anywhere a SKILL.md summarises its own reference files.
+
+**Fixed in:** `SKILL.md` Step 2 — now leads with the actual command
+(`python scripts/extract.py <sources> --out "$WORK"`), names the real stack, and
+points at `reference/extraction.md` for detail.
+
+**Second-order lesson worth keeping:** this was found by *using* the skill, not by
+re-reading it. A skill that has never been run against a real source has not been
+tested, however carefully it was written.
+
+---
+
+## 2026-08-22 — Forge #1 result: business-autopilot
+
+Four PDFs (14,425 words, ~22k tokens) → 37 KB skill: `SKILL.md` + 3 theme-based
+reference files + `issues-log.md`. All 15 named frameworks were grep-verified against
+`full_text.txt` before being written; none invented. Total spend was a fraction of
+reading the sources in, and the corpus was never loaded whole — Steps 1–9 used six
+targeted `sed` slices.
+
+The theme-over-chapter decision proved itself here: the four sources overlap heavily
+(two workshops plus two blueprints restating them), so a per-chapter output would
+have produced four parallel sets of near-duplicate files instead of three files that
+merge and attribute.
