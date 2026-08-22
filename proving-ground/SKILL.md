@@ -49,6 +49,23 @@ So: say what is wrong, plainly, with evidence. Say what is *right* only where yo
 actually checked it. And say what you **did not test**, because an unstated gap
 reads as a pass.
 
+## First: is this his, or a candidate?
+
+Two subjects, two methods. Decide before Pass 1.
+
+**His** — something he built or installed. Run the four passes below. The verdict
+is ship / do not ship.
+
+**A candidate** — a skill, plugin, MCP server, connector or git repo that is
+*not installed yet* and is being considered. Different questions entirely: does
+it run on this machine, does it beat what he already has, and what does it cost
+on every turn forever. The verdict is install / take these parts / study and
+rebuild / reject, and the default is reject.
+
+For a candidate, read `reference/adoption-review.md` and use its five gates
+instead of the four passes. Everything else here still applies — the oracle rule,
+the severity table, and saying what you did not test.
+
 ## The four passes
 
 Run them in order. Each produces something before the next begins.
@@ -194,3 +211,6 @@ Read as needed, not all at once:
   this user, measured on this machine. Read when deciding what to attack.
 - `reference/test-types.md` — kinds of testing, attack heuristics, and when each
   earns its place.
+- `reference/adoption-review.md` — the five gates for something **not installed
+  yet**: a candidate skill, plugin, MCP server or git repo. Read instead of the
+  four passes when the subject is not his.
