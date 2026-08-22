@@ -234,6 +234,13 @@ So end an adoption review with a line built to be stored: **candidate, date, gat
 failed, measured reason.** One sentence. That line is worth more six months from
 now than the report it came from.
 
+**Put it in the report body, not only in your own memory.** Filing it in agent
+memory is fine and cheap, but that file is read only when *you* are spawned again
+— and the re-pitch almost always arrives in an ordinary session that never calls
+you. The line has to travel back in the report so the main session can put it
+somewhere every future session will see. Do both; the report is the one that
+matters.
+
 ## Never do these
 
 - **Never install it to evaluate it.** Clone or copy to a sandbox, read it there,
