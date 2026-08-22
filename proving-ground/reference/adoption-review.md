@@ -178,7 +178,7 @@ by nothing. You only find it by counting before and after.
 
 ```
 # 1. cold baseline, in a NEW session
-powershell -File "$env:USERPROFILE\.claude\index\context-cost.ps1"
+powershell -File "$env:USERPROFILE\.claude\skills\token-saver\scripts\context-cost.ps1"
 #    note the startup number
 
 # 2. install the candidate
