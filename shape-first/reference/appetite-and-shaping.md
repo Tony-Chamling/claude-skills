@@ -152,6 +152,16 @@ The most valuable line in the bet, and the one always skipped. Three jobs:
 Write no-gos as capabilities, not as apologies: *"No multi-user editing. No mobile
 layout. No export."* Not *"we didn't have time for export."*
 
+**Where to look, for a project designed before this skill existed.** No-gos live in
+the **design doc**, not the handoff. A `HANDOFF.md` records decisions and current
+state; a `DESIGN.md` records scope. Check the design doc before declaring gate 5
+failed — see `issues-log.md`, 2026-08-23.
+
+**A rejected approach is not a no-go.** "We rejected the vendor cloud / the 4G module
+/ the pendrive" bounds *how the thing gets built*. A no-go bounds *what the thing
+does*. Counting the first as the second makes an unbounded scope look bounded, which
+is the exact failure gate 5 exists to catch.
+
 ---
 
 ## 5. Must-haves and nice-to-haves

@@ -39,4 +39,24 @@ measured facts, and are the most likely to need correcting:
 
 ---
 
-_No entries yet. First real use will produce the first one._
+## 2026-08-23 — Gate 5 read from the wrong file and nearly returned a false fail
+
+**What the skill said:** gate 5 fails when the no-go list is empty. Running the
+gates on VKSG Attendance from `HANDOFF.md` alone, the no-go list looked empty — the
+handoff has a "considered and rejected" section, but that lists rejected *approaches*
+(Realtime cloud, 4G module, pendrive), not excluded *scope*.
+
+**What actually happened:** `DESIGN.md:198` has an "Explicitly not building" section
+— leave management, employee self-service hours, two-way device control. Correctly
+written as capabilities, not apologies. Gate 5 passes. Reporting a fail would have
+sent Tony to write no-gos that already existed.
+
+**Root cause:** the skill never says *where* the bet's ingredients live for a project
+that was designed before the skill existed. Handoffs record decisions and state;
+design docs record scope. No-gos live in the design doc.
+
+**Fixed in:** `reference/appetite-and-shaping.md` §4 — added the lookup rule. Also
+worth carrying: rejected *approaches* are not no-gos. A no-go bounds what the thing
+will do; a rejected approach bounds how it will be built. Confusing the two makes an
+unbounded scope look bounded.
+
