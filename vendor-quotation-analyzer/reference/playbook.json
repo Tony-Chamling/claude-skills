@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-08-21",
+  "updated": "2026-08-26",
   "note": "This file LEARNS. It ships seeded but empty. scripts/playbook.py record/outcome append to it after each real analysis. Do not hand-edit unless you know the shape.",
   "hidden_cost_patterns": [
     {
@@ -170,6 +170,38 @@
     {
       "pattern": "Rates quoted GST-INCLUSIVE by two vendors and GST-EXCLUSIVE by the third - a 18% error if compared raw",
       "seen_count": 1
+    },
+    {
+      "pattern": "CAT6 cable + conduit + clips not itemized by ANY of 3 vendors though needed for 19 IP cameras (~8650/roll x 2-3) - Excel benchmark proved it is a real line",
+      "seen_count": 1
+    },
+    {
+      "pattern": "OM Service TOTAL 98838 is PRE-GST (term says GST 18% applicable = extra) but presented as the total, hiding ~17800 of tax",
+      "seen_count": 1
+    },
+    {
+      "pattern": "OM Service explicitly excludes ALL cable/conduit/accessories/wiring - client scope - making cheapest headline the dearest complete job",
+      "seen_count": 1
+    },
+    {
+      "pattern": "OM amount-in-words (1,00,538) does not match figure (98,838); PVC 5x5 line 12x35=420 printed as 428",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Silicon ex-godown Siliguri = freight to site extra, not in headline",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Silicon and SNS both silent on warranty duration/scope",
+      "seen_count": 1
+    },
+    {
+      "pattern": "PRICED v2: CAT6+RJ45+clips gap for 19 IP cameras = Rs 21,010-31,217 incl GST (2-3 rolls @ 8,650) = +18 to +26 pct on the winning quote. Conduit still unpriced on top. An internal rate sheet was the ONLY document in the whole file that priced the gap - always ask the buyer for their rate sheet",
+      "seen_count": 1
+    },
+    {
+      "pattern": "An internal Excel RATE SHEET is not a bill of materials: its QTY column is indicative for rate discovery (qty 1 or 10 placeholders), NOT the job scope. Reading it as a BOM produced 8 confident but false findings (missing HDD, undersized PoE, 40 cameras vs the real 19). Confirm scope from the vendor quote or the buyer, never from a rate sheet's quantities",
+      "seen_count": 1
     }
   ],
   "red_flag_patterns": [
@@ -275,6 +307,34 @@
     },
     {
       "pattern": "Manufacturer quoting direct from 2000km away with no local service arm named",
+      "seen_count": 1
+    },
+    {
+      "pattern": "OM Service: GSTIN absent from quote of a GST-charging vendor",
+      "seen_count": 1
+    },
+    {
+      "pattern": "OM Service: no traceable online presence at stated Ashrampara address",
+      "seen_count": 1
+    },
+    {
+      "pattern": "OM Service: 75% advance against PI, 2-day validity forcing decision",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Silicon: 100% advance along with PO to a thin-track-record firm",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Silicon: 7-day validity or till stock lasts",
+      "seen_count": 1
+    },
+    {
+      "pattern": "SNS: no warranty duration or scope stated anywhere in quote",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quote lists PVC boxes and installation matched exactly to camera count but zero metres of cable - selective completeness is a tell that cabling was deliberately left out",
       "seen_count": 1
     }
   ],
@@ -446,6 +506,48 @@
       "category": "financial",
       "conceded_count": 0,
       "refused_count": 0
+    },
+    {
+      "ask": "Re-quote same BOM in PRAMA 4MP to get quality from the trusted vendor",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Confirm CAT6 cable+conduit+wiring to all 19 points included or itemize extra",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "2-year parts+on-site-labour warranty in writing + 1 free PM visit yr1",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "40% advance with PO, balance on commissioning sign-off",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Hold rates 30 days, lock 4TB HDD price, commit commissioning date",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Itemize CAT6/RJ45/conduit/clips for all 19 points or confirm included in writing, with the rupee value named",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Rate review naming competitor figures on HDD (12,800) and equivalent PoE capacity (9,900) without naming the vendor",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
     }
   ],
   "vendor_notes": {
@@ -510,14 +612,24 @@
       "name": "Global Light Studio, Siliguri"
     },
     "NOT PRINTED": {
-      "assessment": "yellow - genuine brand est.1999 with registered trademark and cheapest per piece, but the quotation carries no GSTIN, address, phone, signature or validity, freight extra from 2000km, and its 185-pc schedule does not match the 96-pc BOQ",
-      "last_seen": "2026-08-21",
+      "assessment": "red - no GSTIN on quote despite charging GST, no verifiable online presence, 98838 is pre-GST (~1,16,629 all-in) AND excludes all cabling/conduit, amount-in-words mismatches figure, missing serials, 2-day validity, 75% advance",
+      "last_seen": "2026-08-25",
       "name": "CHANGI (Changi Lighting, Mumbai)"
     },
     "19AAVFT3543N1Z8": {
       "assessment": "red - valid GSTIN and full bank details, but FPI-branded goods are untraceable online yet priced ABOVE Philips, zero warranty clause, no returns, 100% advance, P&F extra; 46% above cheapest on the identical list",
       "last_seen": "2026-08-21",
       "name": "The Light Code, Salugara Siliguri"
+    },
+    "19BBGPD2141F1Z4": {
+      "assessment": "green - since 1995, 4.1 star/61 reviews, cleanest quote, but silent on cabling and warranty",
+      "last_seen": "2026-08-26",
+      "name": "SNS Infotech"
+    },
+    "19AEXFS6665N1ZM": {
+      "assessment": "yellow - only 4MP quote and 4MP rates undercut benchmark, valid GSTIN, but thin online presence (refurb-laptop focus), 100% advance, 7-day validity, ex-godown freight extra, cheaper CP Plus switch, vague warranty",
+      "last_seen": "2026-08-25",
+      "name": "Silicon Computers and Services"
     }
   }
 }
