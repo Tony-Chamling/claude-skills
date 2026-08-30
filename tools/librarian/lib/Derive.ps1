@@ -159,7 +159,13 @@ function Get-DerivedFacts {
         }
     }
 
-    # --- COLLIDE: skills claiming 3 or more of the same triggers ---
+    # --- COLLIDE: skills claiming 2 or more of the same triggers ---
+    # Threshold is 2, not 3, and that is deliberate. Measured 2026-08-22: skills
+    # carry ~7 triggers each and the largest real overlap in the whole index is 2,
+    # so a threshold of 3 sat above the ceiling of the data and this fact reported
+    # 0 forever while four genuine pairs went unseen. At 2 it emits 4 - signal, and
+    # still inside the "under 10" bound. Do not raise it without re-measuring the
+    # real overlap distribution first.
     $skills = New-Object System.Collections.Generic.List[hashtable]
     foreach ($p in $parsed) { if ($p.Kind -eq 'skill') { $skills.Add($p) } }
 
@@ -175,7 +181,7 @@ function Get-DerivedFacts {
                 if ($t -eq '-' -or $t -eq '') { continue }
                 if ($b -contains $t) { $shared.Add($t) }
             }
-            if ($shared.Count -ge 3) {
+            if ($shared.Count -ge 2) {
                 $coll.Add("##COLLIDE`t$($skills[$i].Name)`t$($skills[$j].Name)`t$($shared -join '|')")
             }
         }

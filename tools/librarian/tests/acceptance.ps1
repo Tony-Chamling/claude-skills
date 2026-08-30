@@ -75,6 +75,7 @@ if (Test-Path $nodescFile) {
 Assert-True ($seedCount -gt 0) '9a. data\nodesc.txt exists and has entries'
 Assert-Equal (@($facts | Where-Object { $_.StartsWith('##NODESC') }).Count) $seedCount '9. NODESC emitted once per observed name-only skill'
 Assert-Equal (@($facts | Where-Object { $_.StartsWith('##SEEDAGE') }).Count) 1 '9b. SEEDAGE age fact emitted'
+Assert-True ((@($facts | Where-Object { $_.StartsWith('##COLLIDE') }).Count) -gt 0)  '10a. COLLIDE fires on REAL data (floor: an upper bound alone passes at zero, which is how a threshold set above the data ceiling stayed green)'
 Assert-True ((@($facts | Where-Object { $_.StartsWith('##COLLIDE') }).Count) -lt 10) '10. collisions are signal not noise (under 10)'
 
 Write-Host ""
