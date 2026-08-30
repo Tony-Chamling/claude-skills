@@ -1,7 +1,7 @@
 {
  "_comment": "App Forge memory (schema v3). Read before building (Phase 2), append after (Phase 6). Lessons self-heal: contradicted -> confidence x0.6, confirmed -> bump last_confirmed, <0.3 -> retired. See references/self-improving-playbook.md. Never store secrets here.",
  "version": 3,
- "updated": "2026-08-20",
+ "updated": "2026-08-23",
  "owner_profile": "Non-coder (MIS/accounts, VK Shah Group). Windows 11, PowerShell. Plain language, safe option first. Most folders are not git repos.",
  "lessons": [
   {
@@ -483,6 +483,86 @@
    "added": "2026-08-20",
    "last_confirmed": "2026-08-20",
    "retired": false
+  },
+  {
+   "id": "stale-file-cause-is-the-service-worker",
+   "category": "pitfall",
+   "stack": "html",
+   "confidence": 0.9,
+   "added": "2026-08-23",
+   "last_confirmed": "2026-08-23",
+   "lesson": "When a locally served app keeps running its PRE-EDIT code, suspect a SERVICE WORKER before the http.server cache. A worker installed by an earlier test session keeps controlling that origin across reloads, and if it serves versioned assets cache-first the URL js/x.js?v=14 never changes locally - so every reload, hard reload and cache-busted NAVIGATION still yields the old module. Busting the HTML's query does nothing for the script URLs. Fix: unregister every registration AND caches.delete() every cache, or bypass entirely with `(0,eval)(await (await fetch('js/x.js?bust='+Date.now(),{cache:'reload'})).text())`. ALWAYS fingerprint before asserting: `/newToken/.test(someFn.toString())`.",
+   "evidence": "market-tracker 2026-08-23: after editing js/picks.js the pane still served the old file. navigator.serviceWorker.controller was true, caches held 'http://127.0.0.1:8775/js/picks.js?v=14', and unregistering was not enough on its own - the HTTP cache still held it. The fingerprint check caught it; without it the L3 run would have gone green against the pre-edit file and proved nothing."
+  },
+  {
+   "id": "fingerprint-loaded-source-before-dom-asserts",
+   "category": "strategy",
+   "stack": "html",
+   "confidence": 0.9,
+   "added": "2026-08-23",
+   "last_confirmed": "2026-08-23",
+   "lesson": "Make the FIRST L3 step a fingerprint of the loaded source, not a DOM assertion: `fn.toString()` must contain a token that exists only in the new code. It is two lines, it runs before anything else, and it converts the entire class of 'green run against a stale file' into an immediate visible failure.",
+   "evidence": "market-tracker 2026-08-23: the fingerprint returned false and stopped a false green. The same session had already been bitten by a stale cached module twice that day."
+  },
+  {
+   "id": "mutate-the-object-the-renderer-reads",
+   "category": "pitfall",
+   "stack": "html",
+   "confidence": 0.8,
+   "added": "2026-08-23",
+   "last_confirmed": "2026-08-23",
+   "lesson": "When injecting a synthetic case for a UI test, mutate the object the RENDERER resolves, not the one you found yourself. Apps commonly look records up through a normalising matcher (base-symbol, slug, lowercased name) that returns a different instance than a plain .find() on the same array. Assert identity (`matcher(id) === myObj`) or mutate `matcher(id)` directly, or the feature will look broken when only the harness is.",
+   "evidence": "market-tracker 2026-08-23: aiData.stocks.find(s=>s.sym===X) !== matchAI(X); the earnings badge read as 'not rendering' for one attempt until identity was checked."
+  },
+  {
+   "id": "l3-render-is-not-proof-the-builder-emits",
+   "category": "rule",
+   "stack": "*",
+   "confidence": 0.9,
+   "added": "2026-08-23",
+   "last_confirmed": "2026-08-23",
+   "lesson": "When a feature spans a BUILD step and a RENDER step, L3 in the browser proves only half of it. Injecting a synthetic value into the object the renderer reads proves the badge draws; it proves NOTHING about whether the builder ever writes that field. Before claiming the feature is done, run the real builder and assert the field's presence in the artifact IT wrote - and, if the site is live, in the copy the server is actually serving.",
+   "evidence": "2026-08-23 STOCK Mining earnings-risk badge. Passed L3 with an injected earnIn, was committed and published the same evening. Two days later the LIVE analysis.json still had earnIn on 0 of 188 non-box >=4-star stocks and no screenerDate key at all, because build_analysis.py had not been run since the edit - the phone was serving new code over pre-feature data, and the first real execution would have been an unattended, self-publishing 10:30 scheduled task."
+  },
+  {
+   "id": "run-the-scheduled-task-before-the-schedule-does",
+   "category": "rule",
+   "stack": "*",
+   "confidence": 0.9,
+   "added": "2026-08-23",
+   "last_confirmed": "2026-08-23",
+   "lesson": "Editing a script that an unattended scheduled task runs means the NEXT execution is the first test, with nobody watching. Run the task's exact command by hand first. Check its LastTaskResult too: 267011 (0x41303) is 'has not run yet', not success - a freshly registered task has never proven anything.",
+   "evidence": "2026-08-23: build_analysis.py was edited 4 times in one day (earnings widening, negative-day guard, screenerDate stamp, band-seed fix) and never executed. 'STOCK Mining - Morning Refresh' showed last=1999-11-30 rc=267011 - registered 2026-08-21, never fired, first firing Monday 10:30, and morning-refresh.bat publishes on success and silently keeps the old analysis.json on failure. A crash there is invisible: the phone just keeps showing Friday."
+  },
+  {
+   "id": "or-zero-turns-not-measured-into-measured-zero",
+   "category": "pitfall",
+   "stack": "*",
+   "confidence": 0.9,
+   "added": "2026-08-23",
+   "last_confirmed": "2026-08-23",
+   "lesson": "`value.get(k) or 0` in a REPORTING layer converts 'not measured' into 'measured zero' and prints it with the same confidence as a real number. When a computing layer deliberately OMITS a key to signal 'no data' - which is the correct design - every consumer must test for the key's absence, not coerce it. Check `x is None` and print a sentence, never a fallback number.",
+   "evidence": "2026-08-23 STOCK Mining. track_record._shadow correctly omits `edge` and `beatPct` when the Nifty fetch fails (market_gate returns no 'last' key), and two of its own oracles assert that it refuses to invent a benchmark. The health_check.py line written in the SAME session then did `sh.get(\"edge\") or 0` and rendered 'edge +0.0%, 0% beat the index' under [ OK ] - on precisely the day the data source is down and the user is instructed to run that file first. Found by the tester, reproduced, fixed, and now covered by a BEHAVIOURAL oracle: an earlier grep-based check matched the comment explaining the bug and failed the corrected file."
+  },
+  {
+   "id": "assert-the-edit-changed-the-text-not-that-the-anchor-exists",
+   "category": "rule",
+   "stack": "*",
+   "confidence": 0.95,
+   "added": "2026-08-23",
+   "last_confirmed": "2026-08-23",
+   "lesson": "A scripted edit must assert `out != s` (or a replacement COUNT) and then read the file back. Asserting that the anchor 'exists' is not the same check and passes while the edit does nothing: `s.startswith('@echo off')` is True on a CRLF file where `s.replace('@echo off\n', ...)` matches nothing. The script then writes the file back byte-identical and prints success. Open with newline='' and derive the separator from the file.",
+   "evidence": "2026-08-23 STOCK Mining, TWICE in one session. First: sed silently matched nothing in CRLF .bat files while reporting success. The lesson was noted and then broken hours later on auto-fundamentals.bat - the patch printed 'superseded note added', git showed the file unmodified, and only `git status` caught it. Every other patch that day survived because it asserted `s.count(OLD) == 1` on the exact replaced string."
+  },
+  {
+   "id": "never-replace-newlines-after-joining-on-them",
+   "category": "pitfall",
+   "stack": "*",
+   "confidence": 0.9,
+   "added": "2026-08-23",
+   "last_confirmed": "2026-08-23",
+   "lesson": "`NL.join(lines).replace(chr(10), NL)` DOUBLES the carriage returns when NL is CRLF - join already inserted \r\n, and the replace then rewrites the \n inside each one, giving \r\r\n. Do one or the other, never both. And when repairing it, strip EVERY \r rather than replacing \r\n with \n: that leaves the first CR of a doubled pair behind. `git diff --ignore-cr-at-eol` ignores ONE trailing CR, so a doubled pair still shows as a real diff - which is the signal that told the difference between an ending problem and a content problem.",
+   "evidence": "2026-08-23 STOCK Mining HANDOFF-ARCHIVE.md. 102 appended lines shipped as \r\r\n, and because the file had previously been stored LF the commit also diffed all 2,494 existing lines as changed - a ~100-line append reported as '2702 insertions, 2639 deletions'. That stat line was the only thing that gave it away. The first repair attempt (.replace(CRLF, LF)) left a lone CR and had to be redone."
   }
  ]
 }
