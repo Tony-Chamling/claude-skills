@@ -68,6 +68,42 @@ recalculate across the whole sheet on every edit. A sheet that feels sluggish at
 lost-update trap in SKILL.md — a Sheet stops being a safe store the moment two
 people write the same row, regardless of how few rows it has.
 
+## Google Sheets API v4 (the REST API — what a Python/Node app hits)
+
+Source: <https://developers.google.com/workspace/sheets/api/limits> — read 2026-09-02.
+
+**This is a different quota system from Apps Script above.** An external app
+talking to a Sheet is governed by these numbers, not by the 6-minute wall.
+
+| Limit | Value |
+|---|---|
+| Read requests/min **per project** | **300** |
+| Read requests/min **per user** per project | **60** |
+| Write requests/min **per project** | **300** |
+| Write requests/min **per user** per project | **60** |
+| Per-day cap | **None** — "no limit to the number of requests you can make per day" |
+| Cost | Free today. Google's page now states exceeding quota is "planned to incur charges to your Google Cloud billing account later in 2026." |
+
+**The trap: with a service account, 60/min is your real ceiling, not 300.** All
+traffic from one service account counts as one *user*, so the per-project lane
+never opens up. One write per second, sustained. Adding a second service account
+is the (ugly) way people buy the other 240.
+
+**The escape is batching, not more quota.** Quota counts *requests*, not rows —
+one `values.append` carrying 500 rows is **1 request**. Buffer and flush rather
+than writing per event, and 60/min stops mattering.
+
+Exceeding returns **HTTP 429**. Google prescribes truncated exponential backoff:
+`min((2^n) + random_ms, max_backoff)` with up to 1,000 ms jitter, max backoff
+32–64 s. `gspread` does **not** retry for you — wrap it yourself.
+
+**Not documented as atomic:** the `spreadsheets.values.append` reference says only
+that it finds a table and appends after the last row. It says *nothing* about
+concurrent appends, atomicity or races. Do not assume two simultaneous appends
+can't collide — serialise writes in your own process (one lock, or one worker
+draining a queue). This is checkable: the reference page has no concurrency
+section at all.
+
 ## SQLite
 
 Source: <https://www.sqlite.org/limits.html>
