@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+gspread
+tenacity
+google-auth
+requests
+jinja2
+tzdata

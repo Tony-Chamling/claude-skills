@@ -1,0 +1,8 @@
+service-account.json
+wal.jsonl
+wal.jsonl.processing
+wal.quarantine
+tests/run_*/
+venv/
+__pycache__/
+*.pyc

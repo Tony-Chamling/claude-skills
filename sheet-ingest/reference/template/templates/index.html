@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tool Crib Tracker</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 16px; max-width: 500px; margin: 0 auto; }
+        h1 { font-size: 28px; margin: 8px 0 20px; }
+        label { display: block; font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+        select, input { width: 100%; min-height: 64px; padding: 12px 16px; margin-bottom: 20px; font-size: 24px; border-radius: 10px; border: 2px solid #bbb; box-sizing: border-box; background: #fff; }
+        .btn-group { display: flex; gap: 12px; }
+        button { flex: 1; min-height: 96px; font-size: 26px; font-weight: 800; border: none; border-radius: 12px; color: white; letter-spacing: 1px; }
+        button:disabled { opacity: 0.5; }
+        .btn-out { background: #e53e3e; }
+        .btn-in { background: #38a169; }
+    </style>
+</head>
+<body>
+    <h1>🛠️ Tool Tracker</h1>
+    <form id="f" action="/log" method="POST">
+        <label>Foreman</label>
+        <select name="worker" id="worker" required>
+            <option value="" disabled selected>Select...</option>
+            {% for name in foremen %}
+            <option value="{{ name }}">{{ name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Tool Barcode / ID</label>
+        <input type="text" inputmode="numeric" name="tool" id="tool" placeholder="e.g. 1045" required autocomplete="off">
+
+        {% if needs_pin %}
+        <input type="hidden" name="pin" id="pin">
+        {% endif %}
+
+        <div class="btn-group">
+            <button type="submit" name="action" value="CHECK OUT" class="btn-out">CHECK OUT</button>
+            <button type="submit" name="action" value="CHECK IN" class="btn-in">CHECK IN</button>
+        </div>
+    </form>
+
+    <script>
+    (function () {
+        var f = document.getElementById('f');
+        var worker = document.getElementById('worker');
+        var tool = document.getElementById('tool');
+        var pin = document.getElementById('pin');
+
+        // Remember the foreman on this phone: one less tap in gloves.
+        try {
+            var last = localStorage.getItem('crib.worker');
+            if (last) { worker.value = last; }
+        } catch (e) {}
+        if (worker.value) { tool.focus(); } else { worker.focus(); }
+
+        // Site PIN: asked once per phone, then remembered.
+        if (pin) {
+            try {
+                var saved = localStorage.getItem('crib.pin');
+                if (!saved) { saved = prompt('Site PIN'); if (saved) localStorage.setItem('crib.pin', saved); }
+                pin.value = saved || '';
+            } catch (e) {}
+        }
+
+        // Double-tap guard. Disable AFTER the browser has serialised the form,
+        // otherwise the clicked button's value is dropped from the POST.
+        f.addEventListener('submit', function () {
+            try { localStorage.setItem('crib.worker', worker.value); } catch (e) {}
+            setTimeout(function () {
+                f.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+            }, 0);
+        });
+    })();
+    </script>
+</body>
+</html>
