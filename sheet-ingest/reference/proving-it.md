@@ -163,10 +163,20 @@ paths were rewritten with `sed`. `grep` for the old strings returned nothing —
 which is also what a broken grep returns. The positive control: grep for the
 **new** string and require the expected count. Both, every time.
 
-**9. Test rows never touch the repo root.** The smoke test once left
-`wal.jsonl.processing` at the root with two fake rows. Gitignored, invisible,
-and the daemon would have shipped them to the real Sheet on first deploy.
-Every harness redirects `main.WAL_FILE` under `tests/run_<name>/`.
+**9. Test rows never touch the repo root — and that includes the dev server.**
+The smoke test once left `wal.jsonl.processing` at the root with two fake rows.
+Gitignored, invisible, and the daemon would have shipped them to the real Sheet
+on first deploy. Every harness redirects `main.WAL_FILE` under
+`tests/run_<name>/`.
+
+**It came back a day later through a different door** (2026-09-03): a dev
+launcher started the real app from the repo directory to check a UI change, and
+four browser-typed rows landed in the root WAL. The harnesses were clean; the
+launcher was not. Anything that starts the real app — a launch config, a
+`run.ps1`, a manual `python main.py` while poking at the UI — must redirect the
+WAL too. The rule is not "harnesses write elsewhere", it is **"only the deployed
+instance may ever write to the real WAL path"**. Check with `ls wal.*` at the
+root after any UI session.
 
 ## Reading the numbers
 
