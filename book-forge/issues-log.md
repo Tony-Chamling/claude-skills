@@ -125,3 +125,43 @@ The theme-over-chapter decision proved itself here: the four sources overlap hea
 (two workshops plus two blueprints restating them), so a per-chapter output would
 have produced four parallel sets of near-duplicate files instead of three files that
 merge and attribute.
+
+---
+
+## 2026-09-14 — Forge #2 (Arthashastra, 165k words): the pipeline doesn't scale as written, and the extractor fails silently from PowerShell
+
+**What the skill said:** run `python scripts/extract.py <sources> --out "$WORK"`, then map,
+then write the reference files in the session, slicing with grep/sed. Grep every framework
+name before claiming it.
+
+**What actually happened:**
+- **extract.py from PowerShell 5.1 exited 1 with no output and left a 0-byte full_text.txt.**
+  The same command from Git Bash with Windows-style paths (`D:/Download/...`) worked
+  (165,082 words; a PyMuPDF page count gave 165,083 — positive control). From Git Bash with an
+  MSYS path (`/d/Download/...`, filename containing an apostrophe and parentheses) it printed
+  `no match` and exited 2. RapidOCR also initialises eagerly on a digital PDF.
+- **A 245k-token book can't be read in one session.** Eight parallel Opus readers wrote
+  digests; 6-9 agents at once exhausted the 5-hour session limit twice in one day and killed
+  every in-flight agent (memory: parallel-opus-agents-hit-session-limit). What saved the
+  work: readers were told to write incrementally. Writers told to "read, then write" left
+  nothing. Fix that held: a script routes A/B lessons by Book.Chapter into per-theme packs;
+  max 2 heavy agents at once; every agent saves section by section.
+- **Readers invented Sanskrit labels.** At least nine terms in the digests (upadhá,
+  akshapatala, vijigíshu, tantrayukti, prabhávasakti, utsáhasakti, Báhudantíputra, bahumukhya,
+  nitya/lábha) have ZERO hits in this translation — several came from the orchestrator's own
+  focus prompts. Plain grep would also have missed real terms, because the translation is
+  accented (vártá, dandaníti). An accent-folding checker (`term_check.py`: NFKD, strip
+  combining marks, count) caught them; a nonsense control word proved it can say MISSING.
+- Main-session review of writer output still found wrong or drifted claims in every file
+  (a teacher's name, a debate count 85 vs 60, "or" read as "and" in a debt rule), so writer
+  self-checks are not the last check.
+
+**Root cause:** Steps 3-6 assume the orchestrator reads the slices itself; at >100k words that
+puts the whole book in the main context and the session limit ends the run. Separately, "grep
+it" is only as good as the spelling you grep for.
+
+**Fixed in:** not yet in this skill's SKILL.md or extraction.md — the working scripts
+(`pack.py`, `term_check.py`, `check_overlap.py`, `coverage_audit.py`) live in the forge's
+scratch folder for kautilya-playbook. Proposed: a "Large source (>60k words)" section in
+SKILL.md (readers → packs → ≤2 writers → coverage audit), a PowerShell warning in
+extraction.md, and the four scripts moved into `scripts/`.
