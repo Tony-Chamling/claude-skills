@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-07-25",
+  "updated": "2026-09-19",
   "note": "This file LEARNS. scripts/playbook.py folds lessons in after each doc. Read it before writing; don't hand-edit unless you know the shape. Seeded 2026-07-25 from the first three VK Shah Group explainers.",
   "house_vocabulary": [
     {
@@ -52,6 +52,16 @@
       "term": "Legal Records",
       "seen_count": 1,
       "meaning": "record-keeping/custody function, NOT legal advisory; the advisory-style work runs through Delegation"
+    },
+    {
+      "term": "Crew PIN",
+      "seen_count": 1,
+      "meaning": "the shared PIN site staff type once to use the Xtract phone app; no Google account needed"
+    },
+    {
+      "term": "Xtract phone app",
+      "seen_count": 1,
+      "meaning": "bills + vendor cards only; checklist mode retired Sept 2026"
     }
   ],
   "phrasing_corrections": [
@@ -76,8 +86,8 @@
     },
     {
       "ext": "google-apps-script-webapp",
-      "how": "script.google.com/a/macros/<domain>/ URLs are login-gated to the workspace; Claude cannot open them. Describe the app from its backing sheet plus the user's description, and say in the reply that the app itself was not opened.",
-      "seen_count": 1
+      "how": "When the app's source repo is on this PC (e.g. xtract-upload-gas), describe it from Code.gs + Index.html + HANDOFF.md, not from the sheet - the code gives exact steps, statuses and field lists. The /exec link is still login-gated.",
+      "seen_count": 2
     },
     {
       "ext": ".xlsx",
@@ -142,6 +152,13 @@
       "one_liner": "group of 5 sub-systems (Master Database active; Career/Recruitment, Attendance, Payroll, HR Dashboard not started); P.C. HR",
       "contrast_with": "Master Checklist (tasks) - HR holds people records instead",
       "date": "2026-07-25"
+    },
+    {
+      "system": "Xtract (bills & vendor cards)",
+      "file": "D:\\Download\\Xtract-Bills-and-Vendor-Cards.docx",
+      "one_liner": "Phone photo of a bill or business card -> Drive + Gemini -> row in the office Sheet with checks (GSTIN, total, vendor run-on, duplicate); office reviews flagged rows. 2 pages: explainer + architecture",
+      "contrast_with": "Daily Account Checklist (says WHEN bills are captured; Xtract is HOW)",
+      "date": "2026-09-19"
     }
   ],
   "inference_log": [
@@ -186,6 +203,24 @@
       "status": "unconfirmed",
       "truth": "System Master says Not Started, but the VKSG HR Suite already has a live Career Page v3. The register may be stale.",
       "date": "2026-07-25"
+    },
+    {
+      "topic": "Xtract review owner",
+      "status": "unconfirmed",
+      "truth": "Doc says 'Office (accounts)' reviews flagged rows - no named person in any source",
+      "date": "2026-09-19"
+    },
+    {
+      "topic": "Xtract 'why it is maintained' bullets",
+      "status": "unconfirmed",
+      "truth": "Written from what the app does (no retyping, same-day, photo proof, flags, vendor directory) - Tony gave no reasons in his own words",
+      "date": "2026-09-19"
+    },
+    {
+      "topic": "Xtract is not the approval step",
+      "status": "unconfirmed",
+      "truth": "Doc says the office checks each row against its photo before use - implied by the 'review' statuses, not stated by Tony",
+      "date": "2026-09-19"
     }
   ]
 }

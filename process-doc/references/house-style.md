@@ -27,6 +27,7 @@ consistent look across the set is worth more than per-doc colour.
 | `keyvalue` | `key`, `value`, `after?` | **Key:**  value on one line |
 | `note` | `text`, `after?` | Italic closing line |
 | `spacer` | `after?` | Blank gap |
+| `pagebreak` | — | Next block starts a new page. Only for a deliberate second (technical) page — the explainer itself stays one page |
 
 ## Fixed metrics
 

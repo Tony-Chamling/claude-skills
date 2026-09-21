@@ -30,7 +30,7 @@ function loadDocx() {
 
 const {
   Document, Packer, Paragraph, TextRun, AlignmentType,
-  Table, TableRow, TableCell, WidthType, BorderStyle, ShadingType, LevelFormat,
+  Table, TableRow, TableCell, WidthType, BorderStyle, ShadingType, LevelFormat, PageBreak,
 } = loadDocx();
 
 // ---- house style -----------------------------------------------------------
@@ -204,6 +204,11 @@ for (const blk of spec.sections || []) {
       break;
     case "spacer":
       children.push(new Paragraph({ spacing: { after: blk.after ?? 120 }, children: [] }));
+      break;
+    case "pagebreak":
+      // Starts the next block on a new page - for a one-page explainer that
+      // carries a second, technical page (e.g. an architecture sheet).
+      children.push(new Paragraph({ children: [new PageBreak()] }));
       break;
     default:
       throw new Error("Unknown block type: " + blk.type);
