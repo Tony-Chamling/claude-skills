@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-08-26",
+  "updated": "2026-09-11",
   "note": "This file LEARNS. It ships seeded but empty. scripts/playbook.py record/outcome append to it after each real analysis. Do not hand-edit unless you know the shape.",
   "hidden_cost_patterns": [
     {
@@ -202,6 +202,82 @@
     {
       "pattern": "An internal Excel RATE SHEET is not a bill of materials: its QTY column is indicative for rate discovery (qty 1 or 10 placeholders), NOT the job scope. Reading it as a BOM produced 8 confident but false findings (missing HDD, undersized PoE, 40 cameras vs the real 19). Confirm scope from the vendor quote or the buyer, never from a rate sheet's quantities",
       "seen_count": 1
+    },
+    {
+      "pattern": "NVR quoted has NO PoE ports (CP-UNR-4K4322-V3, single RJ-45) while all 20 cameras are PoE - switch never quoted, system cannot function as sold",
+      "seen_count": 1
+    },
+    {
+      "pattern": "All Cat6 cabling, conduit and connectors omitted from a 20-camera IP CCTV quote",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Installation billed at Rs 300/camera while labelled 'SITC' (turnkey) - rate proves cabling is excluded",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Single 6TB HDD gives only 10-17 days retention for 20 cameras, not the assumed 30 days",
+      "seen_count": 1
+    },
+    {
+      "pattern": "HDD quoted as 'Toshiba 6TB Surveillance' with no model number - S300 vs S300 Pro is a real price and performance gap",
+      "seen_count": 1
+    },
+    {
+      "pattern": "EPABX quote provides ONE handset for a 32-extension system - extension instruments and telephone cable both unquoted",
+      "seen_count": 1
+    },
+    {
+      "pattern": "No UPS/battery backup quoted on either system (recording and exchange both stop on power cut)",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Warranty duration stated nowhere despite a clause that voids warranty",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Same vendor re-quoted the same site a month later and silently removed the PoE switch, rack and boxes (Rs 16,485) while the headline total went DOWN Rs 1,285 - the cut reads as a discount",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Brand swap between two revisions of the same site (PRAMA to CP Plus) moved per-camera rates up 5-7% under an unchanged headline",
+      "seen_count": 1
+    },
+    {
+      "pattern": "HDD capacity upgraded 4TB to 6TB (+Rs 7,500) in the same revision that removed infrastructure, masking the removal",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Cabling excluded by BOTH vendors - one states it explicitly in a note, the other is simply silent",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Proforma 'discount' of 15.254% is exactly 18/118 - GST backed out of GST-inclusive quoted rates; reads as a 15% discount, real discount is zero",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quantity switched from pieces in the quote (136 pcs) to full boxes in the proforma (7 boxes) with pieces-per-box never stated - right only at 20-22 pcs/box; one box extra at 25/box, 10 pcs short at 18/box",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Line item silently dropped between quote and proforma (Rs 8,000 highlighter) - if re-ordered later it brings a second cartage",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Tile area priced on nominal imperial size (8x4 = 32 sq ft) while a 1200x2400 slab is 31.0 sq ft - +3.2% per real sq ft; compare dealers per slab, not per sq ft",
+      "seen_count": 1
+    },
+    {
+      "pattern": "No brand, grade, thickness or batch on any tile line in quote or proforma - delivered goods cannot be verified or benchmarked",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Large-format slabs ordered with zero spare (5 slabs = 155 real sq ft vs 160 quoted) - a reorder risks shade/batch mismatch plus a second cartage",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quote leaves Subtotal, Labour Charges, Total Amount and Valid Until cells blank",
+      "seen_count": 1
     }
   ],
   "red_flag_patterns": [
@@ -335,6 +411,66 @@
     },
     {
       "pattern": "Quote lists PVC boxes and installation matched exactly to camera count but zero metres of cable - selective completeness is a tell that cabling was deliberately left out",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Charges 18% GST but prints no GSTIN anywhere - input tax credit at risk and registration itself in doubt",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quantity/Unit column left entirely blank on every line of the quotation",
+      "seen_count": 1
+    },
+    {
+      "pattern": "No warranty clause anywhere in the document",
+      "seen_count": 1
+    },
+    {
+      "pattern": "2-day quotation validity used to force a decision",
+      "seen_count": 1
+    },
+    {
+      "pattern": "75% advance to a vendor with no GSTIN, no bank details and no verifiable online presence",
+      "seen_count": 1
+    },
+    {
+      "pattern": "No bank account named - only 'payment in favour of OM SERVICE'",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendor quote carries no validity period and no delivery date",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Same vendor repeated the identical cabling+warranty silence three weeks after it was first recorded",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Total in WORDS (Rs 1,00,538) disagrees with total in FIGURES (Rs 98,838) by Rs 1,700 on the same quotation",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Line total printed as 428 where qty x rate = 420 (12 x 35) - small, but the arithmetic is not machine-generated",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Only ONE quotation exists for the 32-line EPABX - no comparison is possible and none was requested from a second vendor",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quote GSTIN fails checksum as printed (letter O typed for digit zero), and the corrected GSTIN's PAN initial does not match the trade name on the letterhead",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Vendor's own HSN on the proforma (6907 23 00, water absorption above 10% = wall-tile class) contradicts the quoted use (washroom floor)",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Quote issued under one entity while bank account and billing belong to a sister entity",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Customer phone number differs between quote and proforma",
       "seen_count": 1
     }
   ],
@@ -548,6 +684,90 @@
       "category": "financial",
       "conceded_count": 0,
       "refused_count": 0
+    },
+    {
+      "ask": "Itemise the PoE switch, Cat6 cable, conduit and connectors that the quote omits",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "State explicitly whether the Rs 300/camera SITC charge includes cable laying",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Put CP Plus standard 2-year parts+labour on-site warranty in writing on the invoice",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Confirm exact HDD part number and quote a second 6TB drive in the free SATA bay for 30-day retention",
+      "category": "spares",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Commit a delivery date from PO and hold prices 90 days",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "40% with PO, 60% on commissioning and handover instead of advance-heavy terms",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Ask the vendor whose second quote dropped the switch and rack to re-state whether they are excluded or assumed already on site",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Get the cabling quantum (approx 800m Cat6) itemised by both vendors so the two headlines mean the same thing",
+      "category": "bundled",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Get a second quotation for the EPABX before any comparison is possible",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Spec sheet proving the 200x200 floor tile suits a wet floor (water absorption, PEI class, slip rating) or a floor-rated swap at the same price",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Bill the floor tile by pieces needed - drop the 7th box if 6 boxes cover 136 pcs",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "All 5 slabs from one batch with batch no. on the invoice; free replacement of any slab broken in transit or unloading",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Reserve one extra slab of the same batch for 30 days, paid only if used",
+      "category": "spares",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "50% advance, balance on delivery after inspection; cartage to include unloading, with a committed delivery date",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
     }
   ],
   "vendor_notes": {
@@ -572,8 +792,8 @@
       "name": "Fyrax India"
     },
     "not-printed-on-quote": {
-      "assessment": "withdrawn - best-structured offer in the set (30% advance, 18mo warranty, FOR site, ex-stock, only vendor to itemise panels at Rs 24,500) but its 28-Jul quote covers 4 of 6 sets and no transfer pump, so it is stale and must re-quote",
-      "last_seen": "2026-07-30",
+      "assessment": "cheapest on every comparable line of the identical PRAMA BOM, but total-in-words disagrees with total-in-figures by Rs 1,700 and a line total is over-multiplied by Rs 8",
+      "last_seen": "2026-09-09",
       "name": "Supertech Engineering & Trade Pvt Ltd"
     },
     "19AAYFS3756K1Z5": {
@@ -612,8 +832,8 @@
       "name": "Global Light Studio, Siliguri"
     },
     "NOT PRINTED": {
-      "assessment": "red - no GSTIN on quote despite charging GST, no verifiable online presence, 98838 is pre-GST (~1,16,629 all-in) AND excludes all cabling/conduit, amount-in-words mismatches figure, missing serials, 2-day validity, 75% advance",
-      "last_seen": "2026-08-25",
+      "assessment": "red - charges 18% GST with no GSTIN, PAN, email, bank details or website; blank quantity column on all 5 lines; no warranty clause; 2-day validity; 75% advance; quotes ONE telephone for a 32-extension EPABX",
+      "last_seen": "2026-09-09",
       "name": "CHANGI (Changi Lighting, Mumbai)"
     },
     "19AAVFT3543N1Z8": {
@@ -622,14 +842,24 @@
       "name": "The Light Code, Salugara Siliguri"
     },
     "19BBGPD2141F1Z4": {
-      "assessment": "green - since 1995, 4.1 star/61 reviews, cleanest quote, but silent on cabling and warranty",
-      "last_seen": "2026-08-26",
+      "assessment": "arithmetic clean, but its later 17-Aug quote for the same site silently dropped Rs 16,485 of switch/rack/boxes that its own 25-Jul quote included, while the headline fell Rs 1,285",
+      "last_seen": "2026-09-09",
       "name": "SNS Infotech"
     },
     "19AEXFS6665N1ZM": {
       "assessment": "yellow - only 4MP quote and 4MP rates undercut benchmark, valid GSTIN, but thin online presence (refurb-laptop focus), 100% advance, 7-day validity, ex-godown freight extra, cheaper CP Plus switch, vague warranty",
       "last_seen": "2026-08-25",
       "name": "Silicon Computers and Services"
+    },
+    "19AAWFG6793J1ZA": {
+      "assessment": "yellow - valid GSTIN, Udyam-registered, Tally proforma arithmetic clean to the paisa and rates identical to the quote (GST-inclusive); but no brand/thickness/batch on any line, payment/delivery/bank fields blank, no online listing under its own name",
+      "last_seen": "2026-09-11",
+      "name": "Garg Distributors (Siliguri)"
+    },
+    "19AAIFH7314L1ZO": {
+      "assessment": "red on paperwork - printed GSTIN fails checksum (letter O for zero); corrected ...1Z0 has PAN initial H and is search-indexed to Hindusthan Traders (electricals, Sevoke Road) - unconfirmed; bank a/c and email are Garg Distributors'; no validity, no total; not the payee",
+      "last_seen": "2026-09-11",
+      "name": "Garg's Studio (Siliguri) - quote issuer, same group as Garg Distributors"
     }
   }
 }
