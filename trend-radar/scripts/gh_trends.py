@@ -336,10 +336,14 @@ def mode_releases(a):
           "| Repo | Release | Published | Notes |", "|---|---|---|---|"]
 
     for repo in watch:
-        data, err = api_get(f"repos/{repo}/releases?per_page=5")
+        # per_page was 5: claude-code ships near-daily, so 5 releases filled the
+        # window and silently hid 2.1.265 on 2026-09-13. Fetch more, and say so
+        # when even this many might not reach the start of the window.
+        data, err = api_get(f"repos/{repo}/releases?per_page=20")
         if err:
             errors.append(f"{repo} -> {err}")
             continue
+        in_window = 0
         for rel in data or []:
             pub = rel.get("published_at")
             if not pub:
@@ -347,6 +351,7 @@ def mode_releases(a):
             when = datetime.fromisoformat(pub.replace("Z", "+00:00"))
             if when < cutoff:
                 continue
+            in_window += 1
             body = (rel.get("body") or "").replace("\n", " ").replace("|", "/")
             rec = {"repo": repo, "tag": rel.get("tag_name"),
                    "name": rel.get("name"), "published": pub,
@@ -356,6 +361,9 @@ def mode_releases(a):
             out.append(rec)
             md.append(f"| {repo} | [{rec['tag']}]({rec['url']}) | "
                       f"{pub[:10]} | {body[:110]} |")
+        if data and in_window == len(data):
+            errors.append(f"{repo} -> all {len(data)} fetched releases fall inside the "
+                          "window; older ones in the window may be missing")
 
     if len(md) == 4:
         md.append("| _nothing new in the window_ | | | |")

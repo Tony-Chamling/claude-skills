@@ -31,3 +31,19 @@ mrdoob/three.js
 # --- behind montage-motion / video-tools / photo-editor ---
 FFmpeg/FFmpeg
 python-pillow/Pillow
+
+# --- behind crib-tracker (FastAPI + WAL -> Sheet) ---
+fastapi/fastapi
+encode/uvicorn
+jd/tenacity
+pallets/jinja2
+psf/requests
+
+# --- behind Xtract / VendorInvoices ---
+pypdfium2-team/pypdfium2
+anthropics/anthropic-sdk-python
+
+# --- behind OpenMontage ---
+pydantic/pydantic
+remotion-dev/remotion
+openai/openai-python
