@@ -23,13 +23,62 @@ BN = {"০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4",
       "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9"}
 
 
+AR = {v: k for k, v in BN.items()}
+
+
 def bengali_to_arabic(s):
     """Digit transliteration is exact and deterministic - the hard part is the
     reading, not this."""
     return "".join(BN.get(c, c) for c in s)
 
 
-def detect(img=IMG, box=BOX, excl=EXCL, outdir=OUTDIR, save=True):
+def arabic_to_bengali(s):
+    return "".join(AR.get(c, c) for c in s)
+
+
+def merge_labels(manifest, readings, out=None):
+    """Merge hand-read numbers into the manifest.
+
+    readings file: one `id=value` per line. The value may be Bengali or Arabic
+    digits - the other script is derived, because that mapping is exact. A
+    trailing `?` marks the read as uncertain, which routes it to a separate DXF
+    layer instead of being emitted as fact.
+    """
+    import json
+    with open(manifest, encoding="utf-8") as fh:
+        data = json.load(fh)
+    read = {}
+    with open(readings, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            gid, val = line.split("=", 1)
+            val = val.strip()
+            confident = not val.endswith("?")
+            val = val.rstrip("?").strip()
+            if not val:
+                continue
+            if any(c in BN for c in val):
+                bn, en = val, bengali_to_arabic(val)
+            else:
+                bn, en = arabic_to_bengali(val), val
+            read[int(gid.strip())] = (bn, en, confident)
+
+    hit = 0
+    for g in data["groups"]:
+        if g["id"] in read:
+            g["bn"], g["en"], g["confident"] = read[g["id"]]
+            hit += 1
+    out = out or manifest
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=1)
+    print(f"merged {hit} of {len(read)} readings into {len(data['groups'])} groups")
+    print(f"wrote {out}")
+    return hit
+
+
+def detect(img=IMG, box=BOX, excl=EXCL, outdir=OUTDIR, save=True, min_digits=2):
     BOX_, EXCL_, OUTDIR_ = tuple(box), list(excl), outdir
     bgr = cv2.imread(img)
     if bgr is None:
@@ -112,20 +161,38 @@ def detect(img=IMG, box=BOX, excl=EXCL, outdir=OUTDIR, save=True):
         if gw < 8 or gh < 7 or gw > 400:
             continue
         mem.sort(key=lambda i: cen[i][0])              # left to right
-        groups.append(dict(id=len(groups) + 1,
-                           x=int(gx), y=int(gy), w=int(gw), h=int(gh),
+        groups.append(dict(x=int(gx), y=int(gy), w=int(gw), h=int(gh),
                            n_digits=len(mem),
                            cx=float(gcen[gi][0]), cy=float(gcen[gi][1])))
-    print(f"number groups: {len(groups)}")
+    raw = len(groups)
+
+    # A single glyph is almost always a fragment, not a dag number - on this
+    # sheet 1034 of 1899 groups were 1-digit while the real numbers are 3-digit.
+    # Dropping them is what makes reading by eye tractable.
+    groups = [g for g in groups if g["n_digits"] >= min_digits]
+
+    # Order the way the map reads: banded top-to-bottom, left-to-right within a
+    # band. Neighbouring dag numbers are often near-sequential, so a spatial
+    # order gives a free sanity check while reading.
+    band = max(int(med_h * 2.5), 20) if groups else 1
+    groups.sort(key=lambda g: (int(g["cy"] // band), g["cx"]))
+    for i, g in enumerate(groups, 1):
+        g["id"] = i
+    print(f"number groups: {len(groups)} kept of {raw} "
+          f"(dropped {raw-len(groups)} with <{min_digits} digits)")
 
     if not save:
         return groups
     os.makedirs(os.path.join(OUTDIR_, "sheets"), exist_ok=True)
 
-    # contact sheets: upscale each number so it is actually readable
-    PAD, UP, COLS, ROWS = 4, 5, 6, 10
+    # Contact sheets. Render each number BINARISED, not as a raw colour crop:
+    # the brown-on-tan original is muddy at 15 px and the digits are genuinely
+    # ambiguous, while an Otsu threshold of the upscaled crop is crisp enough to
+    # separate 6/8 and 3/9. The reading is done by eye, so legibility here is
+    # the whole ballgame.
+    PAD, UP, COLS, ROWS = 5, 9, 5, 8
     per = COLS * ROWS
-    cell_w, cell_h = 330, 110
+    cell_w, cell_h = 380, 132
     for s0 in range(0, len(groups), per):
         chunk = groups[s0:s0 + per]
         sheet = np.full((ROWS * cell_h, COLS * cell_w, 3), 255, np.uint8)
@@ -136,8 +203,12 @@ def detect(img=IMG, box=BOX, excl=EXCL, outdir=OUTDIR, save=True):
             crop = sub[cy0:cy1, cx0:cx1]
             if crop.size == 0:
                 continue
-            sc = min((cell_w - 90) / crop.shape[1], (cell_h - 20) / crop.shape[0], UP)
+            sc = min((cell_w - 86) / crop.shape[1], (cell_h - 16) / crop.shape[0], UP)
             crop = cv2.resize(crop, None, fx=sc, fy=sc, interpolation=cv2.INTER_CUBIC)
+            gg = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+            gg = cv2.threshold(gg, 0, 255,
+                               cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+            crop = cv2.cvtColor(gg, cv2.COLOR_GRAY2BGR)
             r, c = divmod(k, COLS)
             oy, ox = r * cell_h + 10, c * cell_w + 80
             h2, w2 = crop.shape[:2]
@@ -161,16 +232,23 @@ if __name__ == "__main__":
     import argparse
     sys.stdout.reconfigure(encoding="utf-8")     # Bengali dies on cp1252
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", nargs="?", default="detect", choices=["detect", "check"])
+    ap.add_argument("cmd", nargs="?", default="detect",
+                    choices=["detect", "check", "label"])
+    ap.add_argument("--manifest")
+    ap.add_argument("--readings")
     ap.add_argument("--image", default=IMG)
     ap.add_argument("--box", type=int, nargs=4, default=list(BOX))
     ap.add_argument("--exclude", type=int, nargs=4, action="append", default=None)
     ap.add_argument("--out-dir", default=OUTDIR)
+    ap.add_argument("--min-digits", type=int, default=2)
     a = ap.parse_args()
     if a.cmd == "check":
         print(bengali_to_arabic("৬২২"), bengali_to_arabic("৫০৪"),
-              bengali_to_arabic("৯৮৭"))
+              bengali_to_arabic("৯৮৭"), arabic_to_bengali("404"))
+    elif a.cmd == "label":
+        merge_labels(a.manifest or os.path.join(a.out_dir, "number_groups.json"),
+                     a.readings)
     else:
         detect(a.image, tuple(a.box),
                [tuple(e) for e in a.exclude] if a.exclude is not None else EXCL,
-               a.out_dir)
+               a.out_dir, True, a.min_digits)

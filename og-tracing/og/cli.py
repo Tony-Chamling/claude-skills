@@ -29,7 +29,27 @@ def polygonise(polys_m, min_area):
     return faces
 
 
-def write_dxf(path, polys_m, faces, box, s, notes, bridges=()):
+def load_labels(path, box, s):
+    """dag numbers -> (x_m, y_m, bengali, english, confident) in drawing coords."""
+    import json
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    ox, oy1 = box[0], box[3]
+    out = []
+    for g in data.get("groups", []):
+        bn = (g.get("bn") or "").strip()
+        en = (g.get("en") or "").strip()
+        if not bn and not en:
+            continue                      # undetected / unread -> place nothing
+        # cx,cy are relative to the crop box, not the full scan
+        x = float(g["cx"]) * s
+        y = (float(oy1) - (float(g["cy"]) + box[1])) * s
+        out.append((x, y, bn, en, bool(g.get("confident", False))))
+    return out
+
+
+def write_dxf(path, polys_m, faces, box, s, notes, bridges=(), labels=(),
+              th=7.0):
     doc = ezdxf.new("R2010", setup=True)
     doc.units = 6
     doc.header["$INSUNITS"] = 6
@@ -37,8 +57,13 @@ def write_dxf(path, polys_m, faces, box, s, notes, bridges=()):
     msp = doc.modelspace()
     for name, col in (("MAP-PLOT-BOUNDARY", 7), ("MAP-PLOT-POLYGON", 3),
                       ("MAP-INFERRED-JOIN", 1), ("MAP-SHEET-EXTENT", 8),
-                      ("MAP-NOTES", 2)):
+                      ("MAP-NOTES", 2), ("MAP-DAG-BENGALI", 5),
+                      ("MAP-DAG-ENGLISH", 6), ("MAP-DAG-UNCERTAIN", 1)):
         doc.layers.add(name, color=col)
+    # Bengali needs a TrueType style; an SHX font renders the digits as boxes.
+    # Nirmala UI ships with Windows and covers Bengali.
+    if "BENGALI" not in doc.styles:
+        doc.styles.new("BENGALI", dxfattribs={"font": "Nirmala.ttc"})
 
     for p in polys_m:
         msp.add_lwpolyline(p, dxfattribs={"layer": "MAP-PLOT-BOUNDARY"})
@@ -52,6 +77,22 @@ def write_dxf(path, polys_m, faces, box, s, notes, bridges=()):
     for f in faces:
         msp.add_lwpolyline(list(f.exterior.coords),
                            dxfattribs={"layer": "MAP-PLOT-POLYGON"}, close=True)
+
+    # Dag numbers. Bengali sits at the centroid where the number is written;
+    # English sits just below it, on its own layer so either can be turned off.
+    # An uncertain read goes on MAP-DAG-UNCERTAIN instead of being emitted as
+    # fact - a wrong dag number is worse than a blank one.
+    for x, y, bn, en, confident in labels:
+        bn_layer = "MAP-DAG-BENGALI" if confident else "MAP-DAG-UNCERTAIN"
+        en_layer = "MAP-DAG-ENGLISH" if confident else "MAP-DAG-UNCERTAIN"
+        if bn:
+            msp.add_text(bn, height=th,
+                         dxfattribs={"layer": bn_layer, "style": "BENGALI"}
+                         ).set_placement((x, y + th * 0.15))
+        if en:
+            msp.add_text(en, height=th * 0.85,
+                         dxfattribs={"layer": en_layer}
+                         ).set_placement((x, y - th * 1.05))
 
     wm = (box[2] - box[0]) * s
     hm = (box[3] - box[1]) * s
@@ -86,6 +127,14 @@ def main():
     ap.add_argument("--polygons", action="store_true")
     ap.add_argument("--min-area", type=float, default=200.0, help="m2")
     ap.add_argument("--score", action="store_true")
+    # OFF by default. The layer records bridges ATTEMPTED on the mask; where the
+    # resulting line was later pruned as a spur, a red mark is left sitting on
+    # blank paper with no geometry under it. Useful for auditing bridging, not
+    # for handing over.
+    ap.add_argument("--inferred", action="store_true",
+                    help="emit MAP-INFERRED-JOIN (audit layer, noisy)")
+    ap.add_argument("--labels", help="JSON of dag numbers from dagnumbers.py")
+    ap.add_argument("--text-height", type=float, default=7.0, help="metres")
     ap.add_argument("--note", action="append", default=[])
     ap.add_argument("--set", action="append", default=[],
                     help="override any engine knob, e.g. --set bridge_r=30")
@@ -115,8 +164,14 @@ def main():
               f"total {sum(f.area for f in faces)/10000:.1f} ha", flush=True)
 
     bridges = stats.pop("bridge_segments", [])
+    labels = load_labels(args.labels, args.box, args.m_per_px) if args.labels else []
+    if labels:
+        n_conf = sum(1 for l in labels if l[4])
+        print(f"dag numbers: {len(labels)} placed, {n_conf} confident, "
+              f"{len(labels)-n_conf} on MAP-DAG-UNCERTAIN", flush=True)
     wm, hm = write_dxf(args.out, polys_m, faces, args.box, args.m_per_px,
-                       args.note, bridges)
+                       args.note, bridges if args.inferred else [], labels,
+                       args.text_height)
     print(f"[{time.time()-t0:6.1f}s] wrote {args.out} "
           f"({os.path.getsize(args.out)/1e6:.1f} MB)", flush=True)
     if faces:
