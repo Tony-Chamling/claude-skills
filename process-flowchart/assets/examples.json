@@ -1,0 +1,570 @@
+{
+ "_about": "Worked charts that rendered clean. ITC Reco = patterns D (split/rejoin) + E (3-way). FASTag = pattern B (side End). Approval Loop = pattern C (loop back).",
+ "charts": [
+  {
+   "sheet": "ITC Reco",
+   "title": "ITC Reco — 2B vs Books",
+   "subtitle": "From the handwritten note · boxes can be moved, arrows stay attached",
+   "nodes": [
+    {
+     "id": "start",
+     "kind": "term",
+     "cx": 315,
+     "y": 84,
+     "w": 110,
+     "h": 28,
+     "title": "Start"
+    },
+    {
+     "id": "p1",
+     "kind": "step",
+     "cx": 315,
+     "y": 132,
+     "w": 250,
+     "h": 34,
+     "title": "Log in to the GST portal"
+    },
+    {
+     "id": "p2",
+     "kind": "step",
+     "cx": 315,
+     "y": 186,
+     "w": 250,
+     "h": 46,
+     "title": "Go to the Return Dashboard",
+     "detail": "Select quarter & month"
+    },
+    {
+     "id": "d1",
+     "kind": "decision",
+     "cx": 315,
+     "y": 252,
+     "w": 170,
+     "h": 80,
+     "title": "2B available?",
+     "detail": "(quarter end)"
+    },
+    {
+     "id": "p3",
+     "kind": "step",
+     "cx": 105,
+     "y": 352,
+     "w": 150,
+     "h": 34,
+     "title": "Download 2B"
+    },
+    {
+     "id": "p4",
+     "kind": "step",
+     "cx": 525,
+     "y": 352,
+     "w": 150,
+     "h": 40,
+     "title": "Download 2A",
+     "detail": "(monthly)"
+    },
+    {
+     "id": "p5",
+     "kind": "step",
+     "cx": 315,
+     "y": 412,
+     "w": 250,
+     "h": 52,
+     "title": "Correct the format & export data from Tally",
+     "detail": "GST ledger: Purchase + Journal"
+    },
+    {
+     "id": "p6",
+     "kind": "step",
+     "cx": 315,
+     "y": 484,
+     "w": 250,
+     "h": 34,
+     "title": "Put both in one Excel file named “Reco”"
+    },
+    {
+     "id": "p7",
+     "kind": "step",
+     "cx": 315,
+     "y": 538,
+     "w": 250,
+     "h": 46,
+     "title": "Upload it to Claude & use the skill",
+     "detail": "/gst itc reco"
+    },
+    {
+     "id": "p8",
+     "kind": "step",
+     "cx": 315,
+     "y": 604,
+     "w": 250,
+     "h": 48,
+     "title": "Report generated",
+     "detail": "Find the reason for each mismatch & try to resolve it"
+    },
+    {
+     "id": "d2",
+     "kind": "decision",
+     "cx": 315,
+     "y": 672,
+     "w": 170,
+     "h": 76,
+     "title": "Type of mismatch?"
+    },
+    {
+     "id": "c1",
+     "kind": "case",
+     "cx": 105,
+     "y": 768,
+     "w": 180,
+     "h": 40,
+     "title": "In books, not in 2B/2A"
+    },
+    {
+     "id": "c2",
+     "kind": "case",
+     "cx": 315,
+     "y": 768,
+     "w": 180,
+     "h": 40,
+     "title": "In 2A/2B, not in books"
+    },
+    {
+     "id": "c3",
+     "kind": "case",
+     "cx": 525,
+     "y": 768,
+     "w": 180,
+     "h": 40,
+     "title": "In both, but tax or invoice amount differs"
+    },
+    {
+     "id": "a1",
+     "kind": "final",
+     "cx": 105,
+     "y": 828,
+     "w": 180,
+     "h": 50,
+     "title": "If the bill is legit, ask the vendor to upload it"
+    },
+    {
+     "id": "a2",
+     "kind": "final",
+     "cx": 315,
+     "y": 828,
+     "w": 180,
+     "h": 60,
+     "runs": [
+      [
+       "Actual purchase:",
+       true,
+       9
+      ],
+      [
+       " ask for the bill",
+       false,
+       9
+      ],
+      [
+       "\rNot a purchase:",
+       true,
+       9
+      ],
+      [
+       " inform the party & do not claim ITC",
+       false,
+       9
+      ]
+     ]
+    },
+    {
+     "id": "a3",
+     "kind": "final",
+     "cx": 525,
+     "y": 828,
+     "w": 180,
+     "h": 50,
+     "title": "Match the bills with the ledger"
+    },
+    {
+     "id": "end",
+     "kind": "term",
+     "cx": 315,
+     "y": 928,
+     "w": 110,
+     "h": 28,
+     "title": "End"
+    }
+   ],
+   "edges": [
+    [
+     "start",
+     "bottom",
+     "p1",
+     "top"
+    ],
+    [
+     "p1",
+     "bottom",
+     "p2",
+     "top"
+    ],
+    [
+     "p2",
+     "bottom",
+     "d1",
+     "top"
+    ],
+    [
+     "d1",
+     "left",
+     "p3",
+     "top"
+    ],
+    [
+     "d1",
+     "right",
+     "p4",
+     "top"
+    ],
+    [
+     "p3",
+     "bottom",
+     "p5",
+     "left"
+    ],
+    [
+     "p4",
+     "bottom",
+     "p5",
+     "right"
+    ],
+    [
+     "p5",
+     "bottom",
+     "p6",
+     "top"
+    ],
+    [
+     "p6",
+     "bottom",
+     "p7",
+     "top"
+    ],
+    [
+     "p7",
+     "bottom",
+     "p8",
+     "top"
+    ],
+    [
+     "p8",
+     "bottom",
+     "d2",
+     "top"
+    ],
+    [
+     "d2",
+     "left",
+     "c1",
+     "top"
+    ],
+    [
+     "d2",
+     "bottom",
+     "c2",
+     "top"
+    ],
+    [
+     "d2",
+     "right",
+     "c3",
+     "top"
+    ],
+    [
+     "c1",
+     "bottom",
+     "a1",
+     "top"
+    ],
+    [
+     "c2",
+     "bottom",
+     "a2",
+     "top"
+    ],
+    [
+     "c3",
+     "bottom",
+     "a3",
+     "top"
+    ],
+    [
+     "a1",
+     "bottom",
+     "end",
+     "left"
+    ],
+    [
+     "a2",
+     "bottom",
+     "end",
+     "top"
+    ],
+    [
+     "a3",
+     "bottom",
+     "end",
+     "right"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Yes",
+     "left": 188,
+     "top": 276
+    },
+    {
+     "text": "No",
+     "left": 412,
+     "top": 276
+    }
+   ]
+  },
+  {
+   "sheet": "FASTag Balance",
+   "title": "FASTag — Maintain Minimum Balance ₹1,000",
+   "subtitle": "From the handwritten note · boxes can be moved, arrows stay attached",
+   "nodes": [
+    {
+     "id": "start",
+     "kind": "term",
+     "cx": 315,
+     "y": 84,
+     "w": 110,
+     "h": 28,
+     "title": "Start"
+    },
+    {
+     "id": "p1",
+     "kind": "step",
+     "cx": 315,
+     "y": 132,
+     "w": 260,
+     "h": 34,
+     "title": "Check the FASTag balance"
+    },
+    {
+     "id": "d1",
+     "kind": "decision",
+     "cx": 315,
+     "y": 186,
+     "w": 170,
+     "h": 80,
+     "title": "Balance below ₹1,000?"
+    },
+    {
+     "id": "end2",
+     "kind": "term",
+     "cx": 540,
+     "y": 204,
+     "w": 140,
+     "h": 44,
+     "title": "End",
+     "detail": "Nothing to do"
+    },
+    {
+     "id": "a1",
+     "kind": "final",
+     "cx": 315,
+     "y": 286,
+     "w": 260,
+     "h": 34,
+     "title": "Recharge the FASTag"
+    },
+    {
+     "id": "end",
+     "kind": "term",
+     "cx": 315,
+     "y": 340,
+     "w": 110,
+     "h": 28,
+     "title": "End"
+    }
+   ],
+   "edges": [
+    [
+     "start",
+     "bottom",
+     "p1",
+     "top"
+    ],
+    [
+     "p1",
+     "bottom",
+     "d1",
+     "top"
+    ],
+    [
+     "d1",
+     "right",
+     "end2",
+     "left"
+    ],
+    [
+     "d1",
+     "bottom",
+     "a1",
+     "top"
+    ],
+    [
+     "a1",
+     "bottom",
+     "end",
+     "top"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Yes",
+     "left": 322,
+     "top": 268
+    },
+    {
+     "text": "No",
+     "left": 412,
+     "top": 208
+    }
+   ]
+  },
+  {
+   "sheet": "Approval Loop",
+   "title": "Grocery Refill (example: approval loop)",
+   "subtitle": "Doer: PC · Approver: manager · from the handwritten note · (assumed) = my reading",
+   "nodes": [
+    {
+     "id": "start",
+     "kind": "term",
+     "cx": 315,
+     "y": 84,
+     "w": 110,
+     "h": 28,
+     "title": "Start"
+    },
+    {
+     "id": "p1",
+     "kind": "step",
+     "cx": 315,
+     "y": 132,
+     "w": 260,
+     "h": 34,
+     "title": "Ask the pantry staff which items are needed"
+    },
+    {
+     "id": "p2",
+     "kind": "step",
+     "cx": 315,
+     "y": 186,
+     "w": 260,
+     "h": 46,
+     "title": "Make a list of the required items",
+     "detail": "By the PC"
+    },
+    {
+     "id": "p3",
+     "kind": "step",
+     "cx": 315,
+     "y": 252,
+     "w": 260,
+     "h": 34,
+     "title": "Send the list to the manager for approval"
+    },
+    {
+     "id": "d1",
+     "kind": "decision",
+     "cx": 315,
+     "y": 306,
+     "w": 150,
+     "h": 70,
+     "title": "Approved?"
+    },
+    {
+     "id": "a1",
+     "kind": "final",
+     "cx": 315,
+     "y": 396,
+     "w": 260,
+     "h": 46,
+     "title": "The manager orders the items & sends them to the office"
+    },
+    {
+     "id": "end",
+     "kind": "term",
+     "cx": 315,
+     "y": 462,
+     "w": 110,
+     "h": 28,
+     "title": "End"
+    }
+   ],
+   "edges": [
+    [
+     "start",
+     "bottom",
+     "p1",
+     "top"
+    ],
+    [
+     "p1",
+     "bottom",
+     "p2",
+     "top"
+    ],
+    [
+     "p2",
+     "bottom",
+     "p3",
+     "top"
+    ],
+    [
+     "p3",
+     "bottom",
+     "d1",
+     "top"
+    ],
+    [
+     "d1",
+     "bottom",
+     "a1",
+     "top"
+    ],
+    [
+     "d1",
+     "right",
+     "p2",
+     "right"
+    ],
+    [
+     "a1",
+     "bottom",
+     "end",
+     "top"
+    ]
+   ],
+   "labels": [
+    {
+     "text": "Yes",
+     "left": 322,
+     "top": 378
+    },
+    {
+     "text": "No: revise the list (assumed)",
+     "left": 482,
+     "top": 262,
+     "w": 110,
+     "h": 28
+    }
+   ]
+  }
+ ]
+}
