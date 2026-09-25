@@ -8,7 +8,9 @@ Checks, in order:
   2. Copying: no run of >= 12 words shared with the source translation.
   3. Terms: words the translation does NOT use (warn, with line, so a human judges context).
 
-Usage (Git Bash):  PYTHONIOENCODING=utf-8 python scripts/verify_all.py
+Usage (Git Bash):  python scripts/verify_all.py
+                   (the PYTHONIOENCODING=utf-8 prefix this line used to carry is no longer
+                   needed - the script sets its own stdout encoding below.)
 Source text:       KAUTILYA_WORK env var, default C:\\Users\\MIS Lakshman\\book-forge-work\\kautilya-playbook
                    (full_text.txt = the extracted Shamasastry 1915 translation; re-create with
                    book-forge scripts/extract.py from the PDF if it is ever lost).
@@ -19,6 +21,18 @@ import os
 import re
 import sys
 import unicodedata
+
+# A Windows console is cp1252, and every WARN and FAIL line below quotes text straight
+# out of the .md files -- which carry arrows and accented terms. Printing one raised
+# UnicodeEncodeError *after* all the checks had already passed, so `sys.exit(0)` at the
+# bottom never ran and a HEALTHY skill reported exit 1 (measured 2026-09-25). The error
+# path was the crashing path: the louder the run, the likelier it died. Nine other
+# scripts in this library already do exactly this; these three were the holdouts.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.environ.get("KAUTILYA_WORK", r"C:\Users\MIS Lakshman\book-forge-work\kautilya-playbook")

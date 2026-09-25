@@ -163,7 +163,7 @@ content that age differently, and each has its own rule for changing.
 5. **What may change and on what evidence.** Cited rules (what Kautilya says) change **only**
    when the source text proves them wrong. "→ Today" lines change on logged outcomes or current
    law. Nothing enters from vibes, hindsight, or a popular quote.
-6. **Re-prove after every edit:** `PYTHONIOENCODING=utf-8 python scripts/verify_all.py` (self-tests,
+6. **Re-prove after every edit:** `python scripts/verify_all.py` (self-tests,
    copying, mechanics, terms). `scripts/term_check.py` checks a term or quote against the text;
    `scripts/coverage_audit.py` finds lessons the files dropped. Source text, digests and packs:
    `C:\Users\MIS Lakshman\book-forge-work\kautilya-playbook\`.

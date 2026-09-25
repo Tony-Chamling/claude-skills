@@ -3,12 +3,23 @@
 Chapter-level counts inflate, so it also writes coverage-detail.md (every A-grade lesson
 title per chapter beside the citation count) for a human to judge lesson by lesson.
 
-Usage (Git Bash):  PYTHONIOENCODING=utf-8 python scripts/coverage_audit.py
+Usage (Git Bash):  python scripts/coverage_audit.py
 Digests: KAUTILYA_WORK env var, default C:\\Users\\MIS Lakshman\\book-forge-work\\kautilya-playbook\\digests
 """
 import glob
 import os
 import re
+import sys
+
+# Line 57 prints A-grade lesson titles read straight out of the digests, and it fires ONLY
+# on the NOT-CITED branch -- so this crashed exactly when it had a coverage gap to report,
+# and stayed silent while coverage was clean. Dormant today at 114/114 cited, which is why
+# it was never seen. See verify_all.py for the same class.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.environ.get("KAUTILYA_WORK", r"C:\Users\MIS Lakshman\book-forge-work\kautilya-playbook")
