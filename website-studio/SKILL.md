@@ -36,6 +36,13 @@ stage, also load its lessons file: `learnings/<same-number-name>.md`.
   rebrands; tell the user before downloads or external sends.
 - **Quality:** `scripts/sitecheck.mjs` gates every build (Stage 3) and every
   publish (Stage 7 — CORE rule); Lighthouse is offered at publish, never forced.
+  **First run on any machine: `npm install` inside `scripts/` first.** `package.json`
+  is committed but `node_modules/` is gitignored (`website-studio/.gitignore:3`), so a
+  fresh clone — a second account, a new PC — has the manifest and none of the packages,
+  and the gate dies `ERR_MODULE_NOT_FOUND` at the moment it is supposed to protect a
+  publish. It passes here only because the packages happen to be installed on this one
+  machine. Hit 2026-09-25 on the Darjeeling job; checks were run by hand in the browser
+  instead, which is not the gate.
 - **Tokens:** one stage per job; grep section markers instead of re-reading
   whole HTML files; never re-paste a file — edit in place, show only the
   diff; screenshot crops at 1280px; score with scripts/compare.mjs before
@@ -62,5 +69,9 @@ Run the CAPTURE / CURATE steps in `learnings/README.md`:
 3. Every self-edit is a commit in the master repo: `learn(stage-n): …`.
    Never edit `CORE.md`.
 
-Master repo: `C:\Users\MIS Lakshman\Downloads\website-studio\` — edit the
-master first, then re-copy the changed file here.
+Master repo: **this folder is the master** — `~/.claude/skills/website-studio/`,
+versioned in the `claude-skills` repo. Edit here; commit from inside `skills/`.
+This line used to name `...\Downloads\website-studio\` and say to edit that copy
+first and re-copy back. No such folder exists on C: or D: (Downloads on this
+machine is `D:\Download`), so anyone following it edited nothing and lost the
+change. Checked 2026-09-25: there is no second copy anywhere.
