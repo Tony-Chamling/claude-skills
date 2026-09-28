@@ -154,8 +154,8 @@ Do **not** try to render a PDF preview to check it. LibreOffice isn't installed
 here, and Word's PDF export gets killed mid-run by Quick Heal, leaving stuck
 WINWORD.EXE processes. It has never once worked; the text check is the check.
 
-Deliver the final file to `D:\Download` (note: `~\Downloads` on C: is empty and
-silently wrong). Link it, then summarise how you framed it.
+Deliver the final file to `D:\Download` (note: `~\Downloads` on C: does not exist;
+never hardcode it). Link it, then summarise how you framed it.
 
 ## Say what you inferred
 

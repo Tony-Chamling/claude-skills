@@ -9,7 +9,7 @@ description: >-
   Investor) — plus decision rules from Dalio's Principles. Use
   whenever the user asks whether a stock is a buy or sell, to read a chart or set-up,
   to plan a SWING / SHORT-TERM / LONG-TERM trade, where to put a stop-loss, how big a
-  position to take, or to apply these books' rules — including inside the STOCK Mining
+  position to take, or to apply these books' rules — including inside the Compound
   app (C:\Users\MIS Lakshman\market-tracker). Indian NSE/BSE focus, prices ~15 min delayed.
 ---
 
@@ -223,7 +223,7 @@ white/up lines (bricks); flip to caution when it prints the opposite colour.
 
 ---
 
-## How this connects to the STOCK Mining app
+## How this connects to the Compound app
 
 The app's **Strength score** and **Screener** already approximate gates 2–3 (Stage /
 relative strength). This skill is the framework for *upgrading* them. High-value, codifiable

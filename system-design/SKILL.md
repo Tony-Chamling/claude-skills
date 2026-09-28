@@ -1,6 +1,14 @@
 ---
 name: system-design
-description: Decide how a system should be built, explain why it breaks, and teach how the underlying technology actually works — architecture-level, before or instead of writing code. Use whenever the user asks whether something will scale, why an app or sheet got slow, where data should live (Sheet vs SQLite vs Supabase vs IndexedDB vs a file), whether something needs a queue / cache / index / real database, what happens when more people or more rows arrive, how to structure an app before building it, why two people editing at once made an edit vanish, or how something works under the hood — databases and indexes, git, web servers, search and TF-IDF, interpreters and parsers, neural networks, containers. Also covers agent and automation architecture: durable state, token budget ceilings, and when to systematize before delegating. Trigger on "will this scale", "why is this slow", "is this the right way to build it", "what breaks when", "should I use X or Y for storage", "how does X actually work", "explain X to me", "teach me how X works", "we're hitting a limit", "it times out", "it worked with 10 rows not 5000", "someone's edit disappeared", and on any capacity, quota, or concurrency question about Google Sheets, Apps Script, SQLite, Supabase, GitHub Pages or browser storage. Use before app-forge builds anything with more than one user, more than one writer, or more than a few thousand rows. This skill DECIDES, EXPLAINS and TEACHES; app-forge BUILDS — when both apply, run this one first and hand it the verdict.
+description: >-
+  Decide how a system should be built, explain why it breaks, and teach how the
+  technology works — architecture-level, before or instead of code. Use for "will
+  this scale", "why is this slow", "it times out", "someone's edit disappeared",
+  where data should live (Sheet vs SQLite vs Supabase vs IndexedDB), whether it
+  needs a queue, cache, index or real database, "how does X actually work", and any
+  quota or concurrency question about Sheets, Apps Script, SQLite or browser
+  storage. Run before app-forge on anything with several users, writers or
+  thousands of rows. Decides and teaches; app-forge builds.
 ---
 
 # System Design (at your actual scale)

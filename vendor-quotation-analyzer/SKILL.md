@@ -1,6 +1,13 @@
 ---
 name: vendor-quotation-analyzer
-description: "Analyze and compare vendor quotations end-to-end — vet vendors online, validate GSTIN, normalize prices, hunt hidden costs, find mix-and-match leverage, draft a negotiation email with asymmetric asks, and recommend a winner. ALWAYS trigger when the user uploads vendor quotations, proposals, quotes, or estimates (PDF, image, Word, Excel, or pasted text) and wants comparison, vetting, hidden-cost detection, negotiation help, or a buying decision. MUST trigger when 2+ uploaded files look like commercial quotations from different vendors, even if the user just says 'check these', 'compare', 'help me decide', or 'which one is better'. Also trigger on 'vendor quotations', 'compare quotes', 'vendor proposals', 'which vendor', 'help me negotiate', 'review these quotes', 'best quote', 'pick a vendor'. With a single quotation, trigger if the user wants vetting or hidden-cost analysis. Do NOT trigger for B2C retail comparisons like Amazon or Flipkart — this is for B2B procurement only."
+description: >-
+  Compare vendor quotations end to end — vet vendors, validate GSTIN, normalise
+  prices, hunt hidden costs, find mix-and-match leverage, draft a negotiation email
+  and recommend a winner. Use when the user shares vendor quotes, proposals or
+  estimates (PDF, image, Word, Excel or pasted text), including when 2+ files look
+  like quotes from different vendors and they only say "check these", "compare" or
+  "which one is better"; for a single quote when they want vetting or hidden
+  costs. B2B procurement only — not Amazon/Flipkart retail comparisons.
 ---
 
 # Vendor Quotation Analyzer

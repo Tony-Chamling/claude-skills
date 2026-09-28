@@ -2,19 +2,13 @@
 name: shape-first
 description: >-
   Decide whether a thing is worth building, how much time it is worth, and when to
-  stop — before app-forge writes a line. Distilled from Shape Up (Ryan Singer,
-  37signals) and The Grug Brained Developer (Carson Gross), re-priced from
-  Basecamp's six-week team cycles down to one person directing an AI at office
-  scale. Use when an app or feature idea arrives ("build me a tool that…", "I had
-  an idea"), when a build has run long or keeps growing, when deciding whether to
-  add to an app that already works, when something already built is going unused,
-  or before betting a weekend on anything. Produces a five-part BET — Problem,
-  Appetite, Solution, Rabbit holes, No-gos — that app-forge builds against and the
-  tester agent tests against. Trigger on "is this worth building", "how long should
-  this take", "should I add", "it's taking too long", "it keeps growing", "nobody's
-  using it", "what should I build next", "scope". Do NOT use for HOW to build it
-  (app-forge), whether it will scale (system-design), or why it's broken
-  (deep-solve).
+  stop — before app-forge writes a line (Shape Up + Grug Brained Developer, priced
+  for one person directing an AI). Use when an app or feature idea arrives, a build
+  runs long or keeps growing, before adding to an app that works, or when something
+  built goes unused: "is this worth building", "should I add", "it keeps growing",
+  "what should I build next", "scope". Produces a five-part BET that app-forge
+  builds and the tester tests against. Not for how to build (app-forge), scale
+  (system-design) or why it's broken (deep-solve).
 ---
 
 # Shape First

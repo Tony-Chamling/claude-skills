@@ -1,18 +1,13 @@
 ---
 name: book-forge
 description: >-
-  Distil long sources — books, manuals, standards, whitepapers, a folder of PDFs, a
-  documentation set — into a compact, reusable skill instead of reading them into a
-  session. Use whenever the user has a book, PDF, EPUB, DOCX or doc folder they want
-  to LEARN FROM or APPLY REPEATEDLY rather than read once: "turn this book into a
-  skill", "distil these PDFs", "make a skill from this manual", "I have a 300-page
-  guide and I don't want to burn tokens on it", "add this new book to my existing
-  skill", "fold this into stock-trading-playbook", "what frameworks are in this
-  book". Also use when a source is too big to read directly, or when several sources
-  on one subject should become a single skill. Windows, non-technical owner. Do NOT
-  use for pulling invoice or table data into a spreadsheet (invoice-pdf-to-sheet /
-  xlsx), for writing a business SOP or process document (playbook-creator /
-  process-doc), or for reading one short PDF to answer one question — just read it.
+  Distil long sources — books, manuals, standards, a folder of PDFs, a doc set —
+  into a compact reusable skill instead of reading them into a session. Use when
+  the user wants to learn from or apply a book, PDF, EPUB or DOCX repeatedly: "turn
+  this book into a skill", "distil these PDFs", "I don't want to burn tokens on
+  it", "fold this into stock-trading-playbook", or when a source is too big to read
+  directly. Not for invoice or table data (invoice-pdf-to-sheet / xlsx), SOP
+  documents (playbook-creator / process-doc), or one short PDF — just read it.
 ---
 
 # Book Forge
@@ -86,7 +81,7 @@ run Survey first and let them decide with real numbers in front of them.
 Accept a file, a folder, or a glob. Supported: `.pdf`, `.epub`, `.docx`, `.txt`,
 `.md`, `.html`, `.rtf`. Resolve the paths and confirm they exist before anything
 else — on this machine **Downloads is `D:\Download`**, not `C:\Users\MIS Lakshman\Downloads`
-(that folder exists but is empty, so a wrong path fails silently rather than loudly).
+(that folder no longer exists; a hardcoded path errors, or quietly re-creates an empty one).
 
 If a path doesn't resolve, stop and say which one. Don't guess at a filename.
 

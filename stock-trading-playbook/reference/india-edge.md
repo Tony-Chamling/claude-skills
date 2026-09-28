@@ -118,7 +118,7 @@ Both look identical on a price-and-volume chart. Only the delivery column separa
   downloader that includes delivered quantity and percentage.
 - Trendlyne shows per-stock delivery analysis without any coding.
 
-> **Build note for STOCK Mining:** this is the highest-value data the app doesn't yet
+> **Build note for Compound:** this is the highest-value data the app doesn't yet
 > use. A daily bhavcopy pull gives delivery % for all ~2000 stocks in one CSV — enough to
 > add a "Real Accumulation" badge to the screener.
 

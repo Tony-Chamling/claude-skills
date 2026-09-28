@@ -2,18 +2,13 @@
 name: og-tracing
 description: >-
   Trace a scanned drawing into real CAD geometry - cadastral / mouza / RS-LR plot
-  sheets, site plans, survey sheets, blueprints, floor plans, any line drawing on
-  paper - and emit DXF in true ground units with closed polygons and an area table.
-  Use when the user wants a scan "in AutoCAD", "in DXF/DWG", "traced", "digitised",
-  "vectorised", "transposed", "converted to CAD", or wants plot areas, plot
-  boundaries or dag numbers out of a map image. Also use when an existing trace is
-  bad - lines missing, lines breaking, polygons not closing, wrong scale, text
-  bleeding into the linework - or when handwritten Bengali/Devanagari numerals on a
-  map must be read and converted to English digits. Handles faded, stained,
-  folded and low-contrast scans. Trigger on mouza, dag, khatian, cadastral, RS/LR
-  sheet, chain/link scale, "16 inch = 1 mile", raster to vector, centreline trace,
-  DXF, DWG, georeference. Do NOT use for turning a PHOTO into a 3D model
-  (web3d-studio) or for extracting tables from PDFs (invoice-pdf-to-sheet).
+  sheets, site plans, survey sheets, floor plans - and emit DXF in true ground
+  units with closed polygons and an area table. Use when a scan must go "in
+  AutoCAD", "DXF/DWG", "digitised" or "vectorised", for plot areas or dag numbers
+  from a map, when an existing trace is bad (broken lines, open polygons, wrong
+  scale), or to read handwritten Bengali/Devanagari numerals on a map. Trigger on
+  mouza, dag, khatian, cadastral, georeference. Not for photo to 3D (web3d-studio)
+  or PDF tables (invoice-pdf-to-sheet).
 ---
 
 # OG Tracing

@@ -2,19 +2,12 @@
 name: business-autopilot
 description: >-
   Decide which operating system a business task belongs in — Delegation Sheet,
-  FMS (Flow Management System), Checklist, or PMS — and how to build, roll out and
-  scale it, distilled from the Business Autopilot workshops (2026-05-02, 2026-05-22)
-  and their blueprints. Use whenever the question is how to systemise, delegate or
-  stop firefighting: "should this be a checklist or an FMS", "how do I delegate
-  this", "nobody is using the system I built", "how do I structure the FMS", "who
-  should own this step", "how do I roll this out to the team", "which tasks should I
-  digitise first", "how do I get more out of AI in operations", "we keep firefighting
-  the same problem". Also for Google Forms digitisation, Workspace and cloud
-  security setup, EA-led delegation, and the roles around a process (Doer, Data Entry
-  Operator, Process Coordinator, Problem Solver). Indian SME context. Do NOT use for
-  writing the SOP document itself (playbook-creator / process-doc) or for building
-  the sheet or app (google-sheets-ops-tracker / app-forge) — this decides the shape,
-  those build it.
+  FMS, Checklist or PMS — and how to roll it out, from the Business Autopilot
+  workshops. Use for "checklist or FMS?", "how do I delegate this", "nobody uses
+  the system I built", "who should own this step", "which tasks to digitise first",
+  "we keep firefighting the same problem", and process roles (Doer, Coordinator,
+  Problem Solver). Indian SME context. Decides the shape only: playbook-creator /
+  process-doc write the SOP, google-sheets-ops-tracker / app-forge build it.
 ---
 
 # Business Autopilot

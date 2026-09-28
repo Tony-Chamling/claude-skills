@@ -1,6 +1,13 @@
 ---
 name: trend-radar
-description: Scan for what is genuinely new and trending in the developer and AI-tooling world - trending GitHub repos, new Claude/Agent Skills, new Claude Code plugins and marketplaces, new MCP servers, breakout open-source projects - AND new releases of tools the user already runs, then rank them by real momentum, vet them for safety, and report only what is worth the user's time. Use this skill whenever the user asks what is trending, what is new, what is hot, what they are missing out on, what to install, what cool repos or skills or plugins came out recently, whether their tools have updates, asks for a weekly or monthly digest of the ecosystem, mentions GitHub trending, awesome lists, MCP servers, Claude skills or plugin discovery, or says anything like "anything cool lately", "what should I be using", "am I missing anything", "what's new in Claude Code", or "find me tools for X". Trigger it even when the request is vague or casual - discovery questions are exactly what this is for.
+description: >-
+  Scan for what is genuinely new in developer and AI tooling - trending GitHub
+  repos, new Claude skills, plugins and MCP servers, breakout projects - plus new
+  releases of tools the user already runs; rank by real momentum, vet for safety,
+  report only what is worth their time. Use when the user asks what is trending or
+  new, what they are missing, what to install, whether their tools have updates,
+  or wants a weekly digest - even vaguely ("anything cool lately", "am I missing
+  anything", "what's new in Claude Code").
 ---
 
 # Trend Radar
