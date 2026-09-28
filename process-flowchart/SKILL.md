@@ -64,6 +64,14 @@ Read the grid before placing anything: each pattern there (side End, loop back, 
 rejoin, three-way) exists because an improvised layout failed in a real render.
 [assets/examples.json](assets/examples.json) has three worked charts to copy from.
 
+If the user pastes a spec that already carries `"spec_version": "coords-v1"`, it came from the
+**Flow Scribe** Gemini Gem (`D:\Download\GEM-flow-scribe.md`) — the phone-side front end that
+reads the photo and asks the gap questions while the note's author is still in the room. Steps
+1–3 are already done; the transcript and the "(assumed)" list come with it. Check its
+coordinates against the grid yourself — nothing validated them on the phone — then go to
+step 5. That Gem inlines a copy of this spec format, so if the format changes here, change it
+there too or the pasted specs go quietly wrong.
+
 ### 5. Check, build, look
 
 ```
@@ -86,7 +94,7 @@ python scripts/build_flowcharts.py OUT.xlsx PREVIEW_DIR spec.json [more.json ...
 
 ### 6. Deliver
 
-- Save to the user's Downloads. On this PC that is `D:\Download` (`~\Downloads` is empty).
+- Save to the user's Downloads. On this PC that is `D:\Download` (`~\Downloads` does not exist).
 - One workbook per batch of notes, one tab per process. Never edit a delivered workbook in
   place; build a new one and offer to merge sets.
 - Send the file (attach), then reply with: one line per chart tracing its path; **"Please
