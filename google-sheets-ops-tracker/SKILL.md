@@ -1,19 +1,14 @@
 ---
 name: google-sheets-ops-tracker
 description: >-
-  Build professional, automation-ready operational trackers in Google Sheets
-  for non-coders on Google Workspace: recurring-task checklists, registers,
-  logs, dashboards, and FMS/IMS-style systems. Use this whenever someone wants
-  a Google Sheet that tracks daily, monthly, quarterly, or annual tasks; needs
-  tabs that auto-reset on a schedule; wants status-change timestamps,
-  deadlines, cut-off dates, due dates, penalty tracking, an audit log, or a KPI
-  dashboard; or asks for Apps Script automation to drive a sheet (scheduled
-  auto-reset triggers, edit timestamps, overdue marking, email digests, custom
-  menus). Also use for migrating manual spreadsheets or paper registers into a
-  structured, self-maintaining Google Sheets system. Produces a verified .xlsx
-  that converts cleanly to native Google Sheets, plus a companion Apps Script
-  file. Indian-business aware (rupee formatting, GST/TDS/PF/ESI, local
-  holidays) but fully adaptable.
+  Build automation-ready operational trackers in Google Sheets — recurring-task
+  checklists, registers, logs, FMS/IMS-style systems — that auto-reset on a
+  schedule and stamp status changes, deadlines, overdue flags, penalties and an
+  audit log, driven by Apps Script (triggers, email digests, custom menus). Use
+  for any tracker or checklist Sheet, or to move a manual sheet or paper register
+  into one. Delivers a verified .xlsx plus an Apps Script file; Indian-business
+  aware (GST/TDS/PF/ESI, holidays). For a web dashboard on top of a Sheet, use
+  gas-dashboard-builder.
 ---
 
 # Google Sheets operations tracker

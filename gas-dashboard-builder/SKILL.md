@@ -1,17 +1,13 @@
 ---
 name: gas-dashboard-builder
-description: >
-  Build a fully working interactive Google Apps Script (GAS) Web App dashboard
-  bound to a Google Sheet. Use this skill whenever the user wants to visualize
-  Google Sheets data as an interactive web dashboard, mentions Apps Script,
-  asks for a "bound script dashboard", wants Google Charts + Bootstrap in GAS,
-  or asks to turn a spreadsheet into a web app. Generates all four required
-  files — Code.gs, Index.html, JavaScript.html, css.html — with server-side
-  include(), data normalization, Google Charts visualizations, Bootstrap 5 UI,
-  filter dropdowns, sortable tables, KPI cards, and step-by-step deployment
-  instructions. Always trigger this skill for any Google Apps Script dashboard
-  or Sheets-to-web-app request, even if the user only says "make a dashboard
-  from my sheet."
+description: >-
+  Build a working interactive Google Apps Script web-app dashboard bound to a
+  Google Sheet — Code.gs, Index.html, JavaScript.html, css.html — with Google
+  Charts, Bootstrap 5, filter dropdowns, sortable tables, KPI cards and
+  deployment steps. Use when the user wants Sheet data shown as an interactive
+  web dashboard or a Sheet turned into a web app, even if they only say "make a
+  dashboard from my sheet". For the tracker Sheet itself (checklists, auto-reset,
+  registers), use google-sheets-ops-tracker.
 ---
 
 # Google Apps Script Dashboard Builder
