@@ -1,7 +1,7 @@
 {
   "_comment": "App Forge memory (schema v3). Read before building (Phase 2), append after (Phase 6). Lessons self-heal: contradicted -> confidence x0.6, confirmed -> bump last_confirmed, <0.3 -> retired. See references/self-improving-playbook.md. Never store secrets here.",
   "version": 5,
-  "updated": "2026-09-30",
+  "updated": "2026-10-01",
   "owner_profile": "Non-coder (MIS/accounts, VK Shah Group). Windows 11, PowerShell. Plain language, safe option first. Most folders are not git repos.",
   "lessons": [
     {
@@ -675,14 +675,14 @@
     {
       "id": "a-guard-is-only-as-good-as-its-sibling-paths",
       "added": "2026-09-11",
-      "last_confirmed": "2026-09-27",
+      "last_confirmed": "2026-10-01",
       "category": "anti-pattern",
       "confidence": 0.9,
       "source": "build-experience",
       "stack": "*",
       "retired": false,
       "lesson": "After proving a guard refuses on one path, grep for EVERY other path that performs the same action - and look hardest at any path that is TRIGGERED by the very condition the guard refuses. A secondary publisher that fires when 'this PC differs from the target' will fire on exactly the uncommitted edit the primary guard just blocked. Two more rules from the same incident: (1) if a guard refuses by returning normally (exit 0), every caller that reads only the exit code will report the refusal as success - detect the refusal from its output line, never infer it from the code; (2) reuse the guard's OWN implementation on the sibling path rather than writing a second definition of 'ready' that can drift.",
-      "evidence": "2026-09-11 Compound. On 2026-09-09 16:28:59 cf_deploy.py --if-clean refused the live publish of a mid-edit js/core.js; two seconds later the same run's spare resync (Backup Site.bat auto -> cf_deploy.py --force, no --if-clean) published that mid-edit tree to the backup site and printed 'Done', because live_check --backup-behind compares the spare to the PC's working-tree stamp and the uncommitted edit is what made them differ. Fixed by passing --if-clean in auto mode and detecting the 'SKIPPING:' line since the refusal exits 0; SR1-SR9 run the real bat through cmd.exe beside a stub, and the old bat from HEAD leaks under the same test. | 2026-09-27 VKSG HR remote-access bet: a load-time purge of old password copies lived in hr-data.js and was proven on the dashboard, but hr-attendance.html (a sibling ENTRY PAGE in the same hosted folder) never loaded hr-data.js - tester round 2 found a planted secret surviving there. Catch: a test that enumerates EVERY hosted .html and requires the module (test_hr_web W7). Same day, the server sweep of every raw-row reader (14 functions) is what found getTab_ serving the Users tab; the Node fixture hid it by filtering Users out of getSheets(), so fix the FIXTURE first."
+      "evidence": "2026-09-11 Compound. On 2026-09-09 16:28:59 cf_deploy.py --if-clean refused the live publish of a mid-edit js/core.js; two seconds later the same run's spare resync (Backup Site.bat auto -> cf_deploy.py --force, no --if-clean) published that mid-edit tree to the backup site and printed 'Done', because live_check --backup-behind compares the spare to the PC's working-tree stamp and the uncommitted edit is what made them differ. Fixed by passing --if-clean in auto mode and detecting the 'SKIPPING:' line since the refusal exits 0; SR1-SR9 run the real bat through cmd.exe beside a stub, and the old bat from HEAD leaks under the same test. | 2026-09-27 VKSG HR remote-access bet: a load-time purge of old password copies lived in hr-data.js and was proven on the dashboard, but hr-attendance.html (a sibling ENTRY PAGE in the same hosted folder) never loaded hr-data.js - tester round 2 found a planted secret surviving there. Catch: a test that enumerates EVERY hosted .html and requires the module (test_hr_web W7). Same day, the server sweep of every raw-row reader (14 functions) is what found getTab_ serving the Users tab; the Node fixture hid it by filtering Users out of getSheets(), so fix the FIXTURE first. | 2026-10-01 Compound split continuity: the split-list FALLBACK path (a build with no closes) rescaled entry/stop but not the stored `ref` that the continuity path keeps on the same scale, so the next build WITH closes read the same split again and halved the call twice (25/15, not 50/30). Found by tracing the sibling path, not by any tester or mutant; pinned by test_splits Q9/Q10."
     },
     {
       "id": "superseded-is-not-safe-to-disable",
@@ -746,13 +746,13 @@
     {
       "id": "mutation-check-via-path-override",
       "category": "recipe",
-      "stack": "node",
+      "stack": "*",
       "lesson": "To prove a test suite can say NO without touching the real source: let the harness load its code path from an env var (VW_GAS_CODE / VW_WORKER_LIB style), write each mutant (one guard broken by a single string replace) to the scratchpad, and run node --test with the env var set. Count a mutant CAUGHT only when fail>0 AND pass>0 - a mutant that fails to load (e.g. an ESM file saved as .js outside a type:module package) also reports failures and would fake a catch. Check the replace pattern exists first, or the 'mutant' is the unchanged file.",
       "confidence": 0.8,
-      "evidence": "vendor-whatsapp 2026-09-16: 11 mutants (fill-overwrite, invalid values, moved-row guard, staff, dedupe, ERROR retry, formula guard, shared secret, HMAC, HTML-200, 12h give-up) all CAUGHT with pass>0. 2026-09-17 hidden-phone change: 31 mutants, 30 caught + 1 designed survivor (a redundant blank-key layer); the exactly-once pattern check refused a stale mutant (pattern found 0 times) after a fix rewrote its target line. 2026-09-22 vendor import: 21/21 mutants caught via IMPORT_GS env override; runner now also requires passed>0.",
+      "evidence": "vendor-whatsapp 2026-09-16: 11 mutants (fill-overwrite, invalid values, moved-row guard, staff, dedupe, ERROR retry, formula guard, shared secret, HMAC, HTML-200, 12h give-up) all CAUGHT with pass>0. 2026-09-17 hidden-phone change: 31 mutants, 30 caught + 1 designed survivor (a redundant blank-key layer); the exactly-once pattern check refused a stale mutant (pattern found 0 times) after a fix rewrote its target line. 2026-09-22 vendor import: 21/21 mutants caught via IMPORT_GS env override; runner now also requires passed>0. 2026-10-01 Compound (Python, SPLITS_CODE_DIR override): 93/93 over three fix rounds; the exactly-once check flagged a stale anchor as BAD MUTANT after a refactor reformatted its line (re-anchored, then caught); one EQUIVALENT mutant (`>` -> `>=` where both pick the same point) was dropped with the reason written in the harness, never silently.",
       "source": "build-experience",
       "added": "2026-09-16",
-      "last_confirmed": "2026-09-28",
+      "last_confirmed": "2026-10-01",
       "retired": false
     },
     {
@@ -1174,10 +1174,10 @@
       "stack": "*",
       "lesson": "A value stamped at time T (an entry price, a stop) compared with a live series whose PAST the provider can restate (split-adjusted candles) breaks silently when history is rewritten: a 2-for-1 split read as a -34% loss. Fixing from the provider's EVENT list alone leaves a window: Yahoo rewrote TDPOWERSYS's 21 Aug close 1534.80 -> 767.40 by the Sunday BEFORE its split was listed, and yfinance 1.5.1 only returns a split once its date arrives (a future one becomes a NaN row). The deterministic detector is continuity on the SAME date: compare the stored value with the provider's CURRENT value for that date - a restatement moves it by the ratio, a real market move cannot touch a past close. Measure the noise floor first (dividend drift <= 1.31% over 759 stocks; a split moves it >= 33%).",
       "confidence": 0.8,
-      "evidence": "Compound (market-tracker) 2026-09-30: TDPOWERSYS false stop-out + duplicate call; commits b51d571 (1534.80) vs f9b33b8 (767.40, same session); pending_window.py over 759 stocks. Event-list fix shipped; the continuity check proposed as a follow-up, not yet built.",
+      "evidence": "Compound (market-tracker) 2026-09-30: TDPOWERSYS false stop-out + duplicate call; commits b51d571 (1534.80) vs f9b33b8 (767.40, same session); pending_window.py over 759 stocks. Event-list fix shipped 2026-09-30; the continuity check BUILT 2026-10-01 (47707f6) - but the same-date comparison alone is not a detector: ONE glitched past bar also moves a past close, so a restatement may only be acted on when today's data corroborates it (see corroborate-against-the-newest-point). No real split has run through it yet.",
       "source": "observed",
       "added": "2026-09-30",
-      "last_confirmed": "2026-09-30",
+      "last_confirmed": "2026-10-01",
       "retired": false
     },
     {
@@ -1186,10 +1186,10 @@
       "stack": "*",
       "lesson": "When a fix adds per-row state that decides WHICH code path a row takes (legacy rows: key absent -> fallback rule; new rows: key stamped at creation, often []), write one test that takes a NEW-shape row through its FIRST event. Tests built around the legacy path pass a mutant that disables the new path entirely - and every row created from now on takes the new path. Run a second, independent mutation set: the first author's mutants share the first author's blind spot.",
       "confidence": 0.85,
-      "evidence": "Compound test_splits.py 2026-09-30: mutant `(seen is None or d not in seen)` -> `(seen is None)` passed all 57 checks (S16 passed by coincidence, same expected value either way); found only by a re-test tester's own 33 mutants; pinned by S22. The main session's own 23 mutants had all been caught.",
+      "evidence": "Compound test_splits.py 2026-09-30: mutant `(seen is None or d not in seen)` -> `(seen is None)` passed all 57 checks (S16 passed by coincidence, same expected value either way); found only by a re-test tester's own 33 mutants; pinned by S22. The main session's own 23 mutants had all been caught. 2026-10-01 again: the builder's own mutants were all caught every round, yet tester rounds 2 and 3 each found holes none of them modelled (a banked glitch, an aged reference) - the independent set is not optional.",
       "source": "observed",
       "added": "2026-09-30",
-      "last_confirmed": "2026-09-30",
+      "last_confirmed": "2026-10-01",
       "retired": false
     },
     {
@@ -1262,6 +1262,54 @@
       "source": "observed",
       "added": "2026-09-30",
       "last_confirmed": "2026-09-30",
+      "retired": false
+    },
+    {
+      "id": "corroborate-against-the-newest-point",
+      "category": "pitfall",
+      "stack": "*",
+      "lesson": "A discriminating test of the form 'is today's value nearer A than B' (restated scale vs saved scale, new vs old) is only as good as the freshness of the point A and B come from. Every day of genuine drift between that point and today eats into the margin; with a ratio r the test flips once drift passes sqrt(r) - 1.41x for 2:1, 1.22x for 3:2, just 5% for a 1.1 bonus. A fix that HOLDS the reference on big moves (to avoid banking a glitch) quietly AGES it and turns that drift into false verdicts. Corroborate against the NEWEST point known to be on the right scale, and prefer a test where drift cancels (compare a point with its own neighbours) over one that compares against a stored snapshot. Measure the real drift distribution before trusting the margin.",
+      "confidence": 0.85,
+      "evidence": "Compound split continuity 2026-10-01. Round 2 held `ref` on >= 5% moves (to stop a glitched price being banked); tester round 2 showed 7 builds of +6% then a listed 2:1 -> the +50% winner booked STOPPED OUT at 75.94 (atk6), a regression the hold itself made. Round 3 anchored on the last mark when Yahoo restated it the same way -> every run length 3-11 stays open at 50/45; 750-seed differential fuzz 0 worse / 5 better. Residual (same root, parked as a separate bet): the ex-date printed before Yahoo lists/restates still falls back to the aged ref, silent for ratios <~1.4. Real exposure measured: 0 of 7,249 call-builds past 1.41x, 10 past 1.22x.",
+      "source": "observed",
+      "added": "2026-10-01",
+      "last_confirmed": "2026-10-01",
+      "retired": false
+    },
+    {
+      "id": "a-fix-that-freezes-state-masks-old-tests",
+      "category": "testing",
+      "stack": "*",
+      "lesson": "When a fix stops some state from advancing under a condition (don't roll the reference on a big move), every EXISTING fixture that also meets that condition now passes through the NEW rule instead of the rule it was written to pin - and the old rule's mutants start SURVIVING. After each fix round re-run the full mutation set; treat a mutant that was caught before and survives now as a masked test, not a flaky one, and add a fixture that sits just OUTSIDE the new rule's trigger (here: a -4.82% move, under the 5% hold line but still nearer the restated close).",
+      "confidence": 0.85,
+      "evidence": "Compound 2026-10-01: after the >= 5% ref hold, mutants 'pending ref not stored' and 'pending ref rolled away' (both caught the night before) SURVIVED, 78/80 - every pending fixture moved >= 8%, so the hold kept the ref and the pending rule was never exercised. Pinned by F2e/F2f (-4.82% move); both caught again.",
+      "source": "observed",
+      "added": "2026-10-01",
+      "last_confirmed": "2026-10-01",
+      "retired": false
+    },
+    {
+      "id": "mutation-harness-sees-one-suite",
+      "category": "testing",
+      "stack": "*",
+      "lesson": "A mutation harness that runs ONE suite can score 100% while the change under test breaks a DIFFERENT suite - it only proves that suite can say no. After every fix round run ALL suites (sum each suite's own printed total, never a remembered one), and when another suite catches a regression, pin the same case in the harness's suite too so the harness can see it next time.",
+      "confidence": 0.8,
+      "evidence": "Compound 2026-10-01: harness 81/81 over test_splits, but test_ledger_guard R9 (a replay of the real 17 Sep repair build, whose rows carry no closes) went red - the new jump branch wrote a `ref` the published ledger never had. A/B on that one condition flipped R9; now pinned in test_splits as N8c. Same night a remembered suite total (1,037) was wrong by one; the mechanical sum was 1,036.",
+      "source": "observed",
+      "added": "2026-10-01",
+      "last_confirmed": "2026-10-01",
+      "retired": false
+    },
+    {
+      "id": "stop-patching-when-rounds-refind-one-root",
+      "category": "strategy",
+      "stack": "*",
+      "lesson": "In the tester fix loop, a round that finds a regression the previous fix made is normal convergence - as long as the findings shrink and point at DIFFERENT causes. When the latest round's residuals all trace back to ONE root that an earlier round already patched around, another patch will not converge: exit on tester 'nothing blocking' + veteran sign-off, write every residual into HANDOFF as a SYMPTOM (call a silent one silent, and say what would reveal it), name the redesign as a separate open bet with a trigger, and state the proof's limit in plain words ('no real event has run through this code yet').",
+      "confidence": 0.7,
+      "evidence": "Compound split continuity, 2026-09-30 to 2026-10-01: rounds found 6 -> 2 -> 3 issues; all three round-3 residuals were one root (corroboration by today's price is drift-sensitive). Veteran: 'a 4th patch would not converge'; owner approved exiting and parking the series-based spike test as its own bet ('go ahead'). Committed 47707f6; appetite had been 'one evening'.",
+      "source": "owner-approval",
+      "added": "2026-10-01",
+      "last_confirmed": "2026-10-01",
       "retired": false
     }
   ]
