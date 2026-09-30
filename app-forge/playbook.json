@@ -1,7 +1,7 @@
 {
   "_comment": "App Forge memory (schema v3). Read before building (Phase 2), append after (Phase 6). Lessons self-heal: contradicted -> confidence x0.6, confirmed -> bump last_confirmed, <0.3 -> retired. See references/self-improving-playbook.md. Never store secrets here.",
   "version": 5,
-  "updated": "2026-09-28",
+  "updated": "2026-09-30",
   "owner_profile": "Non-coder (MIS/accounts, VK Shah Group). Windows 11, PowerShell. Plain language, safe option first. Most folders are not git repos.",
   "lessons": [
     {
@@ -212,12 +212,12 @@
       "id": "gas-apps-local-test-harness",
       "category": "recipe",
       "stack": "gas",
-      "lesson": "Google Apps Script apps CAN be tested locally without deploying. L2: run Code.gs in Node vm.createContext with mocked GAS globals (SpreadsheetApp/UrlFetchApp/Utilities/DriveApp/PropertiesService/LockService); a deterministic Utilities.formatDate mock makes ID assertions exact; assert on final mock-sheet state (rows by header name) so the same tests survive an internal rewrite. L3: inject a chainable google.script.run mock (withSuccessHandler/withFailureHandler, per-filename fail plan, recorded __sent calls) into a copy of Index.html via a build script, serve, drive in the real browser. When IMPROVING an existing app, write the behavior tests against the OLD code first and get them green - that baseline is the byte-compat regression net for the rewrite.",
+      "lesson": "Google Apps Script apps CAN be tested locally without deploying. L2: run Code.gs in Node vm.createContext with mocked GAS globals (SpreadsheetApp/UrlFetchApp/Utilities/DriveApp/PropertiesService/LockService); a deterministic Utilities.formatDate mock makes ID assertions exact; assert on final mock-sheet state (rows by header name) so the same tests survive an internal rewrite. L3: inject a chainable google.script.run mock (withSuccessHandler/withFailureHandler, per-filename fail plan, recorded __sent calls) into a copy of Index.html via a build script, serve, drive in the real browser. When IMPROVING an existing app, write the behavior tests against the OLD code first and get them green - that baseline is the byte-compat regression net for the rewrite. Caveat: a deterministic, timezone-BLIND Utilities.formatDate mock hides timezone bugs - Sheets returns a date cell as midnight in the SPREADSHEET's zone, so read date cells with SpreadsheetApp.getActive().getSpreadsheetTimeZone(), not Session.getScriptTimeZone(); give one test an Intl.DateTimeFormat(timeZone) formatter with script and sheet zones set apart. L3 for a STATIC page that fetch()es /exec: fetch the page source, inject a window.fetch stub <script> into <head>, document.open/write it - but start from a scriptless same-origin URL (a 404 path) and history.replaceState to the target first, or the real page's pending /exec callbacks run inside the rewritten document and fake a bug.",
       "confidence": 0.85,
-      "evidence": "Xtract v2 2026-07-14: 10 baseline tests green on v1 backend, stayed green through the full engine rewrite (15/15 with v2 mechanics); L3 mock caught nothing broken and proved queue/retry/crash-catcher in a real browser (8/8 checks). Owner deployed same day and confirmed the live test: bill + checklist + card all landed correct rows in their three real sheets. Re-confirmed on VKSG HR SheetAPI v2 2026-07-18: 8 baseline tests written against the old API stayed green through the batch/window/cache rewrite (16/16 total). Re-confirmed Xtract v2.4 2026-07-21: 30-green baseline held through recitation-retry + OCR-rescue + parallel-send changes (35/35 + 20/20). CONFIRMED 2026-08-20 on the Daily Checklist web app: 16/16 server oracle checks ran against the real Code.gs+WebApp.gs in vm.createContext. Harness pitfall found the same day - a mock appendRow that skips all-blank rows silently seeds row 1 instead of row 2, shifting EVERY row up by one (7 checks failed with a uniform off-by-one). Seed sheet fixtures with getRange(row,...).setValues() at explicit row numbers, never appendRow. 2026-09-22 vendor import: Import.gs + Form.gs loaded into ONE vm context (mirrors the shared Apps Script scope), 34 checks asserting final mock-sheet state.",
+      "evidence": "Xtract v2 2026-07-14: 10 baseline tests green on v1 backend, stayed green through the full engine rewrite (15/15 with v2 mechanics); L3 mock caught nothing broken and proved queue/retry/crash-catcher in a real browser (8/8 checks). Owner deployed same day and confirmed the live test: bill + checklist + card all landed correct rows in their three real sheets. Re-confirmed on VKSG HR SheetAPI v2 2026-07-18: 8 baseline tests written against the old API stayed green through the batch/window/cache rewrite (16/16 total). Re-confirmed Xtract v2.4 2026-07-21: 30-green baseline held through recitation-retry + OCR-rescue + parallel-send changes (35/35 + 20/20). CONFIRMED 2026-08-20 on the Daily Checklist web app: 16/16 server oracle checks ran against the real Code.gs+WebApp.gs in vm.createContext. Harness pitfall found the same day - a mock appendRow that skips all-blank rows silently seeds row 1 instead of row 2, shifting EVERY row up by one (7 checks failed with a uniform off-by-one). Seed sheet fixtures with getRange(row,...).setValues() at explicit row numbers, never appendRow. 2026-09-22 vendor import: Import.gs + Form.gs loaded into ONE vm context (mirrors the shared Apps Script scope), 34 checks asserting final mock-sheet state. | 2026-09-30: tester simulated IST midnight read in America/New_York script tz -> day early; cellYmd_ now uses sheetTz_, ST14 RED->GREEN. Harness artifact: a live /exec answer re-ran ?track= openTrack in the stubbed page and hid a result; clean start held it 12 s (VKSG careers Route + tracking (D:/Download/shared-spreadsheet/project, branch careers-route)).",
       "source": "build-experience",
       "added": "2026-07-14",
-      "last_confirmed": "2026-09-22",
+      "last_confirmed": "2026-09-30",
       "retired": false
     },
     {
@@ -416,12 +416,12 @@
       "id": "gas-two-lane-public-internal-api",
       "category": "recipe",
       "stack": "gas",
-      "lesson": "When one GAS JSON API serves both a public page and internal tools, split it into two lanes in route_: a tiny PUBLIC_ACTIONS whitelist (e.g. jobs, apply, ping) that skips the token check, everything else token-gated - one script, one deployment, one /exec URL. Public reads return client-shaped filtered payloads (open roles only), never raw tabs. Rotate the token when it was ever shipped on a public page, keep ping from advertising internal action names, add a hidden 'website' honeypot that returns ok:true while writing nothing. File uploads ride a JSON POST body (base64, reject by b64 length BEFORE decoding: maxMB*1024*1024*4/3) with a GET fallback that sends the application without the file so no candidate is lost when anonymous POSTs 404; browser fetch with a plain-string body avoids the CORS preflight that GAS can't answer.",
+      "lesson": "When one GAS JSON API serves both a public page and internal tools, split it into two lanes in route_: a tiny PUBLIC_ACTIONS whitelist (e.g. jobs, apply, ping) that skips the token check, everything else token-gated - one script, one deployment, one /exec URL. Public reads return client-shaped filtered payloads (open roles only), never raw tabs. Rotate the token when it was ever shipped on a public page, keep ping from advertising internal action names, add a hidden 'website' honeypot that returns ok:true while writing nothing. File uploads ride a JSON POST body (base64, reject by b64 length BEFORE decoding: maxMB*1024*1024*4/3) with a GET fallback that sends the application without the file so no candidate is lost when anonymous POSTs 404; browser fetch with a plain-string body avoids the CORS preflight that GAS can't answer. A page that calls /exec from several components (team strip, status check): serialise them through ONE queue where each call waits only for the call in flight, with an AbortController timeout on every call - never gate one call on another component's whole retry chain (its back-off sum becomes the user's wait) and never leave a fetch without a timeout (a hung call holds the queue forever).",
       "confidence": 0.8,
-      "evidence": "VKSG HR SheetAPI v3 2026-07-18: 17/17 at L2 (6 v2-baseline stayed green; lane gate, Open-only jobs oracle 2-of-4, 5MB reject, honeypot, doPost JSON all proven) + career page L3 showed POST carrying resumeB64 and the GET fallback firing without it.",
+      "evidence": "VKSG HR SheetAPI v3 2026-07-18: 17/17 at L2 (6 v2-baseline stayed green; lane gate, Open-only jobs oracle 2-of-4, 5MB reject, honeypot, doPost JSON all proven) + career page L3 showed POST carrying resumeB64 and the GET fallback firing without it. | 2026-09-30: gating status on the team strip's 4 retries cost 10.25 s with an empty team list and forever on a hung call; queue + 12 s aborts measured 1.1 s / 12.5 s / 25 s in the browser, tester round 2 found max 1 in flight (VKSG careers Route + tracking (D:/Download/shared-spreadsheet/project, branch careers-route)).",
       "source": "build-experience",
       "added": "2026-07-18",
-      "last_confirmed": "2026-07-18",
+      "last_confirmed": "2026-09-30",
       "retired": false
     },
     {
@@ -639,14 +639,14 @@
     {
       "id": "test-harness-that-silently-always-passes",
       "added": "2026-09-09",
-      "last_confirmed": "2026-09-09",
+      "last_confirmed": "2026-09-30",
       "category": "anti-pattern",
       "confidence": 0.9,
       "source": "build-experience",
       "stack": "node",
       "retired": false,
-      "lesson": "Two ways a hand-rolled test runner starts lying, both silent, both hit in one session. (1) A synchronous runner - `try { fn() } catch` - given an ASYNC test body gets a pending promise back, never enters the catch, and prints PASS having asserted nothing. Every async test needs an awaited variant. (2) A test that installs a global mock (fetch, caches, Date) and does not restore it in a `finally` poisons every test after it - here a mocked fetch left installed made a later LIVE network check 'fail' against data that never came from the network. After adding any test that mocks or awaits, re-run the WHOLE suite and check the tests you did not touch still pass; a suite that goes green after a change to one test is not evidence until the untouched ones are still honest.",
-      "evidence": "2026-09-09 Compound. Added O13 (async, mocks caches.default + fetch) to Cloudflare/test_prices_function.mjs. First run: O13 printed PASS through a sync check() without awaiting, and O9 (live Yahoo, 3 symbols) failed 2 !== 3 because O13's mock fetch was still installed and only returned 2. Fixed with an acheck() async variant and a try/finally restoring globalThis.fetch and globalThis.caches; suite then 13/13 with a positive control proving O13 catches the defect it was written for."
+      "lesson": "Two ways a hand-rolled test runner starts lying, both silent, both hit in one session. (1) A synchronous runner - `try { fn() } catch` - given an ASYNC test body gets a pending promise back, never enters the catch, and prints PASS having asserted nothing. Every async test needs an awaited variant. (2) A test that installs a global mock (fetch, caches, Date) and does not restore it in a `finally` poisons every test after it - here a mocked fetch left installed made a later LIVE network check 'fail' against data that never came from the network. After adding any test that mocks or awaits, re-run the WHOLE suite and check the tests you did not touch still pass; a suite that goes green after a change to one test is not evidence until the untouched ones are still honest. (3) An ABSENCE assertion ('the reply must not contain the name/phone/note') passes vacuously on an error reply - before the feature even existed it printed PASS against {ok:false,error:'Unknown action'}. Pair every must-not-contain check with a positive assertion of the success shape (found:true) so it can only pass on the path it claims to guard.",
+      "evidence": "2026-09-09 Compound. Added O13 (async, mocks caches.default + fetch) to Cloudflare/test_prices_function.mjs. First run: O13 printed PASS through a sync check() without awaiting, and O9 (live Yahoo, 3 symbols) failed 2 !== 3 because O13's mock fetch was still installed and only returned 2. Fixed with an acheck() async variant and a try/finally restoring globalThis.fetch and globalThis.caches; suite then 13/13 with a positive control proving O13 catches the defect it was written for. | 2026-09-30: careers status ST5 passed RED-phase against 'Unknown action'; added assert found:true, then it failed as intended (VKSG careers Route + tracking (D:/Download/shared-spreadsheet/project, branch careers-route))."
     },
     {
       "id": "stopping-a-task-does-not-stop-npx-children",
@@ -1090,10 +1090,10 @@
       "stack": "html",
       "lesson": "Adding a form to an existing single-page app: short id prefixes collide with screens you are not looking at. A LinkedIn form given liBtn/liMsg reused the LOGIN button's ids; getElementById returns the FIRST match, so saving the new form would have disabled the login button and written into the login message - no error anywhere. Before adding ids, grep the page for the prefix; then keep a static test that fails on any repeated id per page.",
       "confidence": 0.9,
-      "evidence": "grep -oE id=\"li...\" counted liBtn x2, liMsg x2 in dashboard-v2.html; renamed to lk*; test_hr_web W8 now scans every hosted page for repeated ids.",
+      "evidence": "grep -oE id=\"li...\" counted liBtn x2, liMsg x2 in dashboard-v2.html; renamed to lk*; test_hr_web W8 now scans every hosted page for repeated ids. | 2026-09-30: applied up front on the careers page (test R17, every id unique; positive control flagged a planted duplicate).",
       "source": "VKSG HR LinkedIn hiring tracking (D:/Download/shared-spreadsheet/project)",
       "added": "2026-09-28",
-      "last_confirmed": "2026-09-28",
+      "last_confirmed": "2026-09-30",
       "retired": false
     },
     {
@@ -1119,6 +1119,42 @@
       "added": "2026-09-28",
       "last_confirmed": "2026-09-28",
       "retired": false
+    },
+    {
+      "id": "openpyxl-cell-read-creates-the-cell",
+      "added": "2026-09-28",
+      "last_confirmed": "2026-09-28",
+      "category": "pitfall",
+      "confidence": 0.9,
+      "source": "build-experience",
+      "stack": "python",
+      "retired": false,
+      "lesson": "In openpyxl, ws.cell(row, column) is NOT a pure read - it CREATES the cell when absent, silently widening the in-memory sheet. Reading a header one column past the data made a 12-column sheet 13 wide, so a 'backup is faithful' check comparing the in-memory sheet to the on-disk copy failed on every run. Read with next(ws.iter_rows(min_row=1, max_row=1, values_only=True)) and pad; verify a backup FILE against a fresh load of the original FILE, never against a worksheet you have already touched. Also: openpyxl writes '' and reads it back as None - normalise fixtures or every blank field compares unequal.",
+      "evidence": "2026-09-28 Xtract Date ISO backfill_date_iso.py. First run: 2 of 15 tests failed with Refused('backup ... does not match the original'). Failed SAFE (refused, wrote nothing) but would never have run on the real file. Fixed by iter_rows + file-vs-file compare; 15/15 after."
+    },
+    {
+      "id": "positional-header-upgrade-means-append-only",
+      "added": "2026-09-28",
+      "last_confirmed": "2026-09-28",
+      "category": "strategy",
+      "confidence": 0.85,
+      "source": "build-experience",
+      "stack": "python",
+      "retired": false,
+      "lesson": "Before adding a column to an app that 'upgrades' an existing file's header row, read HOW it upgrades. A loop that overwrites header cell i with HEADERS[i] relabels by position and never inserts - a new column anywhere but the END relabels every column after it while the rows keep their data: silent corruption. Append only, comment the rule on the list, and pin it with a test PLUS a negative control that inserts mid-list and asserts the corruption DOES occur (proves the test can say NO). To prove a skip/guard line is load-bearing without editing files: inspect.getsource(fn), str.replace the guard out, exec into the module's __dict__, assert the test now fails - and assert the replace changed something, or the control is vacuous.",
+      "evidence": "2026-09-28 Xtract extract_invoices.py load_or_create_workbook() lines 788-790. Found at shape-first gate 4 before any code. HEADERS list lives in 4 live places (2 .py, 2 .gs). Negative control confirmed mid-insert corrupts; source-patch control showed removing the AI-merge skip -> KeyError 'Date ISO'."
+    },
+    {
+      "id": "negative-control-restores-the-original-not-one-layer",
+      "added": "2026-09-28",
+      "last_confirmed": "2026-09-28",
+      "category": "verification",
+      "confidence": 0.9,
+      "source": "build-experience",
+      "stack": "*",
+      "retired": false,
+      "lesson": "A negative control ('put the bug back, the test must fail') must restore the EXACT pre-fix code, not revert one line of the fix. When a fix has two layers, reverting one leaves the other still protecting, the test passes, and the control reads as 'the test is useless' when it is fine - or, worse, a control that happens to fail makes you think one layer is load-bearing when it isn't. Keep the pre-fix function text, exec it into the module in memory, and first assert it really reproduces the bug before running the test against it. Python trap behind this one: str.isdigit() is True for '²' and other superscripts but int() raises on them - gate numeric parsing with str.isdecimal(), and keep every int() inside the try.",
+      "evidence": "2026-09-28 Xtract date_iso. Fix = isdigit->isdecimal AND int(m) moved inside the try. Control that reverted only isdecimal printed CONTROL BROKEN (the try still caught ValueError). Control restoring the full pre-fix function, with a sanity check that it crashes on '11/²/2026', made the test fail as it should."
     }
   ]
 }
