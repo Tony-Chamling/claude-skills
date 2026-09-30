@@ -1155,6 +1155,18 @@
       "retired": false,
       "lesson": "A negative control ('put the bug back, the test must fail') must restore the EXACT pre-fix code, not revert one line of the fix. When a fix has two layers, reverting one leaves the other still protecting, the test passes, and the control reads as 'the test is useless' when it is fine - or, worse, a control that happens to fail makes you think one layer is load-bearing when it isn't. Keep the pre-fix function text, exec it into the module in memory, and first assert it really reproduces the bug before running the test against it. Python trap behind this one: str.isdigit() is True for '²' and other superscripts but int() raises on them - gate numeric parsing with str.isdecimal(), and keep every int() inside the try.",
       "evidence": "2026-09-28 Xtract date_iso. Fix = isdigit->isdecimal AND int(m) moved inside the try. Control that reverted only isdecimal printed CONTROL BROKEN (the try still caught ValueError). Control restoring the full pre-fix function, with a sanity check that it crashes on '11/²/2026', made the test fail as it should."
+    },
+    {
+      "id": "mediarecorder-mp4-aac-cold-start-drop",
+      "category": "pitfall",
+      "stack": "html",
+      "lesson": "Browser MediaRecorder writing MP4 (avc1 + mp4a/AAC) can silently DROP the first ~1.2 s of BOTH video and audio when the AAC encoder is cold: 3 of 5 runs measured 51-53 of ~90 frames, first surviving frame #37. Video-only MP4, MP4 with Opus, and WebM (vp9/opus) were complete every run. Pre-drawing a frame before start() did NOT fix it (disproven). Rules: record the source as WebM; when you must export MP4, hold the first frame + silence as a lead-in until a data chunk >= 2 KB arrives (timeslice 200 ms, 4 s cap) before playing the real content. Verify with ffprobe -count_frames plus a numbered-frame first-frame grab, never with the <video> duration (it misreports fragmented MP4).",
+      "confidence": 0.8,
+      "evidence": "screen-redact spike 2026-09-30, Claude pane Chrome 152: ffprobe on 9 test files (av.mp4 51 frames, pre1.mp4 53, pre2/pre3/nopre1 89-90, v-only 88, av-opus 89, webm 89). Lead-in fix written into screen-redact.html but NOT yet verified (owner said skip testing).",
+      "source": "observed",
+      "added": "2026-09-30",
+      "last_confirmed": "2026-09-30",
+      "retired": false
     }
   ]
 }
