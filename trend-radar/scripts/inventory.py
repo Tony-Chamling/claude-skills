@@ -46,8 +46,14 @@ def collect():
         if not d.is_dir():
             continue
         for child in d.iterdir():
-            if child.is_dir() and child.name not in IGNORE and not child.name.startswith("."):
-                (marketplaces if "marketplaces" in str(d) else skills).add(child.name)
+            if not child.is_dir() or child.name in IGNORE or child.name.startswith("."):
+                continue
+            if "marketplaces" in str(d):
+                marketplaces.add(child.name)
+            # A folder is a skill only if it holds a SKILL.md - loose folders
+            # like docs/ or tools/ would otherwise hide real candidates.
+            elif (child / "SKILL.md").is_file():
+                skills.add(child.name)
 
     # Schema: {"version": 2, "plugins": {"<name>@<marketplace>": [ ... ]}}
     # Read the nested "plugins" map; the top level also holds a schema
