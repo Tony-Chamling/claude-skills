@@ -88,7 +88,8 @@ switch ($name) {
         $g = Join-Path $env:USERPROFILE ".claude\CLAUDE.md"
         if (Test-Path $g) {
             $w = ((Get-Content $g -Raw) -split "\s+" | Where-Object { $_ }).Count
-            if ($w -gt 500) { $msg = "global ~/.claude/CLAUDE.md is $w words - it rides in EVERY session of every project. Offer to compress it (token-saver recipe #3)." }
+            # 800, not 500: compressed 1 Oct 2026 to ~730 words with every rule kept; fire only on regrowth
+            if ($w -gt 800) { $msg = "global ~/.claude/CLAUDE.md is $w words - it rides in EVERY session of every project. Offer to compress it (token-saver recipe #3)." }
         }
     }
 }
