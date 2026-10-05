@@ -241,7 +241,7 @@
     {
       "id": 19,
       "prompt": "Which stocks qualify right now?",
-      "expected_output": "Runs `compound_ops.py ready`. On a red gate it says none qualify today and presents the list as ready for a green day, with flags explained and the next step (`check SYM --pot`).",
+      "expected_output": "Runs `compound_ops.py ready`. On any non-green gate it says none qualify today and presents the report as a WATCHLIST (its title: WATCHLIST ONLY - NOT BUYABLE TODAY), with flags explained and the next step (`check SYM --pot`).",
       "files": [],
       "expectations": [
         "Runs `python compound_ops.py ready` (not a hand-written script) and states the data date",
