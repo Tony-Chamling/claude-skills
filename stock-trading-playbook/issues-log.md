@@ -12,6 +12,8 @@ recorded here (or from real books) — never from vibes or hindsight.
 
 - **Gate** = the market gate on the day you ENTERED: green (Nifty above its 200-DMA) or
   red. It feeds ledger E1, the open question of whether red really means "don't buy".
+- **P/L %** = GROSS, (exit − entry) ÷ entry. Add "net x%" (after costs and tax) beside it
+  when it's known.
 
 **Review ritual:** after every 5 closed trades (or monthly), ask Claude:
 "review the playbook" — it checks this log for patterns, re-runs Compound's track record,

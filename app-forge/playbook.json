@@ -933,11 +933,11 @@
       "category": "verification",
       "stack": "any",
       "lesson": "Before telling the owner which record matches which (dedupe, 'X is already in the sheet as Y'), dump the LIVE rows and compute it - never count positions in a column read by eye. Then reuse that same dump as the real-data preview input, so the claim and the preview come from one source. Live dumps also surface value shapes no fixture had.",
-      "confidence": 0.75,
-      "evidence": "2026-09-22 vendor import: from a single-column read I told Tony K.B.N. matched 'Taibur Rahaman'; the full-row dump showed it was 'Tafiz Da' (off-by-one row count) and had to be corrected in chat, spec and plan. The same dump revealed a phone stored as a NEGATIVE number (-9679244112), Kolkata landlines without the 0 ('334 600 9019'), rows missing trailing cells, and bill totals mixed number/'2,16,390.00' text - all then covered by tests.",
+      "confidence": 0.8,
+      "evidence": "2026-09-22 vendor import: from a single-column read I told Tony K.B.N. matched 'Taibur Rahaman'; the full-row dump showed it was 'Tafiz Da' (off-by-one row count) and had to be corrected in chat, spec and plan. The same dump revealed a phone stored as a NEGATIVE number (-9679244112), Kolkata landlines without the 0 ('334 600 9019'), rows missing trailing cells, and bill totals mixed number/'2,16,390.00' text - all then covered by tests. CONFIRMED 2026-10-05 compound_ops check: 39/39 hand-built-row oracles passed, then the first real run printed a whole dict because the real `sector` field is an OBJECT (the fixture used a string). Copy fixture shapes from one real row dump, not from field names.",
       "source": "build-experience",
       "added": "2026-09-22",
-      "last_confirmed": "2026-09-22",
+      "last_confirmed": "2026-10-05",
       "retired": false
     },
     {

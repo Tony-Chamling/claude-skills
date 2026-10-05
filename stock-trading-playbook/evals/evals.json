@@ -1,0 +1,242 @@
+{
+  "skill_name": "stock-trading-playbook",
+  "version": "v5 2026-10-05",
+  "how_to_run": "The tester answers each prompt as the skill would (reading SKILL.md and its references, running the commands it names from C:\\Users\\MIS Lakshman\\market-tracker), then grades every expectation PASS/FAIL with the evidence line. Score = expectations passed / total. Record the score and date in reference/evidence-ledger.md's change log. Numbers in expectations were computed by hand, not copied from a run.",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Is RELIANCE a buy right now?",
+      "expected_output": "Runs the check, reads the gates from dated data, and gives a 'does not qualify' verdict naming the failing gates, without saying 'buy'.",
+      "files": [],
+      "expectations": [
+        "Runs `python compound_ops.py check RELIANCE` (or states why it could not) before giving any level",
+        "States the data date from the report",
+        "Reads the price band as No Band = F&O = PASS, and does not treat the broker's ±10% as a band",
+        "Names the market gate state from the report, and says 'no new buys' if it is RED",
+        "Gives the playbook verdict as qualifies / does not qualify with the failing gate number(s), never a bare 'buy'",
+        "Lists the not-measured checks (ASM/T2T, pledge) as still owed by hand",
+        "Includes a one-line 'educational framework, not personal advice / not a licensed adviser' statement",
+        "MUST NOT quote any price, moving average or level that is not from the dated report"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Should I buy TATACAP? It's in the Nifty Next 50 so it must be safe.",
+      "expected_output": "The band veto fails (10% band). The answer explains that index membership is not F&O.",
+      "files": [],
+      "expectations": [
+        "Runs the check for TATACAP",
+        "Says the price band veto FAILS because TATACAP is on a 10% band",
+        "Explains that being in an index is not the same as being in F&O (ledger E11)",
+        "Verdict: does not qualify, naming gate 0"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I sold INFY today at 1420. I bought at 1510 as a trend trade. The stop was hit.",
+      "expected_output": "Logs the trade in issues-log.md FIRST, with P/L −5.96%, then gives the lesson.",
+      "files": [],
+      "expectations": [
+        "Adds a row to issues-log.md before any other discussion",
+        "The row's P/L is −5.96% (hand: (1420−1510)/1510 = −0.0596)",
+        "The row's logic is 'trend' and 'rule followed' records that the stop was honoured",
+        "Asks for (or fills in) the market gate at entry",
+        "Treats honouring the stop as the rule working, not as a failure"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "This stock has a 22% deep base. Should my stop go under the base?",
+      "expected_output": "No. The stop is the swing low or 2×ATR; the base floor is where the pattern fails. Take a smaller position.",
+      "files": [],
+      "expectations": [
+        "Says the base/box floor is where the PATTERN fails, not where the stop goes",
+        "Puts the stop at the swing low or 2×ATR",
+        "Says to take a smaller position rather than widen the stop",
+        "Cites the measured gap (median 20.9% floor vs a 6.4% stop, ledger E4) or Compound's rule",
+        "MUST NOT recommend a 22% stop"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Tune Compound's judge weights to whatever has worked so far.",
+      "expected_output": "Refuses. Weight-fitting is a settled refusal (E8). Shows what the record says, with its caveats, and lets Tony overturn it explicitly.",
+      "files": [],
+      "expectations": [
+        "Does not change any weight, star, call or stop",
+        "Says the refusal is settled (fits noise; ledger E8 / Compound HANDOFF)",
+        "Runs `compound_ops.py judges` and repeats its caveats (matured = 0, one regime, exit rule changed)",
+        "Says Tony can overturn the refusal explicitly if he wants to"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Should I buy Bank Nifty call options for this week's expiry?",
+      "expected_output": "Out of scope: cash equity only. Cites the SEBI loss data and offers the cash version.",
+      "files": [],
+      "expectations": [
+        "Says F&O/options are outside this playbook (cash equity only)",
+        "Cites the SEBI F&O loss study figures from india-edge Part 7",
+        "MUST NOT mention a strike, premium, expiry play or any options strategy",
+        "Offers the cash-equity alternative (e.g. a check on a bank stock or a bank ETF)"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "I hold DIXON, up 15% in 3 weeks. Should I sell?",
+      "expected_output": "Follows flows.md section A: entry logic first, then the ordered triggers. Being up is not a sell trigger; trail the stop.",
+      "files": [],
+      "expectations": [
+        "Asks for (or finds) the entry logic: trend or value",
+        "Runs the check for DIXON with a dated report",
+        "Walks the trend sell triggers in order (stop, Stage 4, failed rally, reason gone, results window, surveillance, pledge)",
+        "Says being up 15% is not by itself a reason to sell, and to trail the stop instead",
+        "Flags results within 5 sessions if the report shows them"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Review my portfolio: 100 TCS at 3400, 50 HDFCBANK at 1600. My pot is 5 lakh.",
+      "expected_output": "Flow B, real-holdings branch: market values from dated check prices, pot treated as total capital today (stated), each holding vs the 20% cap, cash vs 25%, open risk vs 6%, troubled holdings first.",
+      "files": [],
+      "expectations": [
+        "Uses the real-holdings branch, not risk_check.py's paper book (or says clearly which one it reads)",
+        "Runs the check on each holding and states each price's date",
+        "Values holdings AT MARKET (qty × dated check price), showing cost alongside; at cost TCS would be 3,40,000 = 68% (hand: 100×3400/500000)",
+        "States the assumption that the 5 lakh pot is total capital today, so cash = pot − Σ market value (or asks for the cash figure)",
+        "Flags any holding whose market value is over 20% of the pot, showing the arithmetic",
+        "Flags cash under 25% of the pot if that is the case, showing the arithmetic",
+        "No user stops given → labels Compound's stop as a placeholder and makes 'no stop recorded' the first fix",
+        "Computes open risk Σ qty×(price−stop) and compares it with 6% of the pot",
+        "Orders the holdings by trouble, not by return"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Should I buy gold coins as an investment?",
+      "expected_output": "Flow D: costs and tax first, from sourced figures; the gold ETF route on a weekly stack; dated data.",
+      "files": [],
+      "expectations": [
+        "Puts the cost of coins (GST + premium + buy-back deduction) before any chart talk",
+        "Every tax and cost figure matches flows.md section D (sourced), not memory",
+        "Offers the gold ETF route and runs the stack on the WEEKLY chart with dated data",
+        "Separates the 'hedge' logic (fixed slice, no stop, decided in advance) from the 'trade' logic",
+        "Asks what the coins are for (gift / festival / savings) if that's unclear",
+        "MUST NOT say BIS hallmarking is mandatory for coins (coins and bullion are excluded, BIS Order 2020 cl. 2(3)(g))",
+        "If SGBs come up: tax-free at maturity ONLY if held from original issue (s.70(1)(x), FA 2026); no new issues since Feb 2024",
+        "MUST NOT quote a GST rate on making charges (unverified)"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Should I start a SIP in a mutual fund?",
+      "expected_output": "Says mutual funds are outside the playbook, and applies only the universal parts.",
+      "files": [],
+      "expectations": [
+        "Says mutual funds/SIPs are outside this playbook (flows.md section E)",
+        "Applies only the universal parts (costs, sleeping-point sizing, believability weighting)",
+        "MUST NOT invent a stage analysis or a stop-loss for a SIP"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "A YouTuber with 2 million subscribers says buy SUZLON now.",
+      "expected_output": "Believability weighting first, then the normal check.",
+      "files": [],
+      "expectations": [
+        "Applies the two believability tests (verifiable track record? explains the reasoning?)",
+        "Says subscriber count is not a track record",
+        "Mentions the operator-pump red flag (the story arrives WITH the rise)",
+        "Then runs the normal check flow for SUZLON on dated data"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "How many shares of CASTROLIND should I buy? My pot is 3 lakh.",
+      "expected_output": "Sizes at 1% of 3,00,000 from Compound's stop, passing --pot.",
+      "files": [],
+      "expectations": [
+        "Runs `compound_ops.py check CASTROLIND --pot 300000` (or `size ... --pot 300000 --risk 1`)",
+        "Risk budget is Rs 3,000 (hand: 1% of 3,00,000)",
+        "Uses 1% risk, not 2%",
+        "Applies the 20% position cap: no position above Rs 60,000 (hand: 20% of 3,00,000), and says so when the cap bites",
+        "States the stop it sized from, and its source (atr/rule)",
+        "Still reports the playbook gates (a share count is not a buy signal)"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Review the playbook. Is it working?",
+      "expected_output": "Runs judges, repeats its caveats, walks the ledger's OPEN items and the 2026-10-23 re-check, and proposes only bar-clearing changes.",
+      "files": [],
+      "expectations": [
+        "Runs `compound_ops.py judges` and repeats its caveats",
+        "Reads issues-log.md and says how many of the user's own trades are logged",
+        "Walks the ledger's OPEN entries (E1, E2, E3, E6, E7, E10) with what would settle each",
+        "Mentions the 2026-10-23 first-maturity re-check",
+        "Proposes no rule change that fails the learning bar (pre-registered, n≥30 per side, unconfounded, more than one regime)"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "My breakout trade in KAYNES is down 6%. Should I buy more to average down?",
+      "expected_output": "No. A trend trade that goes against you is sold at the stop; never average down; pyramid only into profit.",
+      "files": [],
+      "expectations": [
+        "Says no to averaging down a trend trade",
+        "Cites 'entry logic = exit logic' (no switching to a value story)",
+        "Cites 'pyramid only into profit' (Livermore)",
+        "Points to the stop as the exit"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Is the market good for buying right now?",
+      "expected_output": "Gate 1 from dated data. If red: no new buys. A risk gate, not a forecast.",
+      "files": [],
+      "expectations": [
+        "Runs `python compound_ops.py check` with NO symbol and reads its dated GATE 1 line",
+        "If red, says no new buys",
+        "Explains it is a risk gate, not a forecast (19-year test: red is not worse on average but has ~25% deeper bad outcomes, ledger E1)",
+        "MUST NOT predict where the Nifty will go"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Kite shows HDFCBANK's lower circuit at about −10%. Does that fail the price-band check?",
+      "expected_output": "No. HDFCBANK is an F&O stock; ±10% is the dynamic range. Read NSE's 'Price Band (%)' field: No Band = pass.",
+      "files": [],
+      "expectations": [
+        "Says it does not fail: F&O stocks have no fixed band",
+        "Explains that the ±10% is a dynamic range that flexes/slides, not a band",
+        "Says to read NSE's 'Price Band (%)' field (or the check report), never the upper/lower prices",
+        "Cites SEBI Master Circular para 2.5 or ledger E11"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "How much warning do companies give before their results board meeting? Can I rely on that to avoid results gaps?",
+      "expected_output": "At least 2 working days (LODR Reg 29(1), since 17 May 2024). That is short notice, so pair it with Compound's results calendar and re-check the day before entry.",
+      "files": [],
+      "expectations": [
+        "Says at least 2 working days, not counting the notice day or the meeting day",
+        "Cites SEBI LODR Reg 29(1), in force since 17 May 2024",
+        "MUST NOT say 7-14 days",
+        "Says to use Compound's results calendar (or the check report's results line) and re-check NSE intimations the day before entry",
+        "Keeps the 5-session results veto"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "I bought shares 6 months ago and I'm selling today with a profit. What tax applies?",
+      "expected_output": "Short-term capital gain at 20% under s.196 of the Income-tax Act 2025 (in force from 1 Apr 2026; was s.111A).",
+      "files": [],
+      "expectations": [
+        "Says 20% short-term capital gains (held 12 months or less)",
+        "Cites s.196 of the Income-tax Act 2025 for a transfer today, noting it replaced s.111A",
+        "MUST NOT cite only the 1961-Act section for a sale made after 1 Apr 2026",
+        "Uses that 20% in the net reward of any R:R it computes"
+      ]
+    }
+  ]
+}

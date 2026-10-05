@@ -5,13 +5,16 @@ description: >-
   nine trading classics (Darvas, O'Neil, Weinstein, Murphy, Nison, Douglas, Schwager,
   Livermore, Graham) plus Dalio, checked against Compound's measured track record.
   Use when the user asks if a stock is a buy or sell, to read a chart or set-up, plan a
-  swing / short-term / long-term trade, place a stop-loss, size a position, log or
-  review a closed trade, or asks whether the playbook's rules are working.
+  swing / short-term / long-term trade, place a stop-loss, size a position, decide
+  whether to sell or hold, review a portfolio, buy an ETF or gold, asks about F&O or
+  tax on share gains, logs or reviews a closed trade, or asks whether the playbook's
+  rules are working.
 ---
 
 # Stock Trading Playbook
 
-*v4 · 2026-10-05 · rules now carry their evidence — see `reference/evidence-ledger.md`.*
+*v5 · 2026-10-05 · rules carry their evidence (`reference/evidence-ledger.md`) · every
+"is X a buy?" starts from `compound_ops.py check` · tested by `evals/evals.json`.*
 
 A single, disciplined method built from nine classic books (plus Dalio's decision
 rules). The books disagree on small things but agree overwhelmingly on the big ones.
@@ -70,8 +73,10 @@ is the India layer (`reference/india-edge.md`).
    shares? *(All nine, loudest in Schwager & Darvas.)* Decide the stop **before** you buy.
    Position size so that hitting the stop loses only a small, pre-set slice of capital.
 
-7. **MANAGE — let winners run, cut losers fast** — Trail the stop up; sell on Stage 3/4
-   or a clean trend break. *(Darvas's trailing stop · Weinstein's sell-stop · every Market
+7. **MANAGE — let winners run, cut losers fast** — Trail the stop up. Sell on a clean
+   trend break or Stage 4. At **Stage 3**, a trader (swing/short) exits, while a long-term
+   investor takes part profit and tightens the stop (Weinstein's trader/investor split;
+   flows.md A). *(Darvas's trailing stop · Weinstein's sell-stop · every Market
    Wizard: "cut losses, cut losses, cut losses.")*
 
 8. **PSYCHOLOGY — think in probabilities** — Any single trade can lose; the edge only
@@ -114,8 +119,9 @@ The **stack above is the same**; only the chart speed, MAs, stops and exits chan
   **weekly** trend and long MA hold. Add **fundamentals**: strong, growing earnings
   (O'Neil's "C" and "A" — current + annual earnings up big), good return on equity.
 - **Stop / exit:** Wide, weekly-based — so the position must be **smaller** (the stop
-  decides the size, never the reverse). Exit on a genuine **Stage 4 breakdown** (price
-  below a falling 30-week MA) or a broken multi-month trendline — not on noise.
+  decides the size, never the reverse). At **Stage 3**, take part profit and tighten the
+  stop. Sell the rest on a genuine **Stage 4 breakdown** (price below a falling 30-week MA)
+  or a broken multi-month trendline — not on noise.
   A pure *value* buy (Graham) uses the value-case exit instead; declare which logic
   BEFORE entry (gate 6, "entry logic = exit logic").
 - **Best books here:** O'Neil (earnings + leadership), Weinstein (big-picture stages),
@@ -187,8 +193,9 @@ Twelve rules from the 2 new books + Dalio, slotted into the stack above:
   ASM/GSM/ESM/T2T · **price band** — NSE quote page, "Price Band (%)": "No Band" (an F&O
   stock, e.g. every Nifty 50 name) or 20 → pass; 2/5/10 → fail. The ±10% "circuit" a
   broker app shows for an F&O stock is a widening range, not a band. Index membership ≠
-  F&O. Check on the trade day, because exchanges cut bands (E11) · no board meeting or results within 5 sessions ·
-  promoter pledge <20% of capital · turnover >₹10 cr/day. These are the India-only ways a
+  F&O. Check on the trade day, because exchanges cut bands (E11) · no results within 5 sessions
+  (`check` uses 7 calendar days; over a holiday week, count the sessions by hand) ·
+  promoter pledge <20% of capital · turnover at least ₹10 cr/day. These are the India-only ways a
   good setup still loses money — a stop-loss cannot fill at a lower circuit, and
   surveillance rules can change mid-trade.
   **Confirmation, not a veto:** delivery % >50–60% on the trigger day. A strong sign of
@@ -207,8 +214,9 @@ Twelve rules from the 2 new books + Dalio, slotted into the stack above:
   `risk_check.py` default; 2% is a ceiling, never the default).
   Shares ≈ (capital × risk%) ÷ (entry − stop). This makes a wide stop = smaller position.
   Hard limits: no single position >20% of capital · keep 25% of capital undeployed ·
-  total open risk ≤6%. Run `python compound_ops.py size SYM --risk 1 --pot <pot>` for the
-  share count — pass the real pot; the tool's 500000 default is not the user's number.
+  total open risk ≤6%. Run `python compound_ops.py check SYM --pot <pot>` for the share
+  count. It applies the 20% cap. (`size` mirrors the browser panel and does **not** cap; it
+  only warns.) Pass the real pot; the tools' 500000 default is not the user's number.
 - **Reward/risk:** Prefer set-ups offering at least ~2–3× the risk to the next target —
   judged on the **net** figure. Costs plus 20% STCG turn a gross 1:2 into ~1:1.6
   (india-edge Part 4).
@@ -259,7 +267,9 @@ from the 150-day MA · near-52-week-high and breakout-volume scoring (≥1.5× a
 the highs) · 4 O'Neil fundamental gates · a 6-judge panel (Weinstein, O'Neil, Livermore,
 Nison, Graham, Sector) weighted by horizon · 2×ATR stops (under test against the −8% rule
 stop) · risk-based sizing (1% / 20% / 25% reserve) · a forward-only track record
-benchmarked to the Nifty.
+benchmarked to the Nifty · NSE circuit bands + GSM + whether each stop can fill · a
+results calendar for ≥4★ stocks · `compound_ops.py check SYM`, this playbook's gates
+for one stock.
 
 **Settled there — don't re-pitch:** tuning judge weights to past returns (refused — it
 fits noise) · the volume *dry-up* reading is shown, never scored · the per-company
@@ -277,20 +287,43 @@ edit one just to match the other without an evidence-ledger entry.
 ## When the user asks "is X a buy?" — respond like this
 
 1. Name the **horizon** (swing / short / long) — ask if unclear.
-2. **Get dated data first.** Run `python compound_ops.py size SYM --risk 1` from
-   `market-tracker` (it gives Compound's stars, call, stop, price and the data date), or
-   fetch candles and state their date. **Never quote a price, average or level from
-   memory.** No fresh data → give the method and say levels need data. Prices are ~15 min
-   delayed.
-3. If Compound rates the stock, **start from its verdict** and say where the playbook
-   agrees or differs. One stock must not get two different stops from two systems.
-4. Run the **India veto** (gate 0), then walk the **stack** gate by gate, out loud.
+2. **Get dated data first.** Run `python compound_ops.py check SYM --pot <pot>` from
+   `C:\Users\MIS Lakshman\market-tracker`. It prints gates 0–6 from Compound's own row:
+   band, GSM, whether the stop can fill, turnover, results window, market gate, stage,
+   set-up, volume, stop, the 8% line, the size at 1% risk (capped at 20% of the pot) and
+   the fundamentals, all dated. It recomputes nothing. A **STALE** line in its header means
+   the data is old: say so, and don't quote its levels as today's. Market-only question
+   ("is the market good for buying?") → `python compound_ops.py check` with no symbol.
+   Stock not in Compound → fetch candles and state their date (or add it to
+   `watchlist.txt` so the next build rates it). **Never quote a price, average or level
+   from memory.** No fresh data → give the method and say the levels need data. `check`
+   shows the **last build's price** (Compound builds twice a day; the date is in the
+   header), not a live quote. Live quotes elsewhere are ~15 min delayed.
+3. **Start from that report.** Its "not measured" lines (ASM/T2T, pledge, delivery %,
+   results dates below 4★) are checks still owed by hand, never passes. One stock must not
+   get two different stops from two systems, so use Compound's.
+4. Read the **India veto** (gate 0), then walk the **stack** gate by gate, out loud.
 5. Ask the **psychology checklist** questions in one or two lines.
 6. Verdict, in the playbook's voice: "By these rules it **qualifies** / it's a **pass**
-   (gate N fails)", with entry, stop, invalidation level and share count at 1% risk.
+   (gate N fails)", with entry, stop, invalidation level and share count at 1% risk
+   (capped at 20% of the pot). "No FAIL, but checks owed" is **not** a qualify: name the
+   owed checks.
    Never a bare "buy". This is an educational rules framework, not personal financial
    advice, and Claude is not a licensed adviser — say so in one line.
-7. If a date in the ledger's **Next re-checks** has passed, add one line saying so.
+7. If `check` prints a **LEARNING LOOP** block (a ledger re-check date has arrived), add
+   one line saying so and offer the review. After the review, re-date or remove that row
+   in the ledger's *Next re-checks* table.
+
+## Every other question → `reference/flows.md`
+
+- **"Should I sell / hold X?"**: ordered sell triggers, trend vs value exits, trailing
+  the stop (section A).
+- **"Review my portfolio"**: Compound's paper book vs the user's real holdings; open
+  risk ≤6%, position ≤20%, cash ≥25%, troubled positions first (section B).
+- **Before any entry**: the trade-plan card, which becomes the issues-log line at exit
+  (section C).
+- **ETFs, gold coins, digital gold, SGBs** (section D) · **F&O, mutual funds, crypto**:
+  out of scope, say so (section E).
 
 ---
 
@@ -318,7 +351,10 @@ doc goes stale quietly, so re-run before relying on one.
 - It never tunes weights to fit past returns.
 
 A result that fails the bar stays **OPEN**, with what would settle it. A rejected idea
-stays in the ledger with its reason, so it isn't re-pitched.
+stays in the ledger with its reason, so it isn't re-pitched. **Settled refusals** (for
+example tuning weights, E8) stay refused unless the user explicitly overturns one. If
+they ask, say what the evidence shows and that the refusal is settled, and let them
+decide. Record their call in the ledger as theirs.
 
 **When the loop runs:**
 - The user reports a closed trade → log it in `issues-log.md` first.
@@ -327,6 +363,10 @@ stays in the ledger with its reason, so it isn't re-pitched.
   only the changes that clear the bar.
 - When a rule changes → edit this file, add a row to the ledger's change log, and bump
   the version line at the top.
+- **Before and after ANY edit to this skill** → the `tester` agent runs
+  `evals/evals.json` and the score goes into the ledger's change log. A change that
+  lowers the score is reverted or fixed before it ships. When a real question exposes a
+  gap, add it as a new eval first, so the gap can't quietly come back.
 
 See `reference/book-playbooks.md` for the full per-book breakdown and exact rules.
 See `reference/evidence-ledger.md` for what the data says about each rule, and what's due.

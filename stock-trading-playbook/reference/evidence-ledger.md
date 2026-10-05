@@ -6,7 +6,8 @@ before relying on it, because a copied number goes stale quietly.
 
 **Status:** SETTLED (meets the bar, or settled by reasoning and labelled so) · OPEN
 (evidence so far, plus what would settle it) · REJECTED (tested and refused, kept here so
-it isn't re-pitched).
+it isn't re-pitched) · PARTIAL (a check that ran only in part; it says what's missing) ·
+REMOVED (a claim taken out because no source supports it).
 
 **Main source:** Compound's forward track record, read with
 `python compound_ops.py judges` from `C:\Users\MIS Lakshman\market-tracker`. Compound's
@@ -21,7 +22,13 @@ proofs live in its `HANDOFF-ARCHIVE.md`; `grep -n "<anchor>"` there, never read 
 | **2026-10-23** | First calls reach the 90-day horizon (record opened 2026-07-25). The first read on the **judges**, not just the exits. Re-run E3. | `judges`; Compound archive anchor `Are the exits eating the edge` |
 | **Nifty closes above its 200-DMA** | The green side of E1 can start filling. Note the date here. | `judges` → HISTORY "market gate" line |
 | **Every 5 trades in `issues-log.md`** | Pattern review (same rule broken 3×?) | read `issues-log.md` |
-| **Monthly** | Re-run `judges`; add a dated line to any entry whose numbers moved | `judges` |
+| **2026-11-05** | Monthly review: re-run `judges`, walk the OPEN entries, add dated lines where numbers moved, then re-date this row a month on | `judges` |
+| **2026-11-05** | Re-run the 4 india-edge groups the sweep missed (E13), if quota allows | `docs/india-edge-sweep.workflow.js` |
+
+*`compound_ops.py check` prints every row above whose date has arrived (a "LEARNING LOOP"
+block), so the loop fires on the next "is X a buy?" without anyone remembering it. After
+acting on a row, re-date it or delete it, otherwise it keeps printing. Only rows with an
+ISO date in the first cell are read.*
 
 ---
 
@@ -44,6 +51,8 @@ bar for a rule change on its own.
   2008/09 and 2020 crash-bounces: Nifty **2.68% vs 1.92%** · Midcap 50 **3.31% vs 3.05%**
   · win rate ~62–64% both · worst-decile midcap **−11.6% vs −9.2%**. → Red is **not worse
   on average; its left tail is ~25% fatter.** The gate predicts risk, not direction.
+  *Scope:* this tested below a **falling** 200-DMA. The rule (gate 1) says red = below,
+  falling or not. "Below but rising" is untested.
 - **Picks, live** (2026-10-01): all 304 closed Compound calls were opened under a red
   gate. Edge −2.57% vs the Nifty. There is no green side to compare against.
 - **Rule now:** red = no new buys (SKILL.md gate 1). This matches Compound, which turns
@@ -141,7 +150,13 @@ bar for a rule change on its own.
   scrips a dynamic band at 10% of the previous close. Para 2.5.3 (SEBI, May 2024; NSE
   FAOP/63405, live 19 Aug 2024) widens it in steps of 5, 5, 3, 3, then 2%, after 15 / 30 /
   60-minute cooling-offs. A flex triggers on 50 trades from 10 client codes and 3 brokers
-  at ≥9.90% (NSE FAOP/62241, live 3 Jun 2024).
+  at ≥9.90% (NSE FAOP/62241, live 3 Jun 2024). Since 18 Nov 2024 the range slides with the
+  move rather than only widening (NSE FAOP/64995).
+- **Disproof attempt:** a third, adversarial check (5 Oct 2026) tried to find any F&O stock
+  with a fixed band and found none (213 of 213 "No Band"). It also found no SEBI change
+  after the Dec 2024 circular. Confidence high. Open edge: when a stock leaves F&O it gets
+  a fixed band once its last contracts expire. That is why the rule reads the band field
+  live and never relies on a cached F&O list.
 - **NSE live data:** `nsearchives.nseindia.com/content/equities/sec_list.csv` (dated
   1 Oct 2026) lists all 213 F&O stocks as "No Band". Every other stock is 2/5/10/20%,
   plus 40% on rights entitlements (the `-RE` series). The RELIANCE quote on 5 Oct 2026
@@ -155,6 +170,42 @@ bar for a rule change on its own.
   10 → fail. Check it on the trade day. Bulk check: the `sec_list.csv` file above (free,
   daily).
 - **Re-verify** if SEBI issues a new stock-exchange master circular.
+
+## E13 — India-edge primary-source sweep · PARTIAL (2026-10-05)
+
+- Eight claim groups were planned, each with a second, adversarial check on every
+  correction. **Four groups finished** before the usage limit stopped the run: costs,
+  settlement/expiry/circuit-breakers, surveillance, disclosure/results/pledge.
+- **Confirmed:** every cost line (0.00307% NSE charge, STT 0.1% each side, stamp 0.015%
+  on the buy, SEBI ₹10/cr, GST 18%, DP ₹15.34) · expiry days · market-wide circuit
+  breakers · ST-ASM margins · results deadlines of 45/60 days · the pledge-reason
+  thresholds.
+- **Corrected (second check agreed):** board-meeting notice is **2 working days**, not
+  "7–14 days" (LODR Reg 29(1), since 17 May 2024) · tax sections are now **s.196 / s.198
+  of the Income-tax Act 2025** (rates unchanged) · GSM vs ESM stages · T2T exits only at
+  the quarterly review · T+1 was completed **27 Jan 2023**.
+- **Corrected (single check only):** T+0 details · closing auction since 3 Aug 2026 ·
+  the 27-stock example was BSE price bands, so it was removed · the results-season order
+  is looser than claimed.
+- **Removed (no primary source):** "~300 companies above the pledge threshold, ~60 above
+  99%".
+- **Not run:** SEBI F&O study figures, Nifty200 Momentum 30 method, seasonality/momentum
+  studies, delivery-data tooling. They're flagged at the top of india-edge.md.
+  **Re-run these when quota allows:** `docs/india-edge-sweep.workflow.js` (pass it to
+  the Workflow tool as `scriptPath`; first trim `GROUPS` to the four missing groups).
+  It runs two checkers at a time. The full run cost about one 5-hour usage window.
+
+## E14 — Gold, ETF and SGB costs and tax · SETTLED, single check (2026-10-05)
+
+- Verified against CBIC, the Income-tax Act 2025 (FA 2026 consolidation), RBI, SEBI, BIS
+  and Nippon's TER workbook. **Results are in flows.md section D.**
+- **Three corrections to what the 5 Oct gold answer said from memory:** (1) coins and
+  bullion are **excluded** from mandatory BIS hallmarking; (2) the SGB maturity exemption
+  now applies **only if held from original issue** (s.70(1)(x), FA 2026), so an SGB
+  bought on the exchange is not exempt; (3) the "5% GST on making charges" figure could
+  not be sourced.
+- **Re-verify** after each Finance Act (February budget), and when RBI announces any new
+  SGB tranche.
 
 ## E12 — "The market gate turns a −70% drawdown into a survivable one" · REMOVED (unmeasured)
 
@@ -171,3 +222,4 @@ bar for a rule change on its own.
 | 2026-07-16 | v2 | Livermore, Graham and Dalio layer; issues log | books |
 | 2026-08-10 | v3 | India layer (`india-edge.md`, 6-point veto) | primary sources |
 | 2026-10-05 | v4 | One market-gate definition (Nifty vs 200-DMA, matches Compound) · one stop rule (swing low / 2×ATR, 8% line → size down; floor ≠ stop) · sizing aligned to 1% / 20% / 25% reserve / 6% open risk · India veto made gate 0 · delivery % demoted to confirmation · price-band rule corrected for F&O stocks · Compound section rewritten · "is X a buy?" requires dated data and reads Compound first · this ledger and the learning bar added | E1, E2, E4, E9, E10, E11, E12 |
+| 2026-10-05 | v5 | `compound_ops.py check SYM` (gates 0–6 from Compound's row, 20% cap, STALE flags; no symbol = market gate) · `flows.md`: sell/hold (Stage 3 = part profit), portfolio (market value, which stop), trade-plan card, ETFs/gold (E14), out of scope · india-edge sweep corrections (E13) · `evals/evals.json` (18 scenarios) wired into the loop · tester round 1: **73/80**, 2 blocking (20% cap, portfolio ambiguity), both fixed | E13, E14, tester 2026-10-05 |
