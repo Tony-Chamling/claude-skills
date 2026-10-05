@@ -1,19 +1,17 @@
 ---
 name: stock-trading-playbook
 description: >-
-  Disciplined stock analysis and trade-planning method distilled from nine trading
-  classics — Darvas (Box Theory), O'Neil (CAN SLIM), Weinstein (Stage Analysis),
-  Murphy (Technical Analysis of the Financial Markets), Nison (candlesticks / Beyond
-  Candlesticks), Douglas (Trading in the Zone), Schwager (Market Wizards), Lefèvre
-  (Reminiscences of a Stock Operator / Livermore), and Graham (The Intelligent
-  Investor) — plus decision rules from Dalio's Principles. Use
-  whenever the user asks whether a stock is a buy or sell, to read a chart or set-up,
-  to plan a SWING / SHORT-TERM / LONG-TERM trade, where to put a stop-loss, how big a
-  position to take, or to apply these books' rules — including inside the Compound
-  app (C:\Users\MIS Lakshman\market-tracker). Indian NSE/BSE focus, prices ~15 min delayed.
+  Rules-based stock analysis and trade planning for Indian NSE/BSE cash equity, from
+  nine trading classics (Darvas, O'Neil, Weinstein, Murphy, Nison, Douglas, Schwager,
+  Livermore, Graham) plus Dalio, checked against Compound's measured track record.
+  Use when the user asks if a stock is a buy or sell, to read a chart or set-up, plan a
+  swing / short-term / long-term trade, place a stop-loss, size a position, log or
+  review a closed trade, or asks whether the playbook's rules are working.
 ---
 
 # Stock Trading Playbook
+
+*v4 · 2026-10-05 · rules now carry their evidence — see `reference/evidence-ledger.md`.*
 
 A single, disciplined method built from nine classic books (plus Dalio's decision
 rules). The books disagree on small things but agree overwhelmingly on the big ones.
@@ -33,12 +31,20 @@ is flagged in the reference file — don't apply those literally today.
 ## The one mental model (the "stack")
 
 Every buy decision passes **top-to-bottom** through these gates. If a gate fails, stop —
-do not drop to the next one. This ordering is the shared spine of all seven books.
+do not drop to the next one. Gates 1–8 are the shared spine of all nine books; gate 0
+is the India layer (`reference/india-edge.md`).
+
+0. **INDIA VETO** — run BEFORE the chart (surveillance, price band, results window,
+   pledge, liquidity — see *Concrete rules*). The books are US-written; these are the
+   Indian ways a good set-up still loses money, because the exit can't fill.
 
 1. **MARKET DIRECTION** — Is the overall market (Nifty 50 / Sensex) in an uptrend?
    *(O'Neil's "M" — "3 of 4 stocks follow the market"; Weinstein; Murphy/Dow Theory.)*
-   Only hunt for longs when the index is above a rising long MA. In a downtrend, most
-   longs fail no matter how good — go to cash or wait.
+   **Green = Nifty 50 above its 200-day MA. Red = below it** (falling makes it worse).
+   Red = no new buys: watch and wait. This is the same definition Compound uses (red
+   turns its Buy calls into Watch). It is a **risk** gate, not a forecast: in 19 years of
+   Nifty history, red markets did no worse on average, but their bad outcomes ran ~25%
+   deeper (evidence ledger E1).
 
 2. **STAGE** — What stage is the stock in? *(Weinstein's Stage Analysis — the core filter.)*
    - **Stage 1 – Basing** (sideways after a fall): *watch, don't buy yet.*
@@ -61,7 +67,7 @@ do not drop to the next one. This ordering is the shared spine of all seven book
    breakout on weak volume is suspect.
 
 6. **RISK FIRST — define the exit before entering** — Where is the stop, and how many
-   shares? *(All seven, loudest in Schwager & Darvas.)* Decide the stop **before** you buy.
+   shares? *(All nine, loudest in Schwager & Darvas.)* Decide the stop **before** you buy.
    Position size so that hitting the stop loses only a small, pre-set slice of capital.
 
 7. **MANAGE — let winners run, cut losers fast** — Trail the stop up; sell on Stage 3/4
@@ -93,7 +99,10 @@ The **stack above is the same**; only the chart speed, MAs, stops and exits chan
 - **Trend filter:** Price above a rising **30-week (~150-day) MA** = Stage 2.
 - **Entry:** Stage-1→2 breakout above the base top **on heavy volume**, or the first
   pullback to the breakout level. O'Neil's base breakouts live here.
-- **Stop:** Below the base / below the 30-week MA / below the box floor.
+- **Stop:** The recent swing low or 2×ATR below price — the *Stop-loss* rule below.
+  The base floor / box floor / 30-week MA is where the **pattern** fails, which is
+  usually much further away (median 20.9% vs a 6.4% stop on 46 measured set-ups, E4).
+  Never widen the stop to reach it — take a smaller position instead.
 - **Exit:** Hold while it makes higher highs above the rising MA; exit when Stage 3 forms
   (MA flattens, price chops below it on volume) or the trailing stop is hit.
 - **Best books here:** Weinstein (Stage Analysis), O'Neil (CAN SLIM), Darvas.
@@ -104,8 +113,11 @@ The **stack above is the same**; only the chart speed, MAs, stops and exits chan
 - **Entry:** Same Stage-2 logic, but you sit through normal pullbacks as long as the
   **weekly** trend and long MA hold. Add **fundamentals**: strong, growing earnings
   (O'Neil's "C" and "A" — current + annual earnings up big), good return on equity.
-- **Stop / exit:** Wide, weekly-based. Exit only on a genuine **Stage 4 breakdown**
-  (price below a falling 30-week MA) or a broken multi-month trendline — not on noise.
+- **Stop / exit:** Wide, weekly-based — so the position must be **smaller** (the stop
+  decides the size, never the reverse). Exit on a genuine **Stage 4 breakdown** (price
+  below a falling 30-week MA) or a broken multi-month trendline — not on noise.
+  A pure *value* buy (Graham) uses the value-case exit instead; declare which logic
+  BEFORE entry (gate 6, "entry logic = exit logic").
 - **Best books here:** O'Neil (earnings + leadership), Weinstein (big-picture stages),
   Murphy (primary trend / Dow Theory).
 
@@ -133,7 +145,7 @@ Twelve rules from the 2 new books + Dalio, slotted into the stack above:
   against you → sell, period (price action was the evidence). Value buy falls → re-check
   the value case, don't panic — but NEVER flip logics mid-trade. Buying a breakout and
   then averaging down "because it's cheap now" is the supersucker play.
-- **Risk-of-ruin zero** *(Dalio)*: the reason for the 1–2% rule — no single trade may
+- **Risk-of-ruin zero** *(Dalio)*: the reason for the 1% rule — no single trade may
   ever end your ability to keep playing. A 50% loss needs a 100% gain to break even.
 - **Sleeping-point sizing** *(Livermore)*: if the position keeps you checking prices at
   night, it's too big. "Sell down to the sleeping point." Human override on the formula.
@@ -160,32 +172,46 @@ Twelve rules from the 2 new books + Dalio, slotted into the stack above:
 - **Never trade to fund an expense** *(Livermore)*: bets sized by need instead of
   opportunity reliably lose.
 - **Issues log** *(Dalio's "Pain + Reflection = Progress" + Livermore's rulebook of
-  Don'ts)*: every closed trade — win or lose, real or paper — gets one line in
-  `issues-log.md` (this skill's folder): logic used, rule followed/broken, lesson.
-  When the user reports a closed trade, LOG IT there before anything else. After
-  every ~5 trades (or when asked to "review the issues log"), check for patterns
-  (same rule broken 3×) and propose rule changes to this file. Rules enter this
-  skill only from real outcomes in the log or from real books, not vibes.
+  Don'ts)*: every closed trade of the user's own — win or lose, real or paper — gets
+  one line in `issues-log.md`. When the user reports a closed trade, LOG IT there before
+  anything else. How the log, Compound's track record and the books change the rules:
+  *How this playbook learns*, below.
 
 ---
 
 ## Concrete rules to apply (defaults — say they're adjustable)
 
-- **Market gate:** If Nifty 50 is below its 200-day MA and falling, default to "no new
-  longs." Indices the app tracks: ^NSEI, ^BSESN, ^NSEBANK, ^CNXIT.
-- **India veto (run BEFORE the chart — any NO kills the trade):** not in ASM/GSM/ESM/T2T ·
-  20% price band (not 2/5/10%) · delivery % >50–60% on the trigger day · no board meeting
-  or results within 5 sessions · promoter pledge <20% of capital · turnover >₹10 cr/day.
-  These are the India-only ways a good setup still loses money — a stop-loss cannot fill
-  at a lower circuit, and surveillance rules can change mid-trade.
+- **Market gate:** Nifty 50 below its 200-day MA = red = "no new buys" (gate 1).
+  Indices the app tracks: ^NSEI, ^BSESN, ^NSEBANK, ^CNXIT.
+- **India veto (gate 0, run BEFORE the chart — any NO kills the trade):** not in
+  ASM/GSM/ESM/T2T · **price band** — NSE quote page, "Price Band (%)": "No Band" (an F&O
+  stock, e.g. every Nifty 50 name) or 20 → pass; 2/5/10 → fail. The ±10% "circuit" a
+  broker app shows for an F&O stock is a widening range, not a band. Index membership ≠
+  F&O. Check on the trade day, because exchanges cut bands (E11) · no board meeting or results within 5 sessions ·
+  promoter pledge <20% of capital · turnover >₹10 cr/day. These are the India-only ways a
+  good setup still loses money — a stop-loss cannot fill at a lower circuit, and
+  surveillance rules can change mid-trade.
+  **Confirmation, not a veto:** delivery % >50–60% on the trigger day. A strong sign of
+  real buying, but the threshold is unmeasured (E10) — it ranks set-ups, it doesn't kill them.
   → **`reference/india-edge.md`** for the full framework, costs and evidence.
-- **Stop-loss:** O'Neil's hard rule — **cut any loss at ~7–8% below entry, no exceptions.**
-  For swings, often tighter (below the trigger candle). Never hold without a stop (Weinstein).
+- **Stop-loss:** decide it before entry; never move it down. Put it where the trade is
+  proven wrong — the recent swing low, or 2×ATR(14) below price (Compound's stop). If that
+  lands more than ~8% below entry (O'Neil's limit — he cuts every loss at 7–8%), the stock
+  is jumpier than this method likes: skip it, or accept the smaller position the 1% risk
+  rule gives you. Never risk more than 1% just to keep the position bigger. For swings,
+  often tighter (below the trigger candle). Never hold without a stop (Weinstein).
+  Whether ATR stops beat the old −8% rule stop is still open (E2).
 - **Trailing stop:** Once in profit, raise the stop behind the rising price (Darvas).
   "Jog along with the trend; when it reverses, run like a thief."
-- **Position sizing (risk-based):** risk a fixed small % of the pot per trade (e.g. 1–2%).
+- **Position sizing (risk-based):** risk **1%** of the pot per trade (Compound's
+  `risk_check.py` default; 2% is a ceiling, never the default).
   Shares ≈ (capital × risk%) ÷ (entry − stop). This makes a wide stop = smaller position.
-- **Reward/risk:** Prefer set-ups offering at least ~2–3× the risk to the next target.
+  Hard limits: no single position >20% of capital · keep 25% of capital undeployed ·
+  total open risk ≤6%. Run `python compound_ops.py size SYM --risk 1 --pot <pot>` for the
+  share count — pass the real pot; the tool's 500000 default is not the user's number.
+- **Reward/risk:** Prefer set-ups offering at least ~2–3× the risk to the next target —
+  judged on the **net** figure. Costs plus 20% STCG turn a gross 1:2 into ~1:1.6
+  (india-edge Part 4).
 - **Don't overtrade** (Schwager/Darvas): commissions + churn quietly bleed the account.
 - **One position, one reason:** if the reason you bought is gone, the trade is over.
 
@@ -223,38 +249,87 @@ white/up lines (bricks); flip to caution when it prints the opposite colour.
 
 ---
 
-## How this connects to the Compound app
+## How this connects to Compound (`C:\Users\MIS Lakshman\market-tracker`)
 
-The app's **Strength score** and **Screener** already approximate gates 2–3 (Stage /
-relative strength). This skill is the framework for *upgrading* them. High-value, codifiable
-additions, in order of value:
+Compound is this playbook running every day as code. Read its `HANDOFF.md` before
+proposing any app change; decisions settled there are not re-opened from here.
 
-1. **Market gate (O'Neil "M"):** only label screener picks "Strong" when **Nifty is above
-   its own 200-day MA** (the app already fetches ^NSEI).
-2. **New-high breakout flag (Darvas / Weinstein / O'Neil):** flag stocks breaking to a
-   **new 52-week high** out of a quiet base (the NSE CSV has 52W H/L).
-3. **Volume surge (O'Neil "S"):** reward breakouts on **above-average volume** (the NSE CSV
-   has a Volume column the app isn't using yet).
-4. **Stage label:** classify each watchlist stock Stage 1/2/3/4 from its position vs a rising
-   long MA — show it as a badge.
-5. **Exit alerts:** warn when a held stock breaks its trailing stop / 30-week MA (Stage 3→4).
+**Already built:** market gate (Nifty vs 200-DMA; red turns Buy into Watch) · Weinstein stage
+from the 150-day MA · near-52-week-high and breakout-volume scoring (≥1.5× average near
+the highs) · 4 O'Neil fundamental gates · a 6-judge panel (Weinstein, O'Neil, Livermore,
+Nison, Graham, Sector) weighted by horizon · 2×ATR stops (under test against the −8% rule
+stop) · risk-based sizing (1% / 20% / 25% reserve) · a forward-only track record
+benchmarked to the Nifty.
 
-**Honest limit (unchanged):** O'Neil's earnings gates ("C", "A") need fundamentals the free
-price feed doesn't carry — that's still the screener.in-CSV "phase 2" idea. Everything else
-above is buildable from data the app already has.
+**Settled there — don't re-pitch:** tuning judge weights to past returns (refused — it
+fits noise) · the volume *dry-up* reading is shown, never scored · the per-company
+screener.in download · market cycle and sector are context, never a filter.
+
+**Not built yet (ideas only, need a ledger test first):** a delivery-% badge (E10) ·
+Livermore leader-divergence (Compound: "source it or drop it").
+
+**Which way changes flow:** Compound changes its judge weights only by reasoning from
+this skill. This skill changes its rules only through the evidence process below. Never
+edit one just to match the other without an evidence-ledger entry.
 
 ---
 
 ## When the user asks "is X a buy?" — respond like this
 
 1. Name the **horizon** (swing / short / long) — ask if unclear.
-2. Walk the **stack** out loud, gate by gate, with whatever data is available (chart,
-   the app's Strength badge, the CSV row, or fetched candles).
-3. Give a clear verdict **with the exact entry, stop, and invalidation level** — never a
-   bare "yes/buy." If a gate fails, say which one and that it's a *pass/avoid*.
-4. Add the one-line risk reminder. Keep it short and plain.
+2. **Get dated data first.** Run `python compound_ops.py size SYM --risk 1` from
+   `market-tracker` (it gives Compound's stars, call, stop, price and the data date), or
+   fetch candles and state their date. **Never quote a price, average or level from
+   memory.** No fresh data → give the method and say levels need data. Prices are ~15 min
+   delayed.
+3. If Compound rates the stock, **start from its verdict** and say where the playbook
+   agrees or differs. One stock must not get two different stops from two systems.
+4. Run the **India veto** (gate 0), then walk the **stack** gate by gate, out loud.
+5. Ask the **psychology checklist** questions in one or two lines.
+6. Verdict, in the playbook's voice: "By these rules it **qualifies** / it's a **pass**
+   (gate N fails)", with entry, stop, invalidation level and share count at 1% risk.
+   Never a bare "buy". This is an educational rules framework, not personal financial
+   advice, and Claude is not a licensed adviser — say so in one line.
+7. If a date in the ledger's **Next re-checks** has passed, add one line saying so.
+
+---
+
+## How this playbook learns
+
+**Evidence, in order of weight:**
+1. **Compound's forward track record:** `python compound_ops.py judges` (run from
+   `market-tracker`). Always repeat its caveats. Never quote its numbers from memory —
+   re-run it.
+2. **The user's own closed trades:** `issues-log.md`.
+3. **The books:** `reference/book-playbooks.md`. New books are distilled with `book-forge`,
+   never read into a session.
+
+**Where findings live:** `reference/evidence-ledger.md`. Every measurement that bears on a
+rule goes there, dated, with its sample size, the command that re-runs it, and a status
+(SETTLED / OPEN / REJECTED). Numbers are point-in-time and always dated. A number in a
+doc goes stale quietly, so re-run before relying on one.
+
+**The bar — a rule changes only when ALL of these hold:**
+- The test and its pass mark were written in the ledger **before** looking at the result.
+- It uses forward data, benchmarked to the Nifty over the same holding periods.
+- Each side has **n ≥ 30 settled**, and the two sides differ **only** in the rule being
+  tested. A comparison confounded with another change is OPEN, not a verdict (see E2).
+- It holds in more than one market regime, or the rule is explicitly limited to one.
+- It never tunes weights to fit past returns.
+
+A result that fails the bar stays **OPEN**, with what would settle it. A rejected idea
+stays in the ledger with its reason, so it isn't re-pitched.
+
+**When the loop runs:**
+- The user reports a closed trade → log it in `issues-log.md` first.
+- "Review the playbook" / "is it working?" / every 5 logged trades / any passed re-check
+  date → run `judges`, read the issues log, walk the ledger's OPEN items, and propose
+  only the changes that clear the bar.
+- When a rule changes → edit this file, add a row to the ledger's change log, and bump
+  the version line at the top.
 
 See `reference/book-playbooks.md` for the full per-book breakdown and exact rules.
+See `reference/evidence-ledger.md` for what the data says about each rule, and what's due.
 See `reference/india-edge.md` for NSE/BSE market structure — circuit filters, ASM/GSM,
 delivery %, the real cost stack, the results calendar, and what the Indian evidence does
 and doesn't support. The books are US-written; that file is what changes here.

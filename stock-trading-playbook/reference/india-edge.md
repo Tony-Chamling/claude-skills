@@ -17,16 +17,20 @@ that no stop-loss can protect you from.
 
 | # | Check | Pass condition | Where |
 |---|---|---|---|
-| 1 | **Market gate** | Nifty 50 above a rising 200-DMA | any chart |
+| 1 | **Market gate** | Nifty 50 above its 200-DMA (green). Same definition as Compound | any chart; Compound's gate pill |
 | 2 | **Surveillance** | NOT in ASM / GSM / ESM / T2T | NSE & BSE surveillance lists; Trendlyne ASM dashboard |
-| 3 | **Price band** | 20% band (not 2/5/10%) | broker app / NSE quote page |
-| 4 | **Delivery %** | >50–60% on the breakout/trigger day | NSE bhavcopy (see Part 3) |
-| 5 | **Event window** | No board meeting / results within 5 sessions | NSE-BSE board meeting intimations |
-| 6 | **Promoter pledge** | <20% of total capital encumbered | company shareholding disclosures |
-| 7 | **Liquidity** | Turnover > ₹10 crore/day (**rupees, not share count**) | any screener |
-| 8 | **Size** | Position ≤20% of capital · risk ≤1% · total open heat ≤6% | your own math |
+| 3 | **Price band** | NSE "Price Band (%)": "No Band" (F&O stock) or 20 → pass; 2/5/10 → fail. Index membership ≠ F&O (TATACAP: Nifty Next 50, 10% band). Check on the trade day | NSE quote page; `sec_list.csv` (ledger E11) |
+| 4 | **Event window** | No board meeting / results within 5 sessions | NSE-BSE board meeting intimations |
+| 5 | **Promoter pledge** | <20% of total capital encumbered | company shareholding disclosures |
+| 6 | **Liquidity** | Turnover > ₹10 crore/day (**rupees, not share count**) | any screener |
+| 7 | **Size** | Risk 1% per trade · position ≤20% of capital · 25% of capital undeployed · total open risk ≤6% | `compound_ops.py size` / your own math |
 
-Gate 1 is O'Neil's "M" and it is the one retail traders skip. Gates 2–6 are India-only.
+Check 1 is O'Neil's "M". It is a **risk** gate, not a forecast (evidence ledger E1), and
+it's the one retail traders skip. Checks 2–6 are India-only.
+
+**Confirmation, not a veto:** delivery % >50–60% on the breakout/trigger day (Part 3). It
+is a strong sign of real buying, but the threshold is unmeasured (ledger E10). It ranks
+set-ups; it doesn't kill them.
 
 ---
 
@@ -34,8 +38,20 @@ Gate 1 is O'Neil's "M" and it is the one retail traders skip. Gates 2–6 are In
 
 ### 2.1 Circuit filters — the reason your stop-loss can fail completely
 
-Every NSE stock carries a daily price band of **2%, 5%, 10% or 20%**, measured from the
-previous close. Orders outside the band are **rejected by the exchange**.
+Every NSE stock **outside the F&O segment** carries a daily price band of **2%, 5%, 10%
+or 20%**, measured from the previous close. Orders outside the band are **rejected by the
+exchange**. Exchanges revise bands (NSE ~5 PM, BSE ~6:45 AM), so a 20% stock can be cut to
+5% or 2%.
+
+**F&O stocks are different — no fixed band.** A stock with its own futures/options (every
+Nifty 50 name) gets a *dynamic* operating range instead. It starts at ±10% of yesterday's
+close and widens in steps of 5, 5, 3, 3, then 2% after cooling-off periods (SEBI Master
+Circular, Dec 2024, para 2.5; NSE price-bands page). Broker apps show this range as "upper/lower
+circuit", which makes it look like a 10% band. It isn't one. A stock that is only *in* a
+derivatives index, with no F&O of its own, still gets a normal band (SEBI, Feb 2014).
+Practical upshot: an F&O stock can stall at the edge of its range during a cooling-off
+period, but it can't sit locked at a lower circuit for days. Its exit risk is mostly a
+gap, not a trapdoor.
 
 The consequence nobody writes about: when a stock hits its **lower circuit**, sellers are
 queued but there are no buyers at that price. **Your stop-loss does not fill.** You are
@@ -45,8 +61,8 @@ after. A 5% band on a falling stock is a trapdoor with three floors.
 This is not a tail risk — it is routine in small/midcaps on bad news.
 
 **Rules:**
-- Trade only 20%-band stocks for swings. A narrow band signals the exchange already
-  thinks the stock is dangerous.
+- For swings, trade only F&O stocks or 20%-band stocks. A narrow band (2/5/10%) signals
+  the exchange already thinks the stock is dangerous. Re-check the band on the trade day.
 - Never assume a stop = a guaranteed exit. It is an *instruction*, not a fill.
 - GTT (Zerodha/Groww/AngelOne) is worse than it looks: it is a **trigger that places a
   limit order** when it fires. In a gap-down or a circuit lock, that limit order sits
@@ -105,8 +121,9 @@ This directly fixes the weakest part of every generic breakout system:
 Both look identical on a price-and-volume chart. Only the delivery column separates them.
 
 **Use it two ways:**
-1. **Confirmation** — require delivery % > 50–60% on the breakout candle. Add this to any
-   breakout scan and it removes a large share of failed breakouts.
+1. **Confirmation** — prefer delivery % > 50–60% on the breakout candle. It *should* weed
+   out churn-driven breakouts, but how many it removes has not been measured here
+   (ledger E10). Use it to rank set-ups, not as a hard veto, until it has been.
 2. **Warning** — a stock in a strong run printing *falling* delivery % means the rally is
    trader-driven, not investor-driven. Expect a sharp reversal.
 
@@ -231,8 +248,10 @@ Nifty. Most months show no significant variation. **Do not build a system on the
 robust in India (winners beat losers in the medium term, 2000–2013 sample). But backtests
 show pure momentum around **14% CAGR with a −70% maximum drawdown**; adding an
 anti-speculation turnover filter improved it to ~**18% CAGR with −62% DD**. Those
-drawdowns end careers. **This is precisely why gate 1 (the market gate) is not optional** —
-it is what converts a −70% drawdown system into a survivable one.
+drawdowns end careers. That is the case for the market gate. But whether the gate
+actually shrinks those drawdowns has **not** been measured. What has been measured is
+Compound's 19-year index test (ledger E1): red markets are not worse on average, but
+their bad outcomes are ~25% deeper. So treat the gate as risk control, not a forecast.
 
 **Treat blog backtests as unverified.** Claims like "40% CAGR" circulate from Medium posts
 with no published methodology, out-of-sample test, or cost assumptions. Journal papers and
@@ -263,6 +282,9 @@ what Parts 2 and 3 of this file exist to manage.
 - SEBI — F&O individual trader loss studies (Sept 2024 press release; FY25 update)
 - NSE — Security-wise archives (equities) / bhavcopy delivery data; circuit breaker
   and price-band documentation; ST-ASM circulars (April 2026)
+- SEBI — Master Circular for Stock Exchanges, Dec 2024, Ch. 1 Trading (paras 2.3 price
+  bands, 2.5 dynamic bands for F&O stocks); CIR/MRD/DP/04/2014 (bands on index-only
+  constituents); NSE "Price Bands" page. Verified 2026-10-05 (evidence ledger E11)
 - NSE research paper — *Stock Market Seasonality: A Study of the Indian Stock Market*
 - niftyindices.com — Nifty200 Momentum 30 methodology whitepaper
 - Zerodha — charges page (equity delivery), ASM support documentation

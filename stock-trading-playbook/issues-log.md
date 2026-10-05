@@ -10,16 +10,24 @@ recorded here (or from real books) — never from vibes or hindsight.
 - **Lesson** = one sentence. If the same rule shows up broken 3 times, that's a
   pattern — tell Claude to review it and promote/rewrite the rule in SKILL.md.
 
+- **Gate** = the market gate on the day you ENTERED: green (Nifty above its 200-DMA) or
+  red. It feeds ledger E1, the open question of whether red really means "don't buy".
+
 **Review ritual:** after every 5 closed trades (or monthly), ask Claude:
-"review the issues log" — it checks for patterns and proposes rule changes.
+"review the playbook" — it checks this log for patterns, re-runs Compound's track record,
+walks `reference/evidence-ledger.md`, and proposes only rule changes that clear the bar
+in SKILL.md (*How this playbook learns*).
+
+This log is for **your own** trades. Compound's paper calls are already recorded in its
+own track record (`compound_ops.py judges`), so don't copy them here.
 
 ---
 
 ## Closed trades
 
-| # | Date closed | Stock | Logic | Entry → Exit | P/L % | Rule followed / broken | Lesson (one line) |
-|---|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — | *No trades logged yet — first entry starts the loop* |
+| # | Date closed | Stock | Logic | Gate | Entry → Exit | P/L % | Rule followed / broken | Lesson (one line) |
+|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | *No trades logged yet — first entry starts the loop* |
 
 ---
 
