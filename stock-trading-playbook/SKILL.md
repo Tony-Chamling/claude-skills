@@ -95,7 +95,8 @@ The **stack above is the same**; only the chart speed, MAs, stops and exits chan
 - **Entry:** Breakout from a short base or a bullish **candlestick trigger** (hammer,
   bullish engulfing, window/gap up) at support, in an existing uptrend.
 - **Stop:** Tight — just below the breakout candle / recent swing low (often 3–7%).
-- **Exit:** Take partial profit into the next resistance; trail the rest. Don't marry it.
+- **Exit:** Take partial profit into the next resistance; trail the rest; exit at Stage 3.
+  Don't marry it.
 - **Best books here:** Nison (candlesticks + three-line-break/renko to cut noise),
   Murphy (short-term patterns, RSI/MACD timing), Darvas (box breakout).
 
@@ -190,7 +191,8 @@ Twelve rules from the 2 new books + Dalio, slotted into the stack above:
 - **Market gate:** Nifty 50 below its 200-day MA = red = "no new buys" (gate 1).
   Indices the app tracks: ^NSEI, ^BSESN, ^NSEBANK, ^CNXIT.
 - **India veto (gate 0, run BEFORE the chart — any NO kills the trade):** not in
-  ASM/GSM/ESM/T2T · **price band** — NSE quote page, "Price Band (%)": "No Band" (an F&O
+  ASM/ESM/T2T or **any** GSM stage (including Stage 0) · **stop can fill** (the circuit is
+  wider than your stop; `check` reads it) · **price band** — NSE quote page, "Price Band (%)": "No Band" (an F&O
   stock, e.g. every Nifty 50 name) or 20 → pass; 2/5/10 → fail. The ±10% "circuit" a
   broker app shows for an F&O stock is a widening range, not a band. Index membership ≠
   F&O. Check on the trade day, because exchanges cut bands (E11) · no results within 5 sessions
@@ -203,9 +205,9 @@ Twelve rules from the 2 new books + Dalio, slotted into the stack above:
   → **`reference/india-edge.md`** for the full framework, costs and evidence.
 - **Stop-loss:** decide it before entry; never move it down. Put it where the trade is
   proven wrong — the recent swing low, or 2×ATR(14) below price (Compound's stop). If that
-  lands more than ~8% below entry (O'Neil's limit — he cuts every loss at 7–8%), the stock
-  is jumpier than this method likes: skip it, or accept the smaller position the 1% risk
-  rule gives you. Never risk more than 1% just to keep the position bigger. For swings,
+  lands **more than 8%** below entry (O'Neil's limit — he cuts every loss at 7–8%), the
+  stock is jumpier than this method likes. That is a **warning, not a hard gate**: the
+  choice is to skip it, or to accept the smaller position the 1% risk rule gives you. Never risk more than 1% just to keep the position bigger. For swings,
   often tighter (below the trigger candle). Never hold without a stop (Weinstein).
   Whether ATR stops beat the old −8% rule stop is still open (E2).
 - **Trailing stop:** Once in profit, raise the stop behind the rising price (Darvas).

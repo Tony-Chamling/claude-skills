@@ -207,6 +207,25 @@ bar for a rule change on its own.
 - **Re-verify** after each Finance Act (February budget), and when RBI announces any new
   SGB tranche.
 
+## E15 — Does `check` implement these rules? · SETTLED (blind cross-check, 2026-10-05)
+
+- An independent agent computed gates 0–6 for 5 real stocks from SKILL.md and india-edge
+  alone, writing its answers down **before** running `check` or reading its code:
+  CASTROLIND (5★, cap binds), TATACAP (10% band), STLTECH (5% band, stop can't fill),
+  AZAD (stop 8.76% away), AUROPHARMA (F&O, cap binds). **65 of 65 items agreed**, with 0
+  disagreements: band, stop-can-fill, turnover, results, stage, 8% line, capped share
+  count, earnings yield, and the read.
+- **Ambiguities it found, and how each was closed:** the 8% line is a warning, not a gate
+  (now explicit) · 5 sessions vs 7 days (`check` now nags at 8–10 days) · stop-can-fill
+  and any GSM stage, including 0, are named in the veto · earnings yield is labelled the
+  long-term lens · `check` states that portfolio limits need the holdings.
+- **Not exercised on real data:** the results-within-7-days FAIL (no stock was that
+  close) and a live GSM FAIL (none of the 759 rows carries GSM). Both are covered by
+  oracles CK13 and CK17–18.
+- **Why it matters:** the same author wrote the rules and the checker (veteran F-J).
+  This check is the independent counter-proof. Re-run it after any change to the gate
+  logic.
+
 ## E12 — "The market gate turns a −70% drawdown into a survivable one" · REMOVED (unmeasured)
 
 - The momentum numbers (~14% CAGR, −70% max drawdown) come from a cited study. The
@@ -222,4 +241,4 @@ bar for a rule change on its own.
 | 2026-07-16 | v2 | Livermore, Graham and Dalio layer; issues log | books |
 | 2026-08-10 | v3 | India layer (`india-edge.md`, 6-point veto) | primary sources |
 | 2026-10-05 | v4 | One market-gate definition (Nifty vs 200-DMA, matches Compound) · one stop rule (swing low / 2×ATR, 8% line → size down; floor ≠ stop) · sizing aligned to 1% / 20% / 25% reserve / 6% open risk · India veto made gate 0 · delivery % demoted to confirmation · price-band rule corrected for F&O stocks · Compound section rewritten · "is X a buy?" requires dated data and reads Compound first · this ledger and the learning bar added | E1, E2, E4, E9, E10, E11, E12 |
-| 2026-10-05 | v5 | `compound_ops.py check SYM` (gates 0–6 from Compound's row, 20% cap, STALE flags; no symbol = market gate) · `flows.md`: sell/hold (Stage 3 = part profit), portfolio (market value, which stop), trade-plan card, ETFs/gold (E14), out of scope · india-edge sweep corrections (E13) · `evals/evals.json` (18 scenarios) wired into the loop · tester round 1: **73/80**, 2 blocking (20% cap, portfolio ambiguity), both fixed | E13, E14, tester 2026-10-05 |
+| 2026-10-05 | v5 | `compound_ops.py check SYM` (gates 0–6 from Compound's row, 20% cap, STALE flags; no symbol = market gate) · `flows.md`: sell/hold (Stage 3 by horizon: a trader exits, an investor takes part profit and tightens the stop), portfolio (market value, which stop), trade-plan card, ETFs/gold (E14), out of scope · india-edge sweep corrections (E13) · `evals/evals.json` (18 scenarios) wired into the loop · tester round 1: **73/80**, 2 blocking (20% cap, portfolio ambiguity), both fixed | E13, E14, tester 2026-10-05 |
