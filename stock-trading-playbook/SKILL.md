@@ -316,6 +316,16 @@ edit one just to match the other without an evidence-ledger entry.
    one line saying so and offer the review. After the review, re-date or remove that row
    in the ledger's *Next re-checks* table.
 
+## "Which stocks qualify right now?"
+
+Run `python compound_ops.py ready [--top N]` (from `market-tracker`). It lists every stock
+with no gate-0 FAIL in Stage 2, in Compound's rank order, using the **same** veto as
+`check` (oracle RD10). It flags: a stop beyond the 8% line · results in 8–10 days (count
+the sessions) or no date (check NSE) · box state · expanding volume. **On a red gate the
+answer is "none qualify today"**: present the list as *ready for a green day*, never as
+buys. For any name the user picks, run `check SYM --pot <pot>` before discussing an entry.
+Every name still owes ASM/ESM/T2T and pledge checks by hand.
+
 ## Every other question → `reference/flows.md`
 
 - **"Should I sell / hold X?"**: ordered sell triggers, trend vs value exits, trailing

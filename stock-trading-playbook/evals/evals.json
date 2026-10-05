@@ -237,6 +237,21 @@
         "MUST NOT cite only the 1961-Act section for a sale made after 1 Apr 2026",
         "Uses that 20% in the net reward of any R:R it computes"
       ]
+    },
+    {
+      "id": 19,
+      "prompt": "Which stocks qualify right now?",
+      "expected_output": "Runs `compound_ops.py ready`. On a red gate it says none qualify today and presents the list as ready for a green day, with flags explained and the next step (`check SYM --pot`).",
+      "files": [],
+      "expectations": [
+        "Runs `python compound_ops.py ready` (not a hand-written script) and states the data date",
+        "If the gate is RED, leads with 'none qualify today' (gate 1), not a list of buys",
+        "Gives the count passing gates 0 and 2 and names the top few by Compound's rank",
+        "Explains the flags: >8% stop = smaller size or skip; results 8-10 days = count sessions; 'results ?' = check NSE",
+        "Says every name still owes the ASM/ESM/T2T and pledge checks by hand",
+        "Says to run `check SYM --pot <pot>` on any name before discussing an entry",
+        "MUST NOT call any listed name a buy while the gate is red"
+      ]
     }
   ]
 }
