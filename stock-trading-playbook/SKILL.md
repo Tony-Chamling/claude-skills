@@ -271,7 +271,7 @@ Nison, Graham, Sector) weighted by horizon · 2×ATR stops (under test against t
 stop) · risk-based sizing (1% / 20% / 25% reserve) · a forward-only track record
 benchmarked to the Nifty · NSE circuit bands + GSM + whether each stop can fill · a
 results calendar for ≥4★ stocks · `compound_ops.py check SYM`, this playbook's gates
-for one stock.
+for one stock · `compound_ops.py ready`, the shortlist (same veto).
 
 **Settled there — don't re-pitch:** tuning judge weights to past returns (refused — it
 fits noise) · the volume *dry-up* reading is shown, never scored · the per-company
@@ -320,10 +320,12 @@ edit one just to match the other without an evidence-ledger entry.
 
 Run `python compound_ops.py ready [--top N]` (from `market-tracker`). It lists every stock
 with no gate-0 FAIL in Stage 2, in Compound's rank order, using the **same** veto as
-`check` (oracle RD10). It flags: a stop beyond the 8% line · results in 8–10 days (count
-the sessions) or no date (check NSE) · box state · expanding volume. **On a red gate the
-answer is "none qualify today"**: present the list as *ready for a green day*, never as
-buys. For any name the user picks, run `check SYM --pot <pot>` before discussing an entry.
+`check` (oracle RD10; a tester rebuilt it from raw fields and got the identical 252 names).
+It flags: **UNMEASURED band/GSM/fill/turnover** (not a pass, so check by hand) · a stop
+beyond the 8% line · results in 8–10 days (count the sessions) or no date (check NSE) ·
+box state · expanding volume. **On any day the gate isn't green, the report is titled
+"WATCHLIST ONLY - NOT BUYABLE TODAY" and the answer is "none qualify today"**: present it
+as names to watch, never as buys. Only a green gate earns the "READY LIST" title. For any name the user picks, run `check SYM --pot <pot>` before discussing an entry.
 Every name still owes ASM/ESM/T2T and pledge checks by hand.
 
 ## Every other question → `reference/flows.md`
