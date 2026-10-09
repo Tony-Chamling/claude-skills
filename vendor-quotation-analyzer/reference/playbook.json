@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-09-11",
+  "updated": "2026-10-06",
   "note": "This file LEARNS. It ships seeded but empty. scripts/playbook.py record/outcome append to it after each real analysis. Do not hand-edit unless you know the shape.",
   "hidden_cost_patterns": [
     {
@@ -278,6 +278,26 @@
     {
       "pattern": "Quote leaves Subtotal, Labour Charges, Total Amount and Valid Until cells blank",
       "seen_count": 1
+    },
+    {
+      "pattern": "Brand price lists quote MRP - street price runs 5-31% below; never accept MRP from a dealer",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Catalogue weights mix GROSS (Godrej) and NET (Yale) - kg/L comparisons need the basis stated",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Safe floor/wall anchoring and carry-up not stated in any price list",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Emergency-opening charge for lost key unpublished by all three brands",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Godrej warranty void unless bought from an authorised seller",
+      "seen_count": 1
     }
   ],
   "red_flag_patterns": [
@@ -471,6 +491,14 @@
     },
     {
       "pattern": "Customer phone number differs between quote and proforma",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Catalogue model already replaced (Ozone Tusker-11 -> Tusker 11 NXT) or sold out (Fort AB Bio Life-78) - confirm stock in writing",
+      "seen_count": 1
+    },
+    {
+      "pattern": "Strength claims ('10X/300X stronger than a wooden cupboard', 'anti-burglary') are maker in-house tests, no EN/BIS certificate",
       "seen_count": 1
     }
   ],
@@ -768,6 +796,36 @@
       "category": "financial",
       "conceded_count": 0,
       "refused_count": 0
+    },
+    {
+      "ask": "Firm GST-inclusive price at or below current online selling price, GST invoice in company name",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Free delivery to room plus floor and wall anchoring and fingerprint enrolment",
+      "category": "bundled",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "3-year warranty in writing from installation date, on-site",
+      "category": "time",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Nearest authorised technician + emergency-opening charge and response time in writing",
+      "category": "risk",
+      "conceded_count": 0,
+      "refused_count": 0
+    },
+    {
+      "ask": "Full payment on delivery+installation, no advance, 30-day price validity",
+      "category": "financial",
+      "conceded_count": 0,
+      "refused_count": 0
     }
   ],
   "vendor_notes": {
@@ -860,6 +918,11 @@
       "assessment": "red on paperwork - printed GSTIN fails checksum (letter O for zero); corrected ...1Z0 has PAN initial H and is search-indexed to Hindusthan Traders (electricals, Sevoke Road) - unconfirmed; bank a/c and email are Garg Distributors'; no validity, no total; not the payee",
       "last_seen": "2026-09-11",
       "name": "Garg's Studio (Siliguri) - quote issuer, same group as Garg Distributors"
+    },
+    "not-a-quote": {
+      "assessment": "yellow - published steel specs but 1yr warranty, only 5% off on own shop, GROSS weights flatter kg/L, '300X' strength is in-house",
+      "last_seen": "2026-10-06",
+      "name": "Yale (ASSA ABLOY India) - brand, no dealer"
     }
   }
 }

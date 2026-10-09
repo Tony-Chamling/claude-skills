@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-09-29",
+  "updated": "2026-10-08",
   "note": "This file LEARNS. scripts/playbook.py folds lessons in after each doc. Read it before writing; don't hand-edit unless you know the shape. Seeded 2026-07-25 from the first three VK Shah Group explainers.",
   "house_vocabulary": [
     {
@@ -62,6 +62,21 @@
       "term": "Xtract phone app",
       "seen_count": 1,
       "meaning": "bills + vendor cards only; checklist mode retired Sept 2026"
+    },
+    {
+      "term": "Request ID",
+      "seen_count": 1,
+      "meaning": "role code + 4 digits lowercase, e.g. mis0004; one per vacancy, own running number per code"
+    },
+    {
+      "term": "Next ID sheet",
+      "seen_count": 1,
+      "meaning": "separate Google Sheet showing the next Request ID per role with a pre-filled link to the Requisition form"
+    },
+    {
+      "term": "Recruitment FMS",
+      "seen_count": 1,
+      "meaning": "BMP-template flow tracker (ssgktj.com/fms) for HR recruitment - NOT the System Master 'FMS' grouping (GST/TDS/Deeds); don't expand FMS in these docs"
     }
   ],
   "phrasing_corrections": [
@@ -171,6 +186,13 @@
       "one_liner": "HOW-TO (not explainer): job born in HR Dashboard, LinkedIn post uses external-website apply link, applicants land in Candidates tagged LinkedIn / LinkedIn (invited)",
       "contrast_with": "HR Systems (Career/Recruitment sub-system is live via this flow)",
       "date": "2026-09-29"
+    },
+    {
+      "system": "CV Filing (CV Filer + Next ID)",
+      "file": "D:\\Download\\CV-Filing-How-It-Works.docx",
+      "one_liner": "Role-coded Request ID per vacancy (mis0004); HR Assistant uploads CVs via a form; script files them to Shared Drive > Job Applicant > Dept > Role. Approved design, NOT live yet (8 Oct 2026)",
+      "contrast_with": "Recruitment FMS sheet (tracks the vacancy's steps; CV Filing only stores CVs) and the HR Dashboard career page (online applicants land in Candidates)",
+      "date": "2026-10-08"
     }
   ],
   "inference_log": [
@@ -239,6 +261,18 @@
       "status": "unconfirmed",
       "truth": "written for HR staff with Tony's one-off test kept as a generic 'First-time check'",
       "date": "2026-09-29"
+    },
+    {
+      "topic": "CV Filing: dept heads can open the CV folders",
+      "status": "unconfirmed",
+      "truth": "Doc says HR / Dept head review CVs; assumes dept heads get HR Shared Drive access - Tony has not decided who gets access",
+      "date": "2026-10-08"
+    },
+    {
+      "topic": "CV Filing: interviews/offers tracked in the Recruitment FMS",
+      "status": "unconfirmed",
+      "truth": "FMS Step 2+ not built yet; doc says the FMS 'will carry those steps'",
+      "date": "2026-10-08"
     }
   ]
 }
