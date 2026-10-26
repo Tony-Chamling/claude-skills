@@ -13,7 +13,7 @@ description: >-
 
 # Stock Trading Playbook
 
-*v5 · 2026-10-05 · rules carry their evidence (`reference/evidence-ledger.md`) · every
+*v5.2 · 2026-10-26 · rules carry their evidence (`reference/evidence-ledger.md`) · every
 "is X a buy?" starts from `compound_ops.py check` · tested by `evals/evals.json`.*
 
 A single, disciplined method built from nine classic books (plus Dalio's decision
@@ -28,6 +28,72 @@ is flagged in the reference file — don't apply those literally today.
 > can do anything (Douglas: "anything can happen"). Always state assumptions, show the
 > reasoning, and give the user the safe option first. Never tell the user to bet money
 > they can't afford to lose. The user is non-technical — explain in plain language.
+
+---
+
+## When the user asks "is X a buy?" — respond like this
+
+1. Name the **horizon** (swing / short / long) — ask if unclear.
+2. **Get dated data first.** Run `python compound_ops.py check SYM --pot <pot>` from
+   `C:\Users\MIS Lakshman\market-tracker`. It prints gates 0–6 from Compound's own row:
+   band, GSM, whether the stop can fill, turnover, results window, market gate, stage,
+   set-up, volume, stop, the 8% line, the size at 1% risk (capped at 20% of the pot) and
+   the fundamentals, all dated. It recomputes nothing. A **STALE** line in its header means
+   the data is old: say so, and don't quote its levels as today's. Market-only question
+   ("is the market good for buying?") → `python compound_ops.py check` with no symbol.
+   Stock not in Compound → fetch candles and state their date (or add it to
+   `watchlist.txt` so the next build rates it). **Never quote a price, average or level
+   from memory.** No fresh data → give the method and say the levels need data. `check`
+   shows the **last build's price** (Compound builds twice a day; the date is in the
+   header), not a live quote. Live quotes elsewhere are ~15 min delayed.
+3. **Start from that report.** Its "not measured" lines (ASM/T2T, pledge, delivery %,
+   results dates below 4★) are checks still owed by hand, never passes. One stock must not
+   get two different stops from two systems, so use Compound's.
+4. Read the **India veto** (gate 0), then walk the **stack** gate by gate, out loud.
+5. Ask the **psychology checklist** questions in one or two lines.
+6. Verdict, in the playbook's voice: "By these rules it **qualifies** / it's a **pass**
+   (gate N fails)", with entry, stop, invalidation level and share count at 1% risk
+   (capped at 20% of the pot). "No FAIL, but checks owed" is **not** a qualify: name the
+   owed checks.
+   Never a bare "buy". This is an educational rules framework, not personal financial
+   advice, and Claude is not a licensed adviser — say so in one line.
+7. If `check` prints a **LEARNING LOOP** block (a ledger re-check date has arrived), add
+   one line saying so and offer the review. After the review, re-date or remove that row
+   in the ledger's *Next re-checks* table.
+
+## Every other question → read its file first
+
+`reference/flows.md`:
+- **"Which stocks qualify right now?"**: run `python compound_ops.py ready`, then section F.
+  On any day the gate isn't green the answer is "none qualify today": names to watch,
+  never buys.
+- **"Should I sell / hold X?"**: ordered sell triggers, trend vs value exits, trailing
+  the stop (section A).
+- **"Review my portfolio"**: Compound's paper book vs the user's real holdings; open
+  risk ≤6%, position ≤20%, cash ≥25%, troubled positions first (section B).
+- **Before any entry**: the trade-plan card, which becomes the issues-log line at exit
+  (section C).
+- **ETFs, gold coins, digital gold, SGBs** (section D) · **F&O, mutual funds, crypto**:
+  out of scope, say so (section E).
+
+Other files:
+- **Reading a chart, a candle or a pattern**: `reference/patterns.md`.
+- **The user reports a closed trade**: log it in `issues-log.md` FIRST, before anything
+  else, then follow `reference/learning-loop.md`.
+- **"Review the playbook" / "is it working?" / change a rule / tune Compound's weights**:
+  `reference/learning-loop.md`. A rule changes only when it clears that file's bar;
+  settled refusals (tuning weights fits noise, E8) stay refused unless the user explicitly
+  overturns one.
+- **What Compound already does, or proposing a change to it**: `reference/compound.md`,
+  then Compound's own `HANDOFF.md`.
+- **Before and after ANY edit to this skill**: the `tester` agent runs `evals/evals.json`
+  and the score goes into the ledger's change log.
+
+See `reference/book-playbooks.md` for the full per-book breakdown and exact rules.
+See `reference/evidence-ledger.md` for what the data says about each rule, and what's due.
+See `reference/india-edge.md` for NSE/BSE market structure — circuit filters, ASM/GSM,
+delivery %, the real cost stack, the results calendar, and what the Indian evidence does
+and doesn't support. The books are US-written; that file is what changes here.
 
 ---
 
@@ -84,13 +150,64 @@ is the India layer (`reference/india-edge.md`).
 
 ---
 
+## Concrete rules to apply (defaults — say they're adjustable)
+
+- **Market gate:** Nifty 50 below its 200-day MA = red = "no new buys" (gate 1).
+  Indices the app tracks: ^NSEI, ^BSESN, ^NSEBANK, ^CNXIT.
+- **India veto (gate 0, run BEFORE the chart — any NO kills the trade):** not in
+  ASM/ESM/T2T or **any** GSM stage (including Stage 0) · **stop can fill** (the circuit is
+  wider than your stop; `check` reads it) · **price band** — NSE quote page, "Price Band (%)": "No Band" (an F&O
+  stock, e.g. every Nifty 50 name) or 20 → pass; 2/5/10 → fail. The ±10% "circuit" a
+  broker app shows for an F&O stock is a widening range, not a band. Index membership ≠
+  F&O. Check on the trade day, because exchanges cut bands (E11) · no results within 5 sessions
+  (`check` uses 7 calendar days; over a holiday week, count the sessions by hand) ·
+  promoter pledge <20% of capital · turnover at least ₹10 cr/day. These are the India-only ways a
+  good setup still loses money — a stop-loss cannot fill at a lower circuit, and
+  surveillance rules can change mid-trade.
+  **Confirmation, not a veto:** delivery % >50–60% on the trigger day. A strong sign of
+  real buying, but the threshold is unmeasured (E10) — it ranks set-ups, it doesn't kill them.
+  → **`reference/india-edge.md`** for the full framework, costs and evidence.
+- **Stop-loss:** decide it before entry; never move it down. Put it where the trade is
+  proven wrong — the recent swing low, or 2×ATR(14) below price (Compound's stop). If that
+  lands **more than 8%** below entry (O'Neil's limit — he cuts every loss at 7–8%), the
+  stock is jumpier than this method likes. That is a **warning, not a hard gate**: the
+  choice is to skip it, or to accept the smaller position the 1% risk rule gives you. Never risk more than 1% just to keep the position bigger. For swings,
+  often tighter (below the trigger candle). Never hold without a stop (Weinstein).
+  Whether ATR stops beat the old −8% rule stop is still open (E2).
+- **Trailing stop:** Once in profit, raise the stop behind the rising price (Darvas).
+  "Jog along with the trend; when it reverses, run like a thief."
+- **Position sizing (risk-based):** risk **1%** of the pot per trade (Compound's
+  `risk_check.py` default; 2% is a ceiling, never the default).
+  Shares ≈ (capital × risk%) ÷ (entry − stop). This makes a wide stop = smaller position.
+  Hard limits: no single position >20% of capital · keep 25% of capital undeployed ·
+  total open risk ≤6%. Run `python compound_ops.py check SYM --pot <pot>` for the share
+  count. It applies the 20% cap. (`size` mirrors the browser panel and does **not** cap; it
+  only warns.) Pass the real pot; the tools' 500000 default is not the user's number.
+- **Reward/risk:** Prefer set-ups offering at least ~2–3× the risk to the next target —
+  judged on the **net** figure. Costs plus 20% STCG turn a gross 1:2 into ~1:1.6
+  (india-edge Part 4).
+- **Don't overtrade** (Schwager/Darvas): commissions + churn quietly bleed the account.
+- **One position, one reason:** if the reason you bought is gone, the trade is over.
+
+---
+
+## Psychology checklist (Douglas + Schwager) — run before any trade
+
+- Am I trading my **plan**, or reacting to news / a tip / FOMO? (Tips lose — Darvas.)
+- Have I **defined the risk** and accepted it *before* entering?
+- Am I treating this as **one of many** trades (probabilities), not a must-win?
+- Is ego involved — averaging down on a loser, or holding to "be right"? → Don't.
+- Will I follow my stop **mechanically** if it's hit? (If not, I shouldn't be in.)
+
+---
+
 ## Pick the horizon — three playbooks
 
 Ask the user (or infer) which horizon they mean, then apply the matching column.
 The **stack above is the same**; only the chart speed, MAs, stops and exits change.
 
 ### 🟢 SWING TRADE — days to a few weeks
-- **Chart:** Daily (and/or the noise-filtered Japanese charts below for trend clarity).
+- **Chart:** Daily (and/or the noise-filtered Japanese charts in `reference/patterns.md` for trend clarity).
 - **Trend filter:** 10 / 20 / 50-day moving averages stacked upward.
 - **Entry:** Breakout from a short base or a bullish **candlestick trigger** (hammer,
   bullish engulfing, window/gap up) at support, in an existing uptrend.
@@ -105,7 +222,7 @@ The **stack above is the same**; only the chart speed, MAs, stops and exits chan
 - **Trend filter:** Price above a rising **30-week (~150-day) MA** = Stage 2.
 - **Entry:** Stage-1→2 breakout above the base top **on heavy volume**, or the first
   pullback to the breakout level. O'Neil's base breakouts live here.
-- **Stop:** The recent swing low or 2×ATR below price — the *Stop-loss* rule below.
+- **Stop:** The recent swing low or 2×ATR below price — the *Stop-loss* rule above.
   The base floor / box floor / 30-week MA is where the **pattern** fails, which is
   usually much further away (median 20.9% vs a 6.4% stop on 46 measured set-ups, E4).
   Never widen the stop to reach it — take a smaller position instead.
@@ -182,208 +299,4 @@ Twelve rules from the 2 new books + Dalio, slotted into the stack above:
   Don'ts)*: every closed trade of the user's own — win or lose, real or paper — gets
   one line in `issues-log.md`. When the user reports a closed trade, LOG IT there before
   anything else. How the log, Compound's track record and the books change the rules:
-  *How this playbook learns*, below.
-
----
-
-## Concrete rules to apply (defaults — say they're adjustable)
-
-- **Market gate:** Nifty 50 below its 200-day MA = red = "no new buys" (gate 1).
-  Indices the app tracks: ^NSEI, ^BSESN, ^NSEBANK, ^CNXIT.
-- **India veto (gate 0, run BEFORE the chart — any NO kills the trade):** not in
-  ASM/ESM/T2T or **any** GSM stage (including Stage 0) · **stop can fill** (the circuit is
-  wider than your stop; `check` reads it) · **price band** — NSE quote page, "Price Band (%)": "No Band" (an F&O
-  stock, e.g. every Nifty 50 name) or 20 → pass; 2/5/10 → fail. The ±10% "circuit" a
-  broker app shows for an F&O stock is a widening range, not a band. Index membership ≠
-  F&O. Check on the trade day, because exchanges cut bands (E11) · no results within 5 sessions
-  (`check` uses 7 calendar days; over a holiday week, count the sessions by hand) ·
-  promoter pledge <20% of capital · turnover at least ₹10 cr/day. These are the India-only ways a
-  good setup still loses money — a stop-loss cannot fill at a lower circuit, and
-  surveillance rules can change mid-trade.
-  **Confirmation, not a veto:** delivery % >50–60% on the trigger day. A strong sign of
-  real buying, but the threshold is unmeasured (E10) — it ranks set-ups, it doesn't kill them.
-  → **`reference/india-edge.md`** for the full framework, costs and evidence.
-- **Stop-loss:** decide it before entry; never move it down. Put it where the trade is
-  proven wrong — the recent swing low, or 2×ATR(14) below price (Compound's stop). If that
-  lands **more than 8%** below entry (O'Neil's limit — he cuts every loss at 7–8%), the
-  stock is jumpier than this method likes. That is a **warning, not a hard gate**: the
-  choice is to skip it, or to accept the smaller position the 1% risk rule gives you. Never risk more than 1% just to keep the position bigger. For swings,
-  often tighter (below the trigger candle). Never hold without a stop (Weinstein).
-  Whether ATR stops beat the old −8% rule stop is still open (E2).
-- **Trailing stop:** Once in profit, raise the stop behind the rising price (Darvas).
-  "Jog along with the trend; when it reverses, run like a thief."
-- **Position sizing (risk-based):** risk **1%** of the pot per trade (Compound's
-  `risk_check.py` default; 2% is a ceiling, never the default).
-  Shares ≈ (capital × risk%) ÷ (entry − stop). This makes a wide stop = smaller position.
-  Hard limits: no single position >20% of capital · keep 25% of capital undeployed ·
-  total open risk ≤6%. Run `python compound_ops.py check SYM --pot <pot>` for the share
-  count. It applies the 20% cap. (`size` mirrors the browser panel and does **not** cap; it
-  only warns.) Pass the real pot; the tools' 500000 default is not the user's number.
-- **Reward/risk:** Prefer set-ups offering at least ~2–3× the risk to the next target —
-  judged on the **net** figure. Costs plus 20% STCG turn a gross 1:2 into ~1:1.6
-  (india-edge Part 4).
-- **Don't overtrade** (Schwager/Darvas): commissions + churn quietly bleed the account.
-- **One position, one reason:** if the reason you bought is gone, the trade is over.
-
----
-
-## Candlestick & pattern quick-reference (Nison + Murphy)
-
-**Reversal candles (strongest at support/resistance, with volume):**
-- *Hammer* — small body, long lower wick, after a fall → potential bottom.
-- *Shooting star* — small body, long upper wick, after a rise → potential top.
-- *Bullish / bearish engulfing* — a big candle that swallows the prior one → reversal.
-- *Doji* — open ≈ close → indecision; meaningful after a strong run.
-- *Morning star / evening star* — 3-candle bottom / top reversals.
-- *Window (gap)* — acts as support (up-gap) or resistance (down-gap).
-
-**Western patterns (Murphy):** head-and-shoulders (top/bottom), double top/bottom,
-triangles, flags, cup-with-handle (O'Neil's favourite base). Support/resistance,
-trendlines, and the rule that **a broken resistance becomes support**.
-
-**Noise filters (Nison "Beyond Candlesticks"):** *three-line break*, *renko*, and *kagi*
-charts ignore time and small wiggles, drawing a new line/brick only on a meaningful move.
-Great for **seeing the real trend** and avoiding whipsaws — useful for swing exits and
-"is this pullback normal or a reversal?" Rule of thumb: trend is up while the chart prints
-white/up lines (bricks); flip to caution when it prints the opposite colour.
-
----
-
-## Psychology checklist (Douglas + Schwager) — run before any trade
-
-- Am I trading my **plan**, or reacting to news / a tip / FOMO? (Tips lose — Darvas.)
-- Have I **defined the risk** and accepted it *before* entering?
-- Am I treating this as **one of many** trades (probabilities), not a must-win?
-- Is ego involved — averaging down on a loser, or holding to "be right"? → Don't.
-- Will I follow my stop **mechanically** if it's hit? (If not, I shouldn't be in.)
-
----
-
-## How this connects to Compound (`C:\Users\MIS Lakshman\market-tracker`)
-
-Compound is this playbook running every day as code. Read its `HANDOFF.md` before
-proposing any app change; decisions settled there are not re-opened from here.
-
-**Already built:** market gate (Nifty vs 200-DMA; red turns Buy into Watch) · Weinstein stage
-from the 150-day MA · near-52-week-high and breakout-volume scoring (≥1.5× average near
-the highs) · 4 O'Neil fundamental gates · a 6-judge panel (Weinstein, O'Neil, Livermore,
-Nison, Graham, Sector) weighted by horizon · 2×ATR stops (under test against the −8% rule
-stop) · risk-based sizing (1% / 20% / 25% reserve) · a forward-only track record
-benchmarked to the Nifty · NSE circuit bands + GSM + whether each stop can fill · a
-results calendar for ≥4★ stocks · `compound_ops.py check SYM`, this playbook's gates
-for one stock · `compound_ops.py ready`, the shortlist (same veto).
-
-**Settled there — don't re-pitch:** tuning judge weights to past returns (refused — it
-fits noise) · the volume *dry-up* reading is shown, never scored · the per-company
-screener.in download · market cycle and sector are context, never a filter.
-
-**Not built yet (ideas only, need a ledger test first):** a delivery-% badge (E10) ·
-Livermore leader-divergence (Compound: "source it or drop it").
-
-**Which way changes flow:** Compound changes its judge weights only by reasoning from
-this skill. This skill changes its rules only through the evidence process below. Never
-edit one just to match the other without an evidence-ledger entry.
-
----
-
-## When the user asks "is X a buy?" — respond like this
-
-1. Name the **horizon** (swing / short / long) — ask if unclear.
-2. **Get dated data first.** Run `python compound_ops.py check SYM --pot <pot>` from
-   `C:\Users\MIS Lakshman\market-tracker`. It prints gates 0–6 from Compound's own row:
-   band, GSM, whether the stop can fill, turnover, results window, market gate, stage,
-   set-up, volume, stop, the 8% line, the size at 1% risk (capped at 20% of the pot) and
-   the fundamentals, all dated. It recomputes nothing. A **STALE** line in its header means
-   the data is old: say so, and don't quote its levels as today's. Market-only question
-   ("is the market good for buying?") → `python compound_ops.py check` with no symbol.
-   Stock not in Compound → fetch candles and state their date (or add it to
-   `watchlist.txt` so the next build rates it). **Never quote a price, average or level
-   from memory.** No fresh data → give the method and say the levels need data. `check`
-   shows the **last build's price** (Compound builds twice a day; the date is in the
-   header), not a live quote. Live quotes elsewhere are ~15 min delayed.
-3. **Start from that report.** Its "not measured" lines (ASM/T2T, pledge, delivery %,
-   results dates below 4★) are checks still owed by hand, never passes. One stock must not
-   get two different stops from two systems, so use Compound's.
-4. Read the **India veto** (gate 0), then walk the **stack** gate by gate, out loud.
-5. Ask the **psychology checklist** questions in one or two lines.
-6. Verdict, in the playbook's voice: "By these rules it **qualifies** / it's a **pass**
-   (gate N fails)", with entry, stop, invalidation level and share count at 1% risk
-   (capped at 20% of the pot). "No FAIL, but checks owed" is **not** a qualify: name the
-   owed checks.
-   Never a bare "buy". This is an educational rules framework, not personal financial
-   advice, and Claude is not a licensed adviser — say so in one line.
-7. If `check` prints a **LEARNING LOOP** block (a ledger re-check date has arrived), add
-   one line saying so and offer the review. After the review, re-date or remove that row
-   in the ledger's *Next re-checks* table.
-
-## "Which stocks qualify right now?"
-
-Run `python compound_ops.py ready [--top N]` (from `market-tracker`). It lists every stock
-with no gate-0 FAIL in Stage 2, in Compound's rank order, using the **same** veto as
-`check` (oracle RD10; a tester rebuilt it from raw fields and got the identical 252 names).
-It flags: **UNMEASURED band/GSM/fill/turnover** (not a pass, so check by hand) · a stop
-beyond the 8% line · results in 8–10 days (count the sessions) or no date (check NSE) ·
-box state · expanding volume. **On any day the gate isn't green, the report is titled
-"WATCHLIST ONLY - NOT BUYABLE TODAY" and the answer is "none qualify today"**: present it
-as names to watch, never as buys. Only a green gate earns the "READY LIST" title. For any name the user picks, run `check SYM --pot <pot>` before discussing an entry.
-Every name still owes ASM/ESM/T2T and pledge checks by hand.
-
-## Every other question → `reference/flows.md`
-
-- **"Should I sell / hold X?"**: ordered sell triggers, trend vs value exits, trailing
-  the stop (section A).
-- **"Review my portfolio"**: Compound's paper book vs the user's real holdings; open
-  risk ≤6%, position ≤20%, cash ≥25%, troubled positions first (section B).
-- **Before any entry**: the trade-plan card, which becomes the issues-log line at exit
-  (section C).
-- **ETFs, gold coins, digital gold, SGBs** (section D) · **F&O, mutual funds, crypto**:
-  out of scope, say so (section E).
-
----
-
-## How this playbook learns
-
-**Evidence, in order of weight:**
-1. **Compound's forward track record:** `python compound_ops.py judges` (run from
-   `market-tracker`). Always repeat its caveats. Never quote its numbers from memory —
-   re-run it.
-2. **The user's own closed trades:** `issues-log.md`.
-3. **The books:** `reference/book-playbooks.md`. New books are distilled with `book-forge`,
-   never read into a session.
-
-**Where findings live:** `reference/evidence-ledger.md`. Every measurement that bears on a
-rule goes there, dated, with its sample size, the command that re-runs it, and a status
-(SETTLED / OPEN / REJECTED). Numbers are point-in-time and always dated. A number in a
-doc goes stale quietly, so re-run before relying on one.
-
-**The bar — a rule changes only when ALL of these hold:**
-- The test and its pass mark were written in the ledger **before** looking at the result.
-- It uses forward data, benchmarked to the Nifty over the same holding periods.
-- Each side has **n ≥ 30 settled**, and the two sides differ **only** in the rule being
-  tested. A comparison confounded with another change is OPEN, not a verdict (see E2).
-- It holds in more than one market regime, or the rule is explicitly limited to one.
-- It never tunes weights to fit past returns.
-
-A result that fails the bar stays **OPEN**, with what would settle it. A rejected idea
-stays in the ledger with its reason, so it isn't re-pitched. **Settled refusals** (for
-example tuning weights, E8) stay refused unless the user explicitly overturns one. If
-they ask, say what the evidence shows and that the refusal is settled, and let them
-decide. Record their call in the ledger as theirs.
-
-**When the loop runs:**
-- The user reports a closed trade → log it in `issues-log.md` first.
-- "Review the playbook" / "is it working?" / every 5 logged trades / any passed re-check
-  date → run `judges`, read the issues log, walk the ledger's OPEN items, and propose
-  only the changes that clear the bar.
-- When a rule changes → edit this file, add a row to the ledger's change log, and bump
-  the version line at the top.
-- **Before and after ANY edit to this skill** → the `tester` agent runs
-  `evals/evals.json` and the score goes into the ledger's change log. A change that
-  lowers the score is reverted or fixed before it ships. When a real question exposes a
-  gap, add it as a new eval first, so the gap can't quietly come back.
-
-See `reference/book-playbooks.md` for the full per-book breakdown and exact rules.
-See `reference/evidence-ledger.md` for what the data says about each rule, and what's due.
-See `reference/india-edge.md` for NSE/BSE market structure — circuit filters, ASM/GSM,
-delivery %, the real cost stack, the results calendar, and what the Indian evidence does
-and doesn't support. The books are US-written; that file is what changes here.
+  `reference/learning-loop.md`.

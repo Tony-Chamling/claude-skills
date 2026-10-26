@@ -1,4 +1,4 @@
-# Flows — selling, portfolio, the trade plan, ETFs and gold
+# Flows — selling, portfolio, the trade plan, ETFs and gold, the qualify list
 
 SKILL.md covers "is X a buy?". This file covers everything else people actually ask.
 Every flow starts with **dated data**: `python compound_ops.py check SYM --pot <pot>`,
@@ -164,3 +164,17 @@ For F&O, cite the SEBI loss studies (india-edge Part 7) and offer the cash-equit
 version of the idea instead. Mutual funds and SIPs are outside it too: they have no
 stack or stop. Say so, and apply only the universal parts (costs, sleeping-point sizing,
 believability weighting).
+
+---
+
+## F. "Which stocks qualify right now?"
+
+Run `python compound_ops.py ready [--top N]` (from `market-tracker`). It lists every stock
+with no gate-0 FAIL in Stage 2, in Compound's rank order, using the **same** veto as
+`check` (oracle RD10; a tester rebuilt it from raw fields and got the identical 252 names).
+It flags: **UNMEASURED band/GSM/fill/turnover** (not a pass, so check by hand) · a stop
+beyond the 8% line · results in 8–10 days (count the sessions) or no date (check NSE) ·
+box state · expanding volume. **On any day the gate isn't green, the report is titled
+"WATCHLIST ONLY - NOT BUYABLE TODAY" and the answer is "none qualify today"**: present it
+as names to watch, never as buys. Only a green gate earns the "READY LIST" title. For any name the user picks, run `check SYM --pot <pot>` before discussing an entry.
+Every name still owes ASM/ESM/T2T and pledge checks by hand.

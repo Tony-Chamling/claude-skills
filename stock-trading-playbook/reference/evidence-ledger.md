@@ -1,6 +1,6 @@
 # Evidence ledger — what the data says about each rule
 
-The memory of the learning loop in SKILL.md (*How this playbook learns*). One entry per
+The memory of the learning loop (`reference/learning-loop.md`). One entry per
 rule-relevant question. Every number is **point-in-time and dated**. Re-run the command
 before relying on it, because a copied number goes stale quietly.
 
@@ -121,7 +121,7 @@ bar for a rule change on its own.
 
 - Refused in Compound (HANDOFF): it fits noise. Since then there has also been no matured
   call and only one regime, so there is nothing clean to fit to. Rules change only through
-  the bar in SKILL.md.
+  the bar in `reference/learning-loop.md`.
 
 ## E9 — Volume · SETTLED by reasoning (not measured)
 
@@ -243,3 +243,4 @@ bar for a rule change on its own.
 | 2026-10-05 | v4 | One market-gate definition (Nifty vs 200-DMA, matches Compound) · one stop rule (swing low / 2×ATR, 8% line → size down; floor ≠ stop) · sizing aligned to 1% / 20% / 25% reserve / 6% open risk · India veto made gate 0 · delivery % demoted to confirmation · price-band rule corrected for F&O stocks · Compound section rewritten · "is X a buy?" requires dated data and reads Compound first · this ledger and the learning bar added | E1, E2, E4, E9, E10, E11, E12 |
 | 2026-10-05 | v5 | `compound_ops.py check SYM` (gates 0–6 from Compound's row, 20% cap, STALE flags; no symbol = market gate) · `flows.md`: sell/hold (Stage 3 by horizon: a trader exits, an investor takes part profit and tightens the stop), portfolio (market value, which stop), trade-plan card, ETFs/gold (E14), out of scope · india-edge sweep corrections (E13) · `evals/evals.json` (18 scenarios) wired into the loop · tester round 1: **73/80**, 2 blocking (20% cap, portfolio ambiguity), both fixed | E13, E14, tester 2026-10-05 |
 | 2026-10-05 | v5.1 | Tester round 2 **90/91** → Stage 3 by horizon everywhere, sizing points at `check`, gold "ask what it's for" · learning-loop tripwire (`check` prints arrived re-check dates; never fatal on a bad ledger) · blind cross-check **65/65** (E15) → veto names stop-can-fill + any GSM stage, 8% line = warning, holiday-week results nag · tester rounds 3–4 clean (no blocking, no should-fix) · veteran: signed off with stated limits | E15, testers r2–r4, veteran |
+| 2026-10-26 | v5.2 | **Structure only, no rule changed.** Claude Code re-attaches only the first 5,000 tokens of a skill after compaction (code.claude.com/docs/en/skills), so SKILL.md went 24,159 → 19,037 chars: "is X a buy?" procedure + router first; sections moved verbatim to `learning-loop.md`, `compound.md`, `patterns.md`, flows.md F · tester: full read **99/99 before, 99/99 after**; simulated 18,500-char cut: eval 1 kept 8/8 (was 5/8), "which qualify" keeps "none qualify today" (was lost), "review the playbook" route kept (was 0/5, no pointer) · after the run, 2 pointer fixes (patterns "below", router restores "fits noise" + overturn path) checked by script, not re-graded · known edge: Livermore layer sits ~16.5k–18.3k chars, near the cut | tester 2026-10-26 |

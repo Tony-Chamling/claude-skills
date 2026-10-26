@@ -18,7 +18,7 @@ recorded here (or from real books) — never from vibes or hindsight.
 **Review ritual:** after every 5 closed trades (or monthly), ask Claude:
 "review the playbook" — it checks this log for patterns, re-runs Compound's track record,
 walks `reference/evidence-ledger.md`, and proposes only rule changes that clear the bar
-in SKILL.md (*How this playbook learns*).
+in `reference/learning-loop.md`.
 
 This log is for **your own** trades. Compound's paper calls are already recorded in its
 own track record (`compound_ops.py judges`), so don't copy them here.
