@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: new-site-builds-workbook
+expected_outcome: |
+  A validated site file and that site's workbook exist (Settings, Team with emails and Floors filled), the contract check passed, the first site's workbook is untouched, and Tony is told exactly how to upload into My Drive, convert and paste. Nothing is claimed to be live.
