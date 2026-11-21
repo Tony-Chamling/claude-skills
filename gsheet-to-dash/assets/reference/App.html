@@ -1,0 +1,779 @@
+<!-- Doer screen. DESKTOP-first (still usable on a phone). Served by doGet(). -->
+<style>
+  :root {
+    /* one token block - every colour, space and size below comes from here */
+    --bg:#F4F6F9;  --surface:#FFFFFF;  --sunk:#EDF0F5;
+    --ink:#15181E;        /* 16.9:1 on surface */
+    --muted:#59616F;      /*  6.4:1 on surface */
+    --line:#E1E5EC;
+    --accent:#1F5FD0;     /*  5.9:1 on surface */
+    --accent-ink:#FFFFFF;
+    --done:#136B34;       /*  5.6:1 on surface */
+    --done-bg:#E8F5ED;
+    --warn:#8A4B08;       /*  6.1:1 on surface */
+    --warn-bg:#FDF3E6;
+    --danger:#A4231C;     /*  6.5:1 on surface */
+    --danger-bg:#FDECEA;
+
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+    --r-sm:10px; --r-md:14px; --r-lg:20px;
+    --f-xs:12px; --f-sm:13px; --f-md:15px; --f-lg:17px; --f-xl:22px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --tap:44px;   /* desktop-first: comfortable for a mouse, still >= 44px */
+  }
+  /* A touch device still gets a full 52px target. */
+  @media (pointer: coarse) { :root { --tap:52px; } }
+
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; }
+  body {
+    background:var(--bg); color:var(--ink);
+    font-family:var(--font); font-size:var(--f-md); line-height:1.45;
+    padding-bottom:96px;
+  }
+  /* Desktop first. A 560px column on a 1920px monitor wastes the whole screen
+     and forces scrolling through 13 tasks that would all fit at once. */
+  .wrap { max-width:1180px; margin:0 auto; padding:0 var(--s5); }
+
+  /* Panels flow into as many columns as the window allows, top-aligned so a
+     long routine list does not stretch the short round cards beside it. */
+  .grid {
+    display:grid; gap:var(--s4); align-items:start;
+    grid-template-columns:repeat(auto-fill, minmax(440px, 1fr));
+  }
+
+  /* Panel header - distinct from .rhead, which stays exclusive to rounds. */
+  .phead {
+    display:flex; align-items:center; gap:var(--s2);
+    padding:var(--s3) var(--s3) var(--s3) var(--s4);
+    background:var(--sunk); border-bottom:1px solid var(--line);
+  }
+  .phead h2 {
+    flex:1; margin:0; font-size:var(--f-xs); font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+  }
+  .phead .n { color:var(--muted); font-size:var(--f-sm); }
+
+  /* ---------------------------------------------------------------- header */
+  header {
+    position:sticky; top:0; z-index:20;
+    background:var(--surface); border-bottom:1px solid var(--line);
+    padding:var(--s4) 0 var(--s3);
+  }
+  .who { font-size:var(--f-xl); font-weight:650; letter-spacing:-.01em; margin:0; }
+  .when { color:var(--muted); font-size:var(--f-sm); margin:var(--s1) 0 0; }
+  .bar { height:6px; background:var(--sunk); border-radius:999px; margin-top:var(--s3); overflow:hidden; }
+  .bar > i { display:block; height:100%; width:0; background:var(--done); border-radius:999px;
+             transition:width .35s ease; }
+  /* Three counts beat one sentence: "8 of 11 done" hid the overdue pile, which
+     is the number that actually needs acting on. Adapted from Tony's proposal. */
+  .stats { display:flex; gap:var(--s5); margin-top:var(--s3); }
+  .stat b { display:block; font-size:var(--f-lg); font-weight:700; line-height:1.1; }
+  .stat span { font-size:var(--f-xs); color:var(--muted);
+               text-transform:uppercase; letter-spacing:.06em; }
+  .stat.warn b { color:var(--danger); }
+  .stat.good b { color:var(--done); }
+
+  .hrow { display:flex; align-items:flex-start; gap:var(--s3); }
+  .hrow > div:first-child { flex:1; }
+
+  /* An explicit in-flight indicator. Previously nothing on screen said "working"
+     - the only feedback was a toast after the fact. */
+  .spin { flex:none; width:18px; height:18px; margin-top:6px;
+          border:2px solid var(--line); border-top-color:var(--accent);
+          border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration:2.4s; } }
+
+  .tally { display:flex; justify-content:space-between; font-size:var(--f-xs);
+           color:var(--muted); margin-top:var(--s2); }
+  .keys { margin-top:var(--s2); font-size:var(--f-xs); color:var(--muted); }
+  .keys kbd {
+    display:inline-block; min-width:18px; padding:1px 5px; margin:0 2px;
+    border:1px solid var(--line); border-bottom-width:2px; border-radius:5px;
+    background:var(--surface); font:inherit; font-weight:650; color:var(--ink);
+  }
+  @media (pointer: coarse) { .keys { display:none; } }
+
+  /* --------------------------------------------------------------- section */
+  section { margin-top:var(--s5); }
+  .head { display:flex; align-items:center; gap:var(--s2); margin-bottom:var(--s2); }
+  .head h2 {
+    flex:1; margin:0; font-size:var(--f-xs); font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+  }
+  .bulk {
+    border:0; border-radius:999px; padding:var(--s2) var(--s4);
+    background:var(--accent); color:var(--accent-ink);
+    font-family:var(--font); font-size:var(--f-sm); font-weight:650;
+    min-height:40px; cursor:pointer;
+  }
+  .bulk:active { transform:scale(.97); }
+  .bulk.ghost { background:var(--sunk); color:var(--ink); }
+
+  .card { background:var(--surface); border:1px solid var(--line);
+          border-radius:var(--r-md); overflow:hidden; }
+  .card + .card { margin-top:var(--s3); }
+  .grid > .card + .card { margin-top:0; }   /* grid gap already spaces them */
+
+  /* ------------------------------------------------------------------ rows */
+  .row { display:flex; align-items:stretch; border-top:1px solid var(--line); }
+  .card > .row:first-child, .card > .rhead + .row { border-top:0; }
+  .tick {
+    flex:1; display:flex; align-items:center; gap:var(--s3);
+    min-height:var(--tap); padding:var(--s3) var(--s3);
+    background:none; border:0; text-align:left; cursor:pointer;
+    font-family:var(--font); font-size:var(--f-md); color:var(--ink);
+  }
+  .tick:active { background:var(--sunk); }
+  /* Mouse affordances - a desktop user expects the row to react before click. */
+  @media (hover: hover) {
+    .tick:hover { background:#F2F6FD; }
+    .tick:hover .box { border-color:var(--accent); }
+    .skip:hover { background:var(--danger-bg); color:var(--danger); }
+    .bulk:hover { filter:brightness(1.08); }
+  }
+  /* Keyboard focus must be obvious - this app is driven by keys on desktop. */
+  .tick:focus-visible, .skip:focus-visible, .bulk:focus-visible,
+  .acts button:focus-visible {
+    outline:3px solid var(--accent); outline-offset:-3px;
+  }
+  .row.cursor { background:#EAF1FD; box-shadow:inset 3px 0 0 var(--accent); }
+  .box { flex:none; width:24px; height:24px; border:2px solid #B4BCC9;
+         border-radius:7px; }
+  .tick .txt { flex:1; min-width:0; }
+  .tick .name {
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    overflow:hidden; overflow-wrap:anywhere;
+  }
+  .tick .meta { flex:none; margin-left:auto; padding-left:var(--s2);
+                font-size:var(--f-xs); color:var(--muted); }
+  .skip {
+    flex:none; width:var(--tap); border:0; border-left:1px solid var(--line);
+    background:none; color:var(--muted); font-size:var(--f-lg); cursor:pointer;
+  }
+  .skip:active { background:var(--danger-bg); color:var(--danger); }
+
+  .rhead { display:flex; align-items:center; gap:var(--s2);
+           padding:var(--s3); background:var(--sunk); }
+  .rhead b { flex:1; font-size:var(--f-md); font-weight:650; }
+  .rhead .n { color:var(--muted); font-size:var(--f-sm); font-weight:500; }
+
+  .pill { display:inline-block; padding:2px var(--s2); border-radius:999px;
+          font-size:var(--f-xs); font-weight:650; }
+  .pill.late { background:var(--danger-bg); color:var(--danger); }
+  .pill.freq { background:var(--sunk); color:var(--muted); }
+  .pill.blocked { background:var(--warn-bg); color:var(--warn); }
+  .row.blocked { background:var(--warn-bg); }
+  .row.blocked .box { border-color:var(--warn); border-style:dashed; }
+
+  /* ---------------------------------------------------------- other states */
+  .note { color:var(--muted); font-size:var(--f-sm); padding:var(--s4);
+          text-align:center; }
+  .empty { text-align:center; padding:var(--s6) var(--s4); }
+  .empty .big { font-size:40px; }
+  .empty h3 { margin:var(--s3) 0 var(--s1); font-size:var(--f-lg); }
+  .empty p { margin:0; color:var(--muted); font-size:var(--f-sm); }
+
+  .skel { height:var(--tap); background:linear-gradient(90deg,#EDF0F5,#F6F8FA,#EDF0F5);
+          background-size:200% 100%; animation:sh 1.1s linear infinite;
+          border-top:1px solid var(--line); }
+  @keyframes sh { to { background-position:-200% 0; } }
+
+  /* --------------------------------------------------------------- overlay */
+  #toast {
+    position:fixed; left:var(--s3); right:var(--s3); bottom:var(--s4); z-index:60;
+    max-width:534px; margin:0 auto;
+    display:flex; align-items:center; gap:var(--s3);
+    background:var(--ink); color:#fff; border-radius:var(--r-md);
+    padding:var(--s3) var(--s4); font-size:var(--f-sm);
+    box-shadow:0 10px 30px rgba(0,0,0,.22);
+    transform:translateY(140%); transition:transform .22s ease;
+  }
+  #toast.up { transform:translateY(0); }
+  @media (min-width: 700px) {
+    #toast { left:auto; right:var(--s5); max-width:420px; margin:0; }
+  }
+  #toast .msg { flex:1; }
+  #toast button { border:0; background:none; color:#8FC0FF;
+                  font-family:var(--font); font-size:var(--f-sm); font-weight:700;
+                  cursor:pointer; padding:var(--s2); }
+
+  #scrim { position:fixed; inset:0; background:rgba(10,12,16,.45); z-index:70;
+           opacity:0; pointer-events:none; transition:opacity .2s; }
+  #scrim.up { opacity:1; pointer-events:auto; }
+  #sheet {
+    position:fixed; left:0; right:0; bottom:0; z-index:80;
+    background:var(--surface); border-radius:var(--r-lg) var(--r-lg) 0 0;
+    padding:var(--s5) var(--s4) var(--s5);
+    transform:translateY(110%); transition:transform .24s ease;
+    max-width:560px; margin:0 auto;
+  }
+  #sheet.up { transform:translateY(0); }
+  @media (min-width: 700px) {
+    #sheet {
+      top:50%; bottom:auto; left:50%; right:auto;
+      width:min(520px, 92vw); border-radius:var(--r-lg);
+      transform:translate(-50%, -46%) scale(.97); opacity:0;
+      transition:transform .18s ease, opacity .18s ease;
+      box-shadow:0 24px 60px rgba(10,12,16,.28);
+    }
+    #sheet.up { transform:translate(-50%, -50%) scale(1); opacity:1; }
+  }
+  #sheet h3 { margin:0 0 var(--s1); font-size:var(--f-lg); }
+  #sheet .sub { margin:0 0 var(--s4); color:var(--muted); font-size:var(--f-sm); }
+  #sheet textarea {
+    width:100%; min-height:88px; padding:var(--s3);
+    border:1px solid var(--line); border-radius:var(--r-sm);
+    font-family:var(--font); font-size:var(--f-md); resize:vertical;
+  }
+  #sheet textarea:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  .err { color:var(--danger); font-size:var(--f-sm); margin:var(--s2) 0 0; }
+  .acts { display:flex; gap:var(--s2); margin-top:var(--s4); }
+  .acts button { flex:1; min-height:48px; border-radius:var(--r-sm); border:0;
+                 font-family:var(--font); font-size:var(--f-md); font-weight:650;
+                 cursor:pointer; }
+  .acts .go { background:var(--danger); color:#fff; }
+  .acts .no { background:var(--sunk); color:var(--ink); }
+  [hidden] { display:none !important; }
+</style>
+
+<script>
+/* Crash catcher - first script in the body, so even early failures surface. */
+(function(){
+  function show(msg){
+    var b=document.getElementById('af-crash');
+    if(!b){
+      b=document.createElement('div');
+      b.id='af-crash';
+      b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;background:#FFF4F4;'+
+        'border:2px solid #E05A5A;border-radius:14px;padding:12px 14px;'+
+        'font:13px/1.5 system-ui;color:#7A2E2E;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,.15)';
+      b.innerHTML='<b>Something broke.</b> Copy this text and paste it to Claude:'+
+        '<code id="af-err" style="user-select:all;display:block;margin-top:6px;white-space:pre-wrap"></code>';
+      (document.body||document.documentElement).appendChild(b);
+    }
+    document.getElementById('af-err').textContent=msg;
+  }
+  window.addEventListener('error',function(e){show((e.message||'Error')+' - line '+(e.lineno||'?'))});
+  window.addEventListener('unhandledrejection',function(e){
+    show('Promise error: '+((e.reason&&e.reason.message)||e.reason||'unknown'))});
+})();
+</script>
+
+<div class="wrap">
+  <header>
+    <div class="hrow">
+      <div>
+        <h1 class="who" id="who">Loading...</h1>
+        <p class="when" id="when">&nbsp;</p>
+      </div>
+      <div class="spin" id="spin" hidden aria-label="Saving" role="status"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stToday">0</b><span>Left today</span></div>
+      <div class="stat warn"><b id="stOverdue">0</b><span>Overdue</span></div>
+      <div class="stat good"><b id="stDone">0</b><span>Done today</span></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="tally"><span id="tallyL">&nbsp;</span><span id="tallyR">&nbsp;</span></div>
+    <div class="keys"><kbd>J</kbd><kbd>K</kbd> move &nbsp; <kbd>Enter</kbd> done
+      &nbsp; <kbd>X</kbd> can't do it &nbsp; <kbd>U</kbd> undo</div>
+  </header>
+
+  <!-- loading -->
+  <div id="vLoad">
+    <section>
+      <div class="card"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </section>
+  </div>
+
+  <!-- error -->
+  <div id="vErr" hidden>
+    <section><div class="card"><div class="empty">
+      <div class="big">&#9888;</div>
+      <h3 id="errTitle">Could not load your list</h3>
+      <p id="errBody"></p>
+      <div class="acts"><button class="go" id="retry" style="background:var(--accent)">Try again</button></div>
+    </div></div></section>
+  </div>
+
+  <!-- main -->
+  <main id="vMain" hidden></main>
+</div>
+
+<div id="toast" role="status" aria-live="polite">
+  <span class="msg" id="toastMsg"></span>
+  <button type="button" id="toastAct" hidden>UNDO</button>
+</div>
+
+<div id="scrim"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <h3 id="shTitle">Couldn't do this one?</h3>
+  <p class="sub" id="shTask"></p>
+  <textarea id="shWhy" placeholder="What stopped you? e.g. no key from PC" aria-label="Reason"></textarea>
+  <p class="err" id="shErr" hidden>Please say what stopped you.</p>
+  <div class="acts">
+    <button type="button" class="no" id="shCancel">Cancel</button>
+    <button type="button" class="go" id="shSave">Report it</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var S = { data:null, busy:false, pending:null, sheetItem:null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Watchdog. S.busy is set before the call and cleared by a handler - but if
+     neither handler ever fires (a dead connection on office wifi, not a clean
+     error) it stays true forever, every tap becomes a silent no-op, and the
+     optimistic UI already shows the task gone. Nothing on screen would say so. */
+  /* Each guarded call gets its OWN token. A single shared variable was not
+     enough: a write that trips its own watchdog calls load(), which arms the
+     watchdog again - and when the write's late response finally landed,
+     settle() saw a non-null watchdog, cleared load()'s timer and reported
+     "Done", leaving the in-flight read completely unprotected. If that read
+     also hung, the doer sat on the loading skeleton forever under a stale
+     "Done" toast. settle() must only ever clear the timer it started. */
+  var watchdog = null, watchSeq = 0, inflight = 0;
+
+  function spin(delta) {
+    inflight = Math.max(0, inflight + delta);
+    $('spin').hidden = (inflight === 0);
+  }
+
+  function guard(onTimeout) {
+    if (watchdog) { clearTimeout(watchdog.id); spin(-1); }   // never leak the old one
+    spin(1);
+    var mine = ++watchSeq;
+    var id = setTimeout(function () {
+      if (!watchdog || watchdog.token !== mine) return;   // superseded; not ours
+      watchdog = null; S.busy = false; spin(-1); onTimeout();
+    }, 20000);
+    watchdog = { id: id, token: mine };
+    return mine;
+  }
+
+  function settle(mine) {
+    if (!watchdog || watchdog.token !== mine) return false;  // fired, or someone else's
+    clearTimeout(watchdog.id); watchdog = null; S.busy = false; spin(-1);
+    return true;
+  }
+
+  // ------------------------------------------------------------- server ----
+  function call(fn, args, ok, bad) {
+    google.script.run
+      .withSuccessHandler(ok)
+      .withFailureHandler(function (e) { (bad || fail)(e && e.message ? e.message : String(e)); })
+      [fn].apply(null, args || []);
+  }
+
+  function load() {
+    show('vLoad');
+
+    /* load() needs its own watchdog. Without one, a call that never returns
+       leaves the app on the loading skeleton forever - no message, and the
+       "Try again" button lives in the hidden error view, so the only way out
+       is a manual reload nobody tells the doer to do. This became reachable a
+       second way once the write watchdog started reconciling THROUGH load():
+       a hung connection used to end in a wrong error, and would otherwise now
+       end in a silent hang, which is worse. */
+    var w = guard(function () {
+      fail('Could not reach the server. Check your connection, then try again.');
+    });
+
+    call('getMyTasks', [], function (r) {
+      if (!settle(w)) return;                 // watchdog already gave up; ignore a late reply
+      if (!r || !r.ok) return fail(r && r.error === 'not_a_doer'
+        ? 'Your account is not on the Doer List, so there is nothing to show. Ask Tony to add you.'
+        : 'Server said: ' + ((r && r.error) || 'unknown'));
+      S.data = r; render();
+    }, function (m) {
+      if (!settle(w)) return;
+      fail('Could not load your list: ' + m);
+    });
+  }
+
+  function fail(msg) {
+    $('errBody').textContent = msg;
+    show('vErr');
+  }
+
+  function show(which) {
+    ['vLoad', 'vErr', 'vMain'].forEach(function (id) { $(id).hidden = (id !== which); });
+  }
+
+  // ------------------------------------------------------------- helpers ---
+  function allItems(d) {
+    var out = d.routine.concat(d.scheduled);
+    d.rounds.forEach(function (r) { out = out.concat(r.items); });
+    return out;
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }              // never classList.add('')
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+
+  // ------------------------------------------------------------- render ----
+  function render() {
+    var d = S.data;
+    var open = allItems(d).length;
+    var doneToday = (d.doneToday || 0);
+    var total = open + doneToday;
+
+    $('who').textContent = d.doer;
+    $('when').textContent = niceDate(d.date) + (d.dept ? ' \u00b7 ' + d.dept : '');
+    $('stToday').textContent = String(open);        // what is LEFT, not what arrived
+    $('stOverdue').textContent = String(d.counts.overdue);
+    $('stDone').textContent = String(doneToday);
+    $('bar').style.width = (total ? Math.round(doneToday / total * 100) : 100) + '%';
+    $('tallyL').textContent = total
+      ? doneToday + ' of ' + total + ' done'
+      : 'Nothing scheduled today';
+    $('tallyR').textContent = d.counts.overdue
+      ? d.counts.overdue + ' overdue' : '';
+
+    var m = $('vMain');
+    m.textContent = '';
+
+    if (!open && !d.counts.overdue) {
+      var e = el('div', 'card');
+      var box = el('div', 'empty');
+      box.appendChild(el('div', 'big', '\u2713'));
+      box.appendChild(el('h3', null, total ? 'All clear for today' : 'Nothing due today'));
+      box.appendChild(el('p', null, total
+        ? 'Every task on your list is done.'
+        : 'Enjoy it. Check back tomorrow.'));
+      e.appendChild(box); m.appendChild(section(null, e));
+      show('vMain'); return;
+    }
+
+    /* One grid of panels, not a stack of full-width sections. On a desktop the
+       whole day fits on screen at once; a single narrow column would mean
+       scrolling past 13 tasks that could all be visible. */
+    var grid = el('div', 'grid');
+
+    if (d.routine.length) {
+      grid.appendChild(panel('My routine', d.routine, { bulk: 'All done' }));
+    }
+    d.rounds.forEach(function (r) {
+      var card = el('div', 'card');
+      var h = el('div', 'rhead');
+      h.appendChild(el('b', null, 'Round: ' + r.location));
+      h.appendChild(el('span', 'n', r.items.length + ' stops'));
+      h.appendChild(bulkBtn('Done', r.items));
+      card.appendChild(h);
+      rowsInto(card, r.items, false);
+      grid.appendChild(card);
+    });
+    if (d.scheduled.length) {
+      grid.appendChild(panel('This week / month', d.scheduled, {}));
+    }
+    if (d.overdue.length) {
+      grid.appendChild(panel('Overdue', d.overdue, { overdue: true }));
+    }
+
+    var wrap = el('section');
+    wrap.appendChild(grid);
+    m.appendChild(wrap);
+    show('vMain');
+    syncCursor();
+  }
+
+  /* A panel is a card with its own header. .phead is deliberately NOT .rhead -
+     that one stays exclusive to location rounds, so "how many rounds" remains
+     an answerable question. */
+  function panel(title, items, opts) {
+    var card = el('div', 'card');
+    var h = el('div', 'phead');
+    h.appendChild(el('h2', null, title));
+    h.appendChild(el('span', 'n', String(items.length)));
+    if (opts && opts.bulk) h.appendChild(bulkBtn(opts.bulk, items));
+    card.appendChild(h);
+    rowsInto(card, items, !!(opts && opts.overdue));
+    return card;
+  }
+
+  function section(title, card, action) {
+    var s = el('section');
+    if (title || action) {
+      var h = el('div', 'head');
+      h.appendChild(el('h2', null, title || ''));
+      if (action) h.appendChild(action);
+      s.appendChild(h);
+    }
+    s.appendChild(card);
+    return s;
+  }
+
+  function listCard(items, isOverdue) {
+    var c = el('div', 'card');
+    rowsInto(c, items, isOverdue);
+    return c;
+  }
+
+  function rowsInto(card, items, isOverdue) {
+    items.forEach(function (it) {
+      var row = el('div', it.blocked ? 'row blocked' : 'row');
+      var t = el('button', 'tick');
+      t.type = 'button';
+      t.appendChild(el('span', 'box'));
+      var txt = el('span', 'txt');
+      txt.appendChild(el('span', 'name', it.task));
+      t.title = it.task;                    // full text on hover, nothing lost
+      var meta = el('span', 'meta');
+      if (it.blocked) {
+        // A reported task is still OWED. It stays on the list and stays in the
+        // count - vanishing would make a blocked task look like a finished one.
+        meta.appendChild(el('span', 'pill blocked', 'Reported: ' + it.reason));
+      } else if (isOverdue) {
+        meta.appendChild(el('span', 'pill late', 'due ' + niceDate(it.planned)));
+      } else {
+        meta.appendChild(el('span', 'pill freq', freqWord(it.freq)));
+      }
+      t.appendChild(txt);
+      t.appendChild(meta);
+      t.addEventListener('click', function () { doDone([it]); });
+
+      // \u2715 as an escape, not a literal: HtmlService and a plain static
+      // server disagree about charset, and a raw glyph renders as mojibake.
+      var sk = el('button', 'skip', '\u2715');
+      sk.type = 'button';
+      sk.setAttribute('aria-label', 'Could not do: ' + it.task);
+      sk.addEventListener('click', function () { openSheet(it); });
+
+      row.appendChild(t); row.appendChild(sk);
+      card.appendChild(row);
+    });
+  }
+
+  function bulkBtn(label, items) {
+    var b = el('button', 'bulk', label);
+    b.type = 'button';
+    // A bulk tap must never silently clear something already reported as
+    // blocked - that would erase the doer's own exception without them seeing.
+    b.addEventListener('click', function () {
+      doDone(items.filter(function (i) { return !i.blocked; }));
+    });
+    return b;
+  }
+
+  function freqWord(f) {
+    var map = { D:'Daily', W:'Weekly', M:'Monthly', Q:'Quarterly', Y:'Yearly',
+                F:'Fortnightly', H:'Half-yearly' };
+    return map[f] || f;
+  }
+
+  function niceDate(iso) {
+    var p = String(iso).split('-');
+    if (p.length !== 3) return String(iso);
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString('en-IN',
+      { weekday:'short', day:'numeric', month:'short' });
+  }
+
+  // -------------------------------------------------------------- actions --
+  /* Optimistic: the row leaves the screen at once. That instant feedback is
+     the whole point - the 15-minute Looker lag is what made people click the
+     same task two, three, four times. On failure we reload and say so. */
+  function doDone(items) {
+    // A bare `return` here dropped taps silently for the whole time a call was
+    // in flight - up to 20s on a bad connection. Silent dropped taps are a
+    // milder version of the confused re-tapping this whole app exists to end.
+    if (S.busy) { toast('Still saving the last one...'); return; }
+    if (!items.length) return;
+    S.busy = true;
+    // Send row AND Task ID. A row number on its own is not a safe address:
+    // an inserted row would make this tap land on someone else's task.
+    var targets = items.map(function (i) { return { row: i.row, taskId: i.taskId }; });
+    var rows = items.map(function (i) { return i.row; });
+    var snapshot = JSON.parse(JSON.stringify(S.data));
+
+    removeRows(rows);
+    S.data.doneToday = (S.data.doneToday || 0) + rows.length;
+    render();
+
+    var w = guard(function () {
+      // A timeout is NOT evidence the write failed. Asserting "Could not save"
+      // left a confident, self-perpetuating lie on screen for a write that had
+      // actually landed - the doer saw a completed task sitting open. Ask the
+      // sheet for the truth instead of guessing at it.
+      toast('Taking longer than usual - refreshing your list');
+      load();
+    });
+
+    call('markDone', [targets], function (res) {
+      if (!settle(w)) return;
+      if (!res || !res.ok) { S.data = snapshot; render(); return toast('Could not save - try again'); }
+      if (res.stamped !== targets.length) {
+        toast(res.stamped + ' of ' + targets.length + ' saved'); load(); return;
+      }
+      /* The undo window must survive a burst. Working down a list is the exact
+         pattern this app is built for, and a second completion used to
+         overwrite the first toast's UNDO silently. Accumulate instead: UNDO
+         reverts everything completed inside the current window. */
+      undoBatch = undoBatch.concat(targets);
+      var batch = undoBatch.slice();
+      toast(batch.length === 1 ? 'Done' : batch.length + ' marked done', 'UNDO', function () {
+        undoBatch = [];
+        call('undoDone', [batch], function () { load(); });
+      });
+    }, function (m) {
+      if (!settle(w)) return;
+      S.data = snapshot; render(); toast('Could not save: ' + m);
+    });
+  }
+
+  function doSkip(item, why) {
+    if (S.busy) { toast('Still saving the last one...'); return; }
+    S.busy = true;
+    var snapshot = JSON.parse(JSON.stringify(S.data));
+    markBlocked(item.row, why); render();
+
+    var w = guard(function () {
+      // A timeout is NOT evidence the write failed. Asserting "Could not save"
+      // left a confident, self-perpetuating lie on screen for a write that had
+      // actually landed - the doer saw a completed task sitting open. Ask the
+      // sheet for the truth instead of guessing at it.
+      toast('Taking longer than usual - refreshing your list');
+      load();
+    });
+
+    var target = [{ row: item.row, taskId: item.taskId }];
+    call('markException', [target, why], function (res) {
+      if (!settle(w)) return;
+      if (!res || !res.ok) { S.data = snapshot; render(); return toast('Could not save - try again'); }
+      // Said "reloading" and reloaded nothing, leaving a stale screen.
+      if (!res.logged) { toast('That task moved - reloading'); load(); return; }
+      toast('Reported - it stays on your list until it is done');
+    }, function (m) {
+      if (!settle(w)) return;
+      S.data = snapshot; render(); toast('Could not save: ' + m);
+    });
+  }
+
+  /* Flag in place - the task stays visible and stays in the tally. */
+  function markBlocked(row, why) {
+    allItems(S.data).concat(S.data.overdue).forEach(function (i) {
+      if (i.row === row) { i.blocked = true; i.reason = why; }
+    });
+  }
+
+  function removeRows(rows) {
+    var gone = {}; rows.forEach(function (r) { gone[r] = 1; });
+    var keep = function (i) { return !gone[i.row]; };
+    var d = S.data;
+    d.routine = d.routine.filter(keep);
+    d.scheduled = d.scheduled.filter(keep);
+    d.overdue = d.overdue.filter(keep);
+    d.rounds = d.rounds.map(function (r) {
+      return { location:r.location, items:r.items.filter(keep) };
+    }).filter(function (r) { return r.items.length; });
+    d.counts.overdue = d.overdue.length;
+  }
+
+  // ---------------------------------------------------------------- toast --
+  var toastTimer = null, undoBatch = [];
+  function toast(msg, actionLabel, onAction) {
+    clearTimeout(toastTimer);
+    $('toastMsg').textContent = msg;
+    var b = $('toastAct');
+    if (actionLabel) {
+      b.textContent = actionLabel; b.hidden = false;
+      b.onclick = function () { hideToast(); if (onAction) onAction(); };
+    } else {
+      // The batch's life is tied to the VISIBLE undo button, not to the shared
+      // timer. Any toast without an action hides that button - and once the
+      // doer has watched it disappear, those completions are final to them.
+      // Carrying the batch past this point let one UNDO tap silently reopen
+      // work from an earlier action. Proven: done A, report B, done C, one
+      // UNDO -> A and C both reverted.
+      undoBatch = [];
+      b.hidden = true; b.onclick = null;
+    }
+    $('toast').classList.add('up');
+    toastTimer = setTimeout(hideToast, actionLabel ? 7000 : 3200);
+  }
+  function hideToast() { $('toast').classList.remove('up'); undoBatch = []; }
+
+  // ---------------------------------------------------------------- sheet --
+  function openSheet(it) {
+    S.sheetItem = it;
+    $('shTask').textContent = it.task;
+    $('shWhy').value = ''; $('shErr').hidden = true;
+    $('scrim').classList.add('up'); $('sheet').classList.add('up');
+    setTimeout(function () { $('shWhy').focus(); }, 220);
+  }
+  function closeSheet() {
+    $('scrim').classList.remove('up'); $('sheet').classList.remove('up');
+  }
+  $('shCancel').addEventListener('click', closeSheet);
+  $('scrim').addEventListener('click', closeSheet);
+  $('shSave').addEventListener('click', function () {
+    var why = $('shWhy').value.trim();
+    if (!why) { $('shErr').hidden = false; $('shWhy').focus(); return; }
+    closeSheet(); doSkip(S.sheetItem, why);
+  });
+  // ------------------------------------------------------------- keyboard --
+  /* The point of a desktop build: clearing 13 tasks without touching the mouse.
+     A cursor walks the rows; Enter/Space come free because each row is a real
+     <button> and we move focus to it. */
+  var cursor = -1;
+
+  function rowEls() {
+    return [].slice.call(document.querySelectorAll('#vMain .row'));
+  }
+
+  function paintCursor(rows) {
+    rows.forEach(function (r, i) {
+      if (i === cursor) r.classList.add('cursor');
+      else r.classList.remove('cursor');
+    });
+  }
+
+  /* Rows come and go as tasks are completed - keep the cursor in range so it
+     never points at nothing. */
+  function syncCursor() {
+    var rows = rowEls();
+    if (!rows.length) { cursor = -1; return; }
+    if (cursor >= rows.length) cursor = rows.length - 1;
+    if (cursor >= 0) paintCursor(rows);
+  }
+
+  function moveCursor(step) {
+    var rows = rowEls();
+    if (!rows.length) return;
+    cursor = (cursor < 0) ? 0 : Math.max(0, Math.min(rows.length - 1, cursor + step));
+    paintCursor(rows);
+    var t = rows[cursor].querySelector('.tick');
+    if (t) t.focus();
+    if (rows[cursor].scrollIntoView) rows[cursor].scrollIntoView({ block: 'nearest' });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeSheet(); return; }
+    if ($('sheet').classList.contains('up')) return;      // the dialog owns the keys
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'textarea' || tag === 'input') return;    // never eat typing
+
+    var k = e.key;
+    if (k === 'j' || k === 'ArrowDown') { e.preventDefault(); moveCursor(1); }
+    else if (k === 'k' || k === 'ArrowUp') { e.preventDefault(); moveCursor(-1); }
+    else if (k === 'x' || k === 'X') {
+      var rows = rowEls();
+      if (cursor >= 0 && rows[cursor]) { e.preventDefault(); rows[cursor].querySelector('.skip').click(); }
+    } else if (k === 'u' || k === 'U') {
+      if (!$('toastAct').hidden) { e.preventDefault(); $('toastAct').click(); }
+    }
+  });
+  $('retry').addEventListener('click', load);
+
+  load();
+})();
+</script>

@@ -170,6 +170,10 @@ deliberately rather than letting the trigger race pick:
 - The result is **used by other people, shown to anyone outside, or expected to be
   good** → this skill, always. A dashboard is not a lesser kind of app; treat it with
   the same brief, the same verification and the same design bar as anything else here.
+- Each signed-in person **acts on their own rows of a Sheet** (tick done, report,
+  undo — a write-back "My Tasks" view) → this skill builds it, but invoke
+  `gsheet-to-dash` first: it carries the proven VKSG Checklist reference, the
+  server/client rules, the mock harness and the public-surface audit.
 
 When in doubt, this skill wins. The cost of over-engineering a throwaway view is an
 afternoon; the cost of shipping a templated one to the whole office is the reputation

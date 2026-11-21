@@ -24,6 +24,7 @@ or maintaining, that's a different skill.
 | The job | Use instead |
 |---|---|
 | A Sheet that *tracks* recurring tasks — checklists, registers, auto-reset tabs | `google-sheets-ops-tracker` |
+| Per-user dashboard where people tick their own rows done (write-back) | `gsheet-to-dash` |
 | Click-by-click FMS build via the BMP Formulas menu | `fms-walkthrough` |
 | A Word explainer about the process for staff or an auditor | `process-doc` |
 
